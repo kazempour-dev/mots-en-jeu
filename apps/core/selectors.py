@@ -2,6 +2,7 @@ from apps.core.legal_defaults import LEGAL_NOTICE, PRIVACY_POLICY
 from apps.core.models import SITE_NAME_TO_CHANGE, BlockedWord, SiteSettings
 
 TO_COMPLETE = "[À compléter"
+CONTACT_PLACE = "{contact}"
 
 
 def get_site_settings() -> SiteSettings:
@@ -22,6 +23,7 @@ def fill_legal_text(text: str, site: SiteSettings) -> str:
     values = {
         "{jours}": str(site.nickname_retention_days),
         "{responsable}": site.responsible_name or f"{TO_COMPLETE} : nom du responsable du site]",
+        CONTACT_PLACE: site.contact_email or f"{TO_COMPLETE} : adresse e-mail publique]",
         "{hebergeur}": f"{host}\n{address}\nPays où se trouve le serveur : {country}",
         "{serveur}": f"Hébergeur : {host}. Pays où se trouve le serveur : {country}.",
         "{service_email}": f"{mail_service} ({mail_country})",

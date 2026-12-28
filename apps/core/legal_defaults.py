@@ -4,11 +4,10 @@ The words between braces are replaced by the settings when a page is shown (`fil
 """
 
 LEGAL_NOTICE = """\
-## Responsable du site
+## Éditeur et responsable du site
 {responsable}
-
-## Conception et développement
-HOSSEIN KAZEMPOUR
+Conception et développement : Hossein Kazempour
+{contact}
 
 ## Hébergement
 {hebergeur}

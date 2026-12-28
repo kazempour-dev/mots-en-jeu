@@ -1,6 +1,6 @@
 from django import template
-from django.utils.html import format_html, format_html_join
-from django.utils.safestring import SafeString
+from django.utils.html import format_html, format_html_join, urlize
+from django.utils.safestring import SafeString, mark_safe
 
 register = template.Library()
 
@@ -17,4 +17,5 @@ def legal_text(value: str) -> SafeString:
 def _render_line(line: str) -> SafeString:
     if line.startswith(HEADING_MARK):
         return format_html("<h2>{}</h2>", line.removeprefix(HEADING_MARK))
-    return format_html("<p>{}</p>", line)
+    # `urlize` escapes the text and links the addresses.
+    return format_html("<p>{}</p>", mark_safe(urlize(line, autoescape=True)))  # noqa: S308

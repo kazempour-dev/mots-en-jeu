@@ -19,7 +19,7 @@ class SiteSettings(models.Model):
         "responsable du site",
         max_length=100,
         blank=True,
-        help_text="Personne ou organisation. Ce nom est public : pages légales et bas de page.",
+        help_text="Personne ou organisation, et ville. Ce nom est public : pages légales.",
     )
     contact_email = models.EmailField(
         "adresse de contact",

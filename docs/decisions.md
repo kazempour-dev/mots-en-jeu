@@ -66,7 +66,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A33 | The form of one question shows the phone while the teacher writes. | No need to save to see the result. |
 | A34 | A page `Aide` with pictures of the real site, and a guide of one printed page. | Help without a person. |
 | A35 | A student writes a first name or a pseudonym. Reminder, in the owner's words: `Prénom ou pseudonyme. N'écrivez pas votre nom de famille.` Still no account and no email. | The teacher recognises the pupils, with little data. |
-| A36 | HOSSEIN KAZEMPOUR is responsible for the site, its design and development, named in the legal pages, the footer and the README. The person in charge and the contact address are site settings; the credit for design and development is part of the code. | Another school that installs the code is responsible for its own site. |
+| A36 | Hossein Kazempour is responsible for the site, its design and development, named in the legal pages, the footer and the README. The person in charge and the contact address are site settings; the credit for design and development is part of the code. | Another school that installs the code is responsible for its own site. |
 
 ## Approved on 2026-12-28, open source and preparation of the launch
 
@@ -82,6 +82,8 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A44 | The first letter of the name in a coloured square replaces the animal avatars (D89). | Chosen by the owner on 2026-12-28. |
 | A45 | « Tu » on every page of the pupils and in every instruction of the 600 questions. « Vous » stays inside sentences that teach it. | Asked by the owner. |
 | A46 | A2 and B1 questions show real photos (CC0 or public domain) when a good one exists. | Asked by the owner. |
+| A47 | The legal pages lose `Projet de texte`: the school has accepted the texts and hosting in Germany. The notice (D30) returns only in the draft of the new texts of Part 5, never on the accepted ones. | Decided by the owner on 2026-12-28. |
+| A48 | Footer: `© year name of the site · Créé à Genève par Hossein Kazempour`. One section in the legal notice names the editor, the city, the developer and the contact. No home address, no phone number. Replaces the wording of A36. | Asked by the owner on 2026-12-28. |
 
 ## Defaults
 

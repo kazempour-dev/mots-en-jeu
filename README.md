@@ -13,7 +13,7 @@ A live French quiz for the classroom, for CEFR levels A1 to B1. The teacher show
 - Little personal data: a first name or a pseudonym, replaced after 30 days, also in backups. No tracker, no outside request
 - Pages in French, usable with a keyboard and checked with axe (WCAG 2.2 AA)
 
-Responsible for the site, design and development: HOSSEIN KAZEMPOUR. Contact: [contact@motsenjeu.ch](mailto:contact@motsenjeu.ch).
+Responsible for the site, design and development: Hossein Kazempour. Contact: [contact@motsenjeu.ch](mailto:contact@motsenjeu.ch).
 
 ## Try it
 
@@ -46,7 +46,7 @@ Open http://localhost:8000 and sign in. The [installation guide](docs/installati
 
 ## Licence
 
-The code is free software: [GNU Affero General Public License, version 3](LICENSE). Copyright (C) 2026 HOSSEIN KAZEMPOUR.
+The code is free software: [GNU Affero General Public License, version 3](LICENSE). Copyright (C) 2026 Hossein Kazempour.
 
 If you change the code and let people use it on a website, you must offer them your version of the code. Write its address in **Réglages du site → Identité et contact**; the link is at the bottom of every page.
 

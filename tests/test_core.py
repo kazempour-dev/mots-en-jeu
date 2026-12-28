@@ -8,6 +8,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest
 from django.test import Client, RequestFactory
+from django.utils import timezone
 from pytest_django import DjangoAssertNumQueries, Settings
 
 from apps.accounts.models import User
@@ -160,10 +161,37 @@ def test_the_person_in_charge_is_on_the_legal_pages_and_in_the_footer(client: Cl
     site.save()
     for url in ("/", "/mentions-legales/", "/confidentialite/"):
         page = client.get(url).text
-        assert "Responsable du site : Responsable Test." in page
-        assert "Conception et développement : HOSSEIN KAZEMPOUR" in page
+        assert f"© {timezone.localdate().year} Nom du site · Créé à Genève par" in page
+        assert '<a href="https://kazempour.dev" rel="noopener">Hossein Kazempour</a>' in page
         assert 'href="mailto:contact@example.test"' in page
     assert "<p>Responsable Test</p>" in client.get("/confidentialite/").text
+    notice = client.get("/mentions-legales/").text
+    assert notice.count("<h2>Éditeur et responsable du site</h2>") == 1
+    assert "<p>Conception et développement : Hossein Kazempour</p>" in notice
+    assert "<h2>Hébergement</h2>" in notice
+    # In the section of the editor and in the footer, without a section of its own.
+    assert notice.count('href="mailto:contact@example.test"') == 2
+    assert "<h2>Contact</h2>" not in notice
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("former", "name", "is_reviewed"),
+    [
+        ("HOSSEIN KAZEMPOUR", "Hossein Kazempour, Genève", True),
+        ("École Test", "École Test", False),
+    ],
+)
+def test_the_original_site_names_its_editor(former: str, name: str, is_reviewed: bool) -> None:
+    migration = import_module("apps.core.migrations.0005_editor_of_the_site")
+    site = get_site_settings()
+    site.legal_notice = migration.FORMER_SECTIONS + "\n## Hébergement\n{hebergeur}"
+    site.responsible_name = former
+    site.save()
+    migration.name_the_editor(django_apps, None)
+    site.refresh_from_db()
+    assert site.legal_notice == migration.NEW_SECTION + "\n## Hébergement\n{hebergeur}"
+    assert (site.responsible_name, site.legal_texts_reviewed) == (name, is_reviewed)
 
 
 @pytest.mark.django_db

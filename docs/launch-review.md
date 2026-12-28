@@ -157,7 +157,7 @@ Hetzner CX23 in Nuremberg: 2 shared cores, 4 GB. The load test ran in a separate
 - Up to 3 classes at once, the target of 300 ms is met. With 200 players nothing is lost, but the target is not met, and 200 people who join in the same second wait about 13 seconds. For that, take 4 cores.
 - The first run failed: the Redis client refuses more than 100 connections by default, so some of 200 players lost their connection when they joined. Corrected (`max_connections`), with a test.
 
-## Redesign (2026-12-28, laptop only, not deployed yet)
+## Redesign (2026-12-28, checked on the laptop, then deployed)
 
 | Check | Result |
 |---|---|
@@ -171,4 +171,5 @@ Hetzner CX23 in Nuremberg: 2 shared cores, 4 GB. The load test ran in a separate
 
 - On a 640 px high phone, a long question with a picture still needs a short scroll to reach the last button.
 - On the 1280 × 720 screen, a result with long answers is 16 px too high: the explanation stays visible.
+- On the real site after the update: 600 questions, 347 corrected, 66 photos added; pages and a practice round checked in a browser, no error. No live game was played there with this version.
 - Not tested: real phones, a projector, a screen reader. No teacher has checked the choice of the photos.

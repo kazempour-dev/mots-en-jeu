@@ -7,7 +7,12 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.core.forms import SECTIONS
 from apps.core.permissions import admin_required, current_user
-from apps.core.selectors import fill_legal_text, find_missing_information, get_site_settings
+from apps.core.selectors import (
+    CONTACT_PLACE,
+    fill_legal_text,
+    find_missing_information,
+    get_site_settings,
+)
 from apps.core.services import save_site_settings, send_test_email
 
 
@@ -20,17 +25,23 @@ def home(request: HttpRequest) -> HttpResponse:
 @login_not_required
 @require_safe
 def privacy(request: HttpRequest) -> HttpResponse:
-    site = get_site_settings()
-    text = fill_legal_text(site.privacy_policy, site)
-    return render(request, "core/legal.html", {"title": "Confidentialité", "text": text})
+    return _render_legal_page(request, "Confidentialité", get_site_settings().privacy_policy)
 
 
 @login_not_required
 @require_safe
 def legal_notice(request: HttpRequest) -> HttpResponse:
-    site = get_site_settings()
-    text = fill_legal_text(site.legal_notice, site)
-    return render(request, "core/legal.html", {"title": "Mentions légales", "text": text})
+    return _render_legal_page(request, "Mentions légales", get_site_settings().legal_notice)
+
+
+def _render_legal_page(request: HttpRequest, title: str, text: str) -> HttpResponse:
+    context = {
+        "title": title,
+        "text": fill_legal_text(text, get_site_settings()),
+        # The address must be on the page, but only once.
+        "has_contact": CONTACT_PLACE in text,
+    }
+    return render(request, "core/legal.html", context)
 
 
 @require_safe

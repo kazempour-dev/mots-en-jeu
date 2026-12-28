@@ -3,7 +3,7 @@ name = "quiz-francais"
 version = "0.1.0"
 description = "Live French quiz platform for classes"
 license = "AGPL-3.0-only"
-authors = [{ name = "HOSSEIN KAZEMPOUR" }]
+authors = [{ name = "Hossein Kazempour" }]
 requires-python = "==3.13.*"
 dependencies = [
     "argon2-cffi~=25.1",

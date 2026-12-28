@@ -1,6 +1,6 @@
 # Licences
 
-The code is under the [AGPL-3.0](LICENSE), copyright (C) 2026 HOSSEIN KAZEMPOUR. **The files below are not under the AGPL.** They keep their own licence.
+The code is under the [AGPL-3.0](LICENSE), copyright (C) 2026 Hossein Kazempour. **The files below are not under the AGPL.** They keep their own licence.
 
 | Content | Files | Author | Licence |
 |---|---|---|---|
@@ -9,10 +9,10 @@ The code is under the [AGPL-3.0](LICENSE), copyright (C) 2026 HOSSEIN KAZEMPOUR.
 | Other topic illustrations | The other `content/pictures/theme-*.svg` | Drawn for this site with the help of an AI (Claude) | CC BY-SA 4.0 |
 | Photos | `content/pictures/*.webp` | Named in `pictures.csv`, with the original page | CC0 or public domain |
 | Font Outfit | `static/fonts/outfit.woff2` | The Outfit Project Authors | [SIL Open Font License 1.1](static/fonts/outfit-OFL.txt) |
-| Music and sounds | No file: `static/js/live/sound.js` makes them in the browser | HOSSEIN KAZEMPOUR | AGPL-3.0, like the code |
-| Mascot and icon | `templates/components/mascot.html`, `static/img/icon.svg` | HOSSEIN KAZEMPOUR | AGPL-3.0, like the code |
-| 30 sample questions | `content/sample-questions.csv` | HOSSEIN KAZEMPOUR, written with the help of an AI (Claude) | CC BY-SA 4.0 |
-| Pictures of the help page | `static/img/aide` | HOSSEIN KAZEMPOUR; they show OpenMoji drawings | CC BY-SA 4.0 |
+| Music and sounds | No file: `static/js/live/sound.js` makes them in the browser | Hossein Kazempour | AGPL-3.0, like the code |
+| Mascot and icon | `templates/components/mascot.html`, `static/img/icon.svg` | Hossein Kazempour | AGPL-3.0, like the code |
+| 30 sample questions | `content/sample-questions.csv` | Hossein Kazempour, written with the help of an AI (Claude) | CC BY-SA 4.0 |
+| Pictures of the help page | `static/img/aide` | Hossein Kazempour; they show OpenMoji drawings | CC BY-SA 4.0 |
 
 `content/pictures/pictures.csv` is the reference: one line for each picture, with its author, licence and original page. The site shows the same information on the page **Sources et licences**.
 
