@@ -99,8 +99,8 @@ a.tile:focus-visible { outline: none; }
 .tiles li:nth-child(3) .tile { animation-delay: 60ms; }
 .tiles li:nth-child(4) .tile { animation-delay: 90ms; }
 .tiles li:nth-child(n + 5) .tile { animation-delay: 120ms; }
-/* Never from zero: the cards can be read from the first moment. */
-@keyframes arrive { from { opacity: 0.4; transform: translateY(0.8rem); } }
+/* Only a movement: a fading text would be hard to read on a slow phone. */
+@keyframes arrive { from { transform: translateY(1rem); } }
 @keyframes mark { from { transform: scale(0.4); } }
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile input:checked + .tile__body::after { animation: none; }

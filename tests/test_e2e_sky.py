@@ -90,6 +90,9 @@ def test_a_still_picture_for_people_and_devices_that_need_it(
     page = context.new_page()
     page.goto("/")
     expect_sky(page, "still")
+    # The picture is drawn again once, when the font gives the page its final height.
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(300)
     assert not is_moving(page)
     # Letters are drawn, not only an empty picture.
     empty = "(() => { const c = document.createElement('canvas'); const s = document.querySelector"
