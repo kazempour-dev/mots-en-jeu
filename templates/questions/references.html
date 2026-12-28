@@ -1,0 +1,26 @@
+{% extends "questions/base.html" %}
+{% block title %}{{ reference.title }}{% endblock %}
+{% block panel %}
+<h1>{{ reference.title }}</h1>
+<p>{{ reference.help_text }}</p>
+<ul class="rows">
+  {% for item in items %}
+    <li class="row">
+      <div>
+        <a href="{% url 'questions:reference_edit' slug item.pk %}">{{ item }}</a>
+        {% if slug == "themes" and not item.is_active %}<span class="tag tag--warning">Inactif</span>{% endif %}
+        <span class="row__detail">{{ item.question_count }} question{{ item.question_count|pluriel }}{% if item.default_licence %} · {{ item.default_licence }}{% endif %}</span>
+      </div>
+      {% if not item.question_count %}<a href="{% url 'questions:reference_delete' slug item.pk %}">Supprimer<span class="visually-hidden"> {{ item }}</span></a>{% endif %}
+    </li>
+  {% empty %}
+    <li class="row empty">La liste est vide.</li>
+  {% endfor %}
+</ul>
+<h2>{{ reference.new_title }}</h2>
+<form method="post" class="form form--wide" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Ajouter</button>
+</form>
+{% endblock %}

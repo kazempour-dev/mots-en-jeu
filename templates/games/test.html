@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Essai de « {{ game.title }} »{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/test-screens.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/test-screens.js' %}"></script>{% endblock %}
+{% block main_class %}page page--full{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>Essai de « {{ game.title }} »</h1>
+  {% if game.quiz_id %}<a class="button button--quiet" href="{% url 'quizzes:detail' game.quiz_id %}">Terminer l'essai</a>{% endif %}
+</div>
+<ol class="stepper">
+  <li>Cliquez sur « Commencer » au grand écran.</li>
+  <li>Répondez sur le téléphone, comme un élève.</li>
+  <li>Revenez au grand écran pour passer à la suite.</li>
+</ol>
+<p class="notice">Cet essai est pour vous : aucun élève ne peut entrer avec ce code, et rien n'apparaît dans les rapports.</p>
+<div class="screens">
+  <section class="screen screen--big">
+    <h2>Le grand écran</h2>
+    <div class="screen__frame"><iframe src="{% url 'games:host' game.public_id %}" title="Le grand écran" allow="autoplay"></iframe></div>
+  </section>
+  <section class="screen screen--phone">
+    <h2>Le téléphone</h2>
+    <div class="screen__frame"><iframe src="{% url 'games:play' game.public_id %}" title="Le téléphone d'un élève"></iframe></div>
+  </section>
+</div>
+{% endblock %}

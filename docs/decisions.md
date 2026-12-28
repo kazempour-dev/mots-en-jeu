@@ -1,0 +1,281 @@
+# Decisions
+
+The specification of the first version (`PROMPT_EN.md`) is a working document outside the public repository. This file records what it leaves open, and any approved change to it.
+Status: **approved** = confirmed by the product owner; **default** = small reversible choice made by the engineer.
+
+## Approved on 2026-12-25
+
+| # | Decision | Reason |
+|---|---|---|
+| A1 | Every teacher can correct, publish and archive questions in the shared bank. The last editor and date are stored. | The site must not wait for an administrator. |
+| A2 | A player who disconnects has 5 seconds to come back before early closing ignores them. The question never exceeds its own deadline. | A short network cut must not cost a student the question. |
+| A3 | A question missed because of a disconnection counts as unanswered in the accuracy `a`. Questions opened before the player joined do not count. | Otherwise disconnecting on purpose would pay off. |
+| A4 | Private GitHub repository with GitHub Actions. Local Git only until the owner approves creating the remote. | CI is required; publishing needs approval. |
+| A5 | Local test mailbox during development. The real SMTP provider is chosen before Phase 6. | No provider is needed to build the feature. |
+| A6 | Target server: Switzerland, at least 4 CPU cores and 8 GB RAM. This is an estimate until the load test. | Data location and capacity. |
+| A7 | Assume that students under 16 use the site. | Sets the tone and content of the privacy page. |
+| A8 | `ordre` questions are imported in Phase 2 but cannot be added to a quiz before Phase 5. | Their game screen is built in Phase 5. |
+| A9 | The error report panel is built in Phase 2. The student button comes with the game (Phase 3) and practice (Phase 5). | The answer screens do not exist earlier. |
+| A10 | Linking a game to a class is added in Phase 4. | Classes are built in Phase 4. |
+| A11 | Before an import is confirmed, the uploaded file is kept temporarily, but no question is saved. | The preview needs the file. |
+| A12 | IP addresses are only used as keyed hashes with a short lifetime in Redis, never in PostgreSQL. | Rate limiting without storing addresses. |
+
+## Approved on 2026-12-25, with Phase 0
+
+| # | Decision | Reason |
+|---|---|---|
+| A13 | Phase 1 includes a `Mot de passe oublié` page (added to the specification). | Without it, an administrator must help each time. |
+
+## Approved on 2026-12-26, with the name
+
+| # | Decision | Reason |
+|---|---|---|
+| A14 | The site is called `Mots en jeu`. The name is typed in the site settings; the code keeps its placeholder. | Simple words, says French and game, not tied to one canton. The trademark search is still to be done. |
+| A15 | The site is for migrant pupils aged about 16 to 19 in Geneva, in the classes that prepare for an apprenticeship. | Decides the tone and the topics of new questions. |
+| A16 | The privacy page advises asking a teacher or a trusted adult, not parents. | Some of these pupils live without their family. |
+
+## Approved on 2026-12-27, for a livelier site
+
+These replace the older rules on motion, sounds and images. `PROMPT_EN.md` is updated.
+
+| # | Decision | Reason |
+|---|---|---|
+| A17 | Three steps: images, a lively game, 600 questions. Each one is tested, shown and approved before the next. | The site felt static. |
+| A18 | OpenMoji 17 colour drawings (CC BY-SA 4.0), only the needed ones, stored in the project. | One style, free licence, no outside request. |
+| A19 | New type `qcm_image`: a word or a sentence with exactly 4 pictures. | Vocabulary without translation. |
+| A20 | The name of a picture is never sent before closing. Its address is random and its alternative text describes the look, not the word. | It would give the answer. |
+| A21 | A 3-2-1 countdown before every question; the answer time starts after it. | Everybody looks up at the same time. |
+| A22 | Sounds start when the teacher clicks `Commencer`. The mute button is always visible. | A browser needs a click before any sound. |
+| A23 | The streak is only shown. The score formula does not change. | Fair and still explainable. |
+| A24 | Lobby reactions: 6 fixed emojis, no text, limited in number, not stored. | No insults, no data. |
+| A25 | Every question shows a visual, not only 40 %. Order of preference: OpenMoji for an object, a CC0 or public domain photo from Openverse for a situation, otherwise an illustration of the topic. | Asked by the owner on 2026-12-27. |
+| A26 | Photos: licence checked on the original page, WebP of at most 60 KB, no logo, no recognisable private person. | Light pages, clean rights, privacy. |
+| A27 | Step 2 comes before the end of step 1. Section 10 of the specification is replaced: vivid game show look, mascot, music, confetti (40 pieces at most). | Asked by the owner on 2026-12-27: the site feels too dry. |
+| A28 | Style A, cut paper, with the mascot of style B: Bulle, a speech bubble with headphones. | Chosen by the owner on 2026-12-27 from two previews. |
+
+## Approved on 2026-12-27, before the trial
+
+Asked by the owner in three parts: teacher guidance, names and legal pages, open-source release. Each part is tested, shown and approved before the next.
+
+| # | Decision | Reason |
+|---|---|---|
+| A29 | The dashboard shows 4 first steps: class, quiz, test, game. They disappear once a game has begun with students. | A new teacher knows what to do next. |
+| A30 | `Tester ce quiz` starts a test game that the teacher plays alone, with the big screen and the phone side by side. Test games are in no list, no report and no class. | Practise before the lesson. |
+| A31 | The CSV import is shown as 5 steps. The template holds one example of each type, and every column is explained. | Teachers had an empty file and a list of column names. |
+| A32 | An import error says the row, the problem and what to do. | A teacher can correct it alone. |
+| A33 | The form of one question shows the phone while the teacher writes. | No need to save to see the result. |
+| A34 | A page `Aide` with pictures of the real site, and a guide of one printed page. | Help without a person. |
+| A35 | A student writes a first name or a pseudonym. Reminder, in the owner's words: `Prénom ou pseudonyme. N'écrivez pas votre nom de famille.` Still no account and no email. | The teacher recognises the pupils, with little data. |
+| A36 | HOSSEIN KAZEMPOUR is responsible for the site, its design and development, named in the legal pages, the footer and the README. The person in charge and the contact address are site settings; the credit for design and development is part of the code. | Another school that installs the code is responsible for its own site. |
+
+## Approved on 2026-12-28, open source and preparation of the launch
+
+| # | Decision | Reason |
+|---|---|---|
+| A37 | `Réglages du site` becomes a panel in four parts that lists what is still missing. Host and email service have their own fields, and the legal texts only say where they go (`{hebergeur}`, `{serveur}`, `{service_email}`). | The owner changes the information of the site alone, at any time. |
+| A38 | The SMTP address and password stay in `.env`. The panel shows the sending address and sends a test email. | A password must not be in the database, nor in its backups. |
+| A39 | Code under AGPL-3.0, with a link to the source in the footer, changeable in the settings. | Asked by the owner. The licence requires offering the code to visitors. |
+| A40 | The public repository starts with a new history. The working repository stays private. `.gitattributes` lists what is never published, and `scripts/publish.sh` makes the public copy. | The old history holds the complete question set and a private email address. |
+| A41 | 30 sample questions, one for each topic, are public. The others are not. | Asked by the owner. |
+| A42 | The site is hosted by Hetzner in Germany. This replaces Switzerland in A6. The privacy page names the host and the country. | Chosen by the owner. |
+
+## Defaults
+
+### Game
+
+| # | Decision |
+|---|---|
+| D1 | Answers are graded when the question closes, not when received. No correctness value exists before closing, so none can leak. |
+| D2 | An answer is confirmed only after its database commit. An answer that is not committed when the question closes is refused as late. |
+| D3 | The first valid answer is final. The same answer sent again gets the same confirmation; a different one is refused. |
+| D4 | Ranks use competition ranking: 1, 1, 3. |
+| D5 | The leaderboard has at most 5 rows and the podium 3. Ties are listed by join time but show the same rank. Every student sees their own exact rank privately. |
+| D6 | If the teacher ends the game during an open question, that question is cancelled and does not count. |
+| D7 | If no eligible player is connected, the question waits for its deadline instead of closing early. |
+| D8 | A game needs at least one player to start. |
+| D9 | For a team, the average covers members who were connected when the question opened or who answered it. A pupil who left does not lower the team for the rest of the game. Rounded half up. |
+| D10 | A late joiner enters the smallest team. |
+| D11 | Nicknames are unique per game, ignoring case and repeated spaces. |
+| D12 | A browser holds one player identity at a time. Joining another game replaces it. |
+| D13 | Activity, for the 60-minute limit, means a teacher command, a join or the closing of a question. Open connections alone do not count. |
+| D14 | The words of an `ordre` question are shuffled once per game, never into the correct order. Answers are compared by text, so two identical words are interchangeable. |
+
+### Questions and import
+
+| # | Decision |
+|---|---|
+| D15 | An import never updates an existing question. A known `id_externe` in the same source is a duplicate. |
+| D16 | A source must already exist, like a topic. The 30 topics of the first file and the source `Création originale` are created in Phase 2. |
+| D17 | `Publier directement` is for administrators only, as specified. Teachers publish afterwards, from the bank. |
+| D18 | Images: JPEG, PNG, WebP, 2 MB. Audio: MP3, OGG, M4A, 5 MB. SVG is refused because it can contain scripts. |
+| D19 | A question already used in a game is archived, never deleted. |
+
+### Accounts, privacy, reports
+
+| # | Decision |
+|---|---|
+| D20 | An invitation link expires after 7 days. Only a hash of its token is stored. |
+| D21 | The first administrator is created from the command line. |
+| D22 | A teacher sees nicknames in their own reports until anonymisation. |
+| D23 | Anonymisation also erases typed `texte` answers, because a student may type personal data. Statistics are kept. |
+| D24 | Success rate is the average quality over players who were connected at opening or who answered. |
+
+### Foundation (Phase 1)
+
+| # | Decision |
+|---|---|
+| D27 | Sessions last 12 hours, because teachers often use shared classroom computers. |
+| D28 | Password reset links last 1 hour and work once. At most 3 per 15 minutes per account and 30 per address. The answer never says whether the account exists. |
+| D29 | Accounts are deactivated, never deleted, so that their games and quizzes keep an owner. |
+| D30 | Legal pages show `Projet de texte` until an administrator ticks that they were reviewed. |
+| D31 | The Content Security Policy is a small middleware, because Django includes one only from version 6.0. |
+| D32 | Git hooks run in the container, so the laptop needs only Docker and Git. |
+| D33 | The production Compose file is written in Phase 6, with the reverse proxy. Until then CI only builds the production image. |
+
+### Question bank (Phase 2)
+
+| # | Decision |
+|---|---|
+| D34 | Questions are never deleted from the panel, only archived. This replaces the "never used" case of D19. |
+| D35 | A duplicate is found by type, statement and answer, ignoring extra spaces, even if the known question is archived. As specified, the choices of a `qcm` do not count. |
+| D36 | An original source must have no web address; an external source needs one for each question. |
+| D37 | Saving or archiving a question closes its error reports. |
+| D38 | An import preview expires after 24 hours. Only the person who sent the file can see it. |
+| D39 | The file of rejected rows keeps the original values unchanged, so that it can be corrected and sent back. Its two extra columns, `ligne` and `motif`, are accepted by the import. |
+| D40 | An empty `modifiee` means `non`. An unknown column refuses the file, because it is usually a spelling mistake. |
+| D41 | The type of a question cannot change after its creation. |
+| D42 | Teachers can report an error from the question page now. Student buttons follow A9. |
+
+Corrections to the first 150 questions before import (2026-12-26): `FR-A1-026`, choice "leur" replaced by "mon", because "leur sœur" was possible; `FR-B1-144`, a hint added, because "test d'embauche" was also correct.
+
+Corrections to the 439 questions of step 3 before import (2026-12-27):
+
+- Rewritten because too close to another question: `FR-A1-203`, `FR-A1-215`, `FR-A1-266`, `FR-A2-364`, `FR-A2-380`, `FR-A2-414`, `FR-B1-479`.
+- A wrong choice that could be defended was replaced: `FR-A2-373` ("encore mieux"), `FR-B1-501` ("perdrait"), `FR-B1-502` ("seront").
+- The picture contradicted the sentence or suggested an answer, so it was changed: `FR-A1-222`, `FR-A1-234`, `FR-A1-235`, `FR-A1-246`, `FR-A1-251`, `FR-A2-422`, `FR-B1-576`. In `FR-A1-162`, the sentence was changed.
+
+### Live game (Phase 3)
+
+| # | Decision |
+|---|---|
+| D43 | Until Phase 5, questions with an image or audio cannot be added to a quiz, like `ordre` (A8), because their display is built then. |
+| D44 | A quiz has at most 100 questions and a game 250 players, above the 200 of the load test. |
+| D45 | A shared quiz can be viewed and copied, not played or changed. An administrator can do everything. |
+| D46 | A question archived after being added to a quiz is marked `Ne sera pas jouée` and skipped. |
+| D47 | Blocked words match whole words, ignoring case and accents, or the whole nickname without its spaces. Other names that merely contain one are accepted. |
+| D48 | A removed player cannot reuse their nickname, but can join again under another one unless entry is locked. |
+| D49 | A student can send 5 error reports per 10 minutes. Reports stay anonymous. |
+| D50 | The server sends one full `state` message at each step instead of a different event each time. See `docs/protocol.md`. |
+| D51 | The Redis client of the live messages waits 20 seconds, because the default of `redis` 8 (5 seconds) cut every quiet connection. A test covers it. |
+
+### Classes and reports (Phase 4)
+
+| # | Decision |
+|---|---|
+| D52 | The school year changes on 1 August. A class can be created for the previous, current or next year. |
+| D53 | Deleting a class keeps its games and their reports, without a class. A game can change class at any time from its report. |
+| D54 | Reports exist for finished games only. A cancelled question and a removed player do not count. |
+| D55 | In a class report, the same question played in several games is one line. A question whose statement was corrected in between is a separate line. |
+| D56 | The hardest questions are the 5 lowest rates under 100 %. Below 10 expected answers, a notice says that the rates are only an indication. |
+| D57 | The export has one file for questions and one for players. A risky cell starts with an apostrophe, as OWASP recommends. |
+| D58 | Anonymisation also covers removed players. `Joueur 1` is the first who joined. |
+| D59 | The server also refuses to start a game without a player (D8). Until Phase 4 only the button did. |
+
+### Practice, `ordre`, media and teams (Phase 5)
+
+| # | Decision |
+|---|---|
+| D60 | A8 and D43 end here: every published question can be played and practised. |
+| D61 | In a live game, the audio plays on the big screen only, because 25 phones playing together would be unusable. Phones show a reminder. In practice, it plays on the phone. |
+| D62 | The big screen starts the audio by itself when the question opens. The timer runs meanwhile, so an audio question needs a longer time limit. |
+| D63 | An `ordre` sentence has at most 30 words. An incomplete sentence is not sent. |
+| D64 | A file used in a game cannot be deleted from the library, so that old games stay complete. |
+| D65 | Teams are called `Équipe 1` to `Équipe 6`. The leaderboard then shows all teams, and the podium shows teams and the three best players. |
+| D66 | Practice offers 5, 10 or 20 random questions of one level, for one topic or all. An accent mistake can be tried again. |
+| D67 | Practice has no statistics for teachers: nothing is saved outside the browser session. |
+
+### Launch (Phase 6)
+
+| # | Decision |
+|---|---|
+| D68 | The production proxy is Caddy. It serves static and media files, so WhiteNoise is removed. |
+| D69 | One production Compose file for two cases: alone on the server with its own certificate, or behind the proxy of existing sites. |
+| D70 | The load test is a small program with `aiohttp` instead of Locust, because almost everything happens over WebSockets. |
+| D71 | Backups are kept 14 days. Names leave them at the end of the retention period too: the dump is made from a copy in which names that would become too old are already replaced. |
+| D72 | A restore renames the former database instead of deleting it. |
+| D73 | The code reaches the server with `git push` over SSH. No GitHub account is needed. |
+| D74 | `web` uses 2 workers. The load test shows that more are not needed for 200 players. |
+
+### Images
+
+| # | Decision |
+|---|---|
+| D75 | The drawings, photos and topic illustrations, with their catalogue and credits, are in `content/pictures`. `manage.py load_pictures` copies them into the media library and can run again. A file added by a teacher under the same name is kept. |
+| D76 | SVG stays refused for uploads (D18). The drawings of the project are the only exception; a test checks that they hold no script and no link. |
+| D77 | The label of a picture is its file name without the extension. It is shown as the answer after the closing. |
+| D78 | A `qcm_image` question has no other image. |
+| D79 | The site itself puts a non-breaking space before `: ; ? ! »` and after `«`, so that a sign never starts a line on a phone. |
+| D80 | A question without its own image shows the illustration of its topic (`Topic.image`), so a question written by a teacher has a visual too. |
+| D81 | Every uploaded image becomes a WebP file of at most 60 KB and 1280 pixels. The teacher states its origin: own work, CC0 or public domain, the last two with author and page. |
+| D82 | An image sent with a question goes to the library even if the question has a mistake elsewhere, so the teacher does not send it twice. |
+| D83 | Replacing the image of a question never changes the file itself, because past games may use it. |
+| D84 | A photo is refused when its original page cannot be read, for example on rawpixel.com, even if Openverse says CC0. |
+| D85 | On the big screen the picture stands beside the question, so that all choices stay visible at 1280 × 720. |
+| D86 | The countdown is part of `QUESTION_OPEN`: `opened_at` is 3 seconds after the click. The `clock` process then sends the question, and a client that missed it asks again. |
+| D87 | The teacher cannot close a question during its countdown, because nobody has seen it. An answer sent before `opened_at` is refused. |
+| D88 | Each topic gets one of 8 colour families, computed from its name, so nothing has to be configured. |
+| D89 | 24 avatars, given out so that a class sees different ones, changeable in the lobby only. Two players may choose the same one. |
+| D90 | The streak badge starts at 2. An answer with a wrong accent ends the streak. |
+| D91 | The reveal waits 1.2 seconds on every screen. The phone announces the final rank after the podium, so it does not spoil it. A page opened in the middle skips these waits. |
+| D92 | At the reveal, the big screen plays the happy sound when at least half of the answers are right, otherwise the soft one. |
+| D93 | Music and sounds are written for this site and made by the browser (Web Audio), so there is no file and no licence. Volume and mute are remembered on the teacher's device. No countdown sounds during an audio question. |
+| D94 | The podium shows the first three teams; every pupil sees the rank of their team on the phone, and the report shows all teams. |
+| D96 | 25 topic illustrations are three OpenMoji drawings on a paper shape, shared under the same CC BY-SA 4.0 licence. The first 5 are drawn for this site. A test checks that every question of the project has its own image or an illustrated topic. |
+| D97 | On the phone, the picture is smaller above a written answer or words to order, so that the button "Envoyer" stays visible at 360 × 720. |
+| D98 | The 439 questions of step 3 are in `content/questions/lot-02.csv` to `lot-10.csv`: 262 `qcm`, 84 `texte`, 75 `ordre`, 18 `qcm_image`. The right answer is spread evenly over A, B, C and D. |
+
+### Teacher guidance
+
+| # | Decision |
+|---|---|
+| D99 | The two screens of a test are the real pages of the game in two frames. Only the pages of a test game may be framed, and only by this site. |
+| D100 | Students cannot enter a test game, even with its PIN. Starting a test ends the previous one of the same teacher. |
+| D101 | The import skips the examples of the template, recognised by their content, not by their row. An example that the teacher rewrites is imported. |
+| D102 | The form folds the duration, audio, source and licence, already filled for a question that the teacher writes. A new question without attribution gets `Question écrite par un enseignant`, not the text about AI. |
+| D103 | A row shows all its problems at once, and the closest existing name for an unknown topic, source, image or audio file. |
+| D104 | The lists of questions show the answer, and the reports the whole sentence of an `ordre` question, because many of them share one statement. |
+| D105 | The pictures of the help page are made by `tests/test_e2e_guide.py`, which follows the help from the first sign-in to the import. |
+
+### Settings and open source
+
+| # | Decision |
+|---|---|
+| D106 | The 30 sample questions and the 5 illustrations drawn for the site are under CC BY-SA 4.0, like OpenMoji. |
+| D107 | One part of the settings saves only its own fields, so two administrators can work at the same time. |
+
+### Rate limits (confirmed by the load test)
+
+| # | Decision |
+|---|---|
+| D95 | Reactions: one a second for each player, and 8 a second on the big screen for the whole class. The others are dropped in silence. |
+| D25 | Only failed PINs count: 10 per minute per browser, 300 per 10 minutes per address. |
+| D26 | Failed logins: 10 per 15 minutes per account and address, 100 per 15 minutes per address. |
+
+## Risks
+
+| Risk | Impact | Answer |
+|---|---|---|
+| Question closed twice, or an answer arriving during closing | Wrong scores | Row lock, state check, database constraints, concurrency tests |
+| Correct answer sent too early | Cheating | Separate schemas for open and closed questions; a test inspects every message sent before closing |
+| Weak school Wi-Fi | Lost players | Token cookie, full state on every connection, 5-second grace |
+| Live message lost in Redis | Frozen screen | State version compared at every ping, then resynchronisation |
+| One public address for a school | Students blocked | Only failures are counted, with a high limit per address |
+| Error in an AI question | Wrong teaching | Two passes before import, error reports, public notice |
+| A picture or its text gives the answer | Useless question | Every drawing looked at, neutral descriptions, tests |
+| `channels_redis` not declared as tested on Python 3.14 | Unexpected failures | Python 3.13 |
+| Pupils' data | Legal exposure | Minimal data, anonymisation, human review of the privacy page |
+| Shared production server | Damage to other sites | Read-only inspection first, plan approved before any command |
+
+## Suggestions, not in the specification
+
+Not built unless approved. None at the moment.

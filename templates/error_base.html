@@ -1,0 +1,18 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  {# No site settings here: these pages must work without the database. #}
+  <main class="page page--narrow">
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p>{% block text %}{% endblock %}</p>
+    <p><a class="button" href="/">Retour à l'accueil</a></p>
+  </main>
+</body>
+</html>

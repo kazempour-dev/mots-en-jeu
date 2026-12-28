@@ -1,0 +1,25 @@
+{% extends "play_base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<section class="welcome">
+  <h1>Prêt à jouer en français ?</h1>
+  {% include "games/_pin_form.html" %}
+  {% include "components/mascot.html" with mood="waiting" %}
+</section>
+<section class="home__about">
+  <div class="card-paper">
+  <h2>Pas de partie en ce moment ?</h2>
+  <p>Entraîne-toi seul, à ton rythme et sans compte.</p>
+  <p><a class="button" href="{% url 'practice:choose' %}">Entraînement libre</a></p>
+  </div>
+  <div class="card-paper">
+  <h2>Comment ça marche ?</h2>
+  <ol class="steps">
+    <li>Ton enseignant lance une partie et affiche un code à 6 chiffres.</li>
+    <li>Tu entres le code sur ton téléphone et tu écris un prénom ou un pseudonyme.</li>
+    <li>Tu réponds aux questions de français, niveaux A1 à B1.</li>
+  </ol>
+  </div>
+</section>
+{% endblock %}

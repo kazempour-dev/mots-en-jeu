@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ form.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'core:site_settings' %}">← Réglages du site</a></p>
+<h1>{{ form.title }}</h1>
+<p>{{ form.summary }}</p>
+{% if slug == "textes" %}
+<details>
+  <summary>Les mots remplacés automatiquement</summary>
+  <p>Gardez ces mots avec leurs accolades. Le site met vos informations à leur place.</p>
+  <ul>
+    <li><code>{responsable}</code> : nom du responsable du site</li>
+    <li><code>{hebergeur}</code> : nom et adresse de l'hébergeur, pays du serveur</li>
+    <li><code>{serveur}</code> : nom de l'hébergeur et pays du serveur</li>
+    <li><code>{service_email}</code> : nom et pays du service d'e-mail</li>
+    <li><code>{jours}</code> : durée de conservation des noms de joueur</li>
+  </ul>
+</details>
+{% endif %}
+<form method="post" class="form form--wide" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Enregistrer</button>
+</form>
+{% if slug == "services" %}
+<section aria-labelledby="test-email">
+  <h2 id="test-email">Tester l'envoi des e-mails</h2>
+  <p>Le site envoie ses e-mails depuis l'adresse {{ sender }}. Cette adresse et son mot de passe se changent dans le fichier <code>.env</code> du serveur, pour que le mot de passe reste secret.</p>
+  <form method="post" action="{% url 'core:test_email' %}">
+    {% csrf_token %}
+    <button class="button button--quiet">Envoyer un e-mail de test à {{ user.email }}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+from django.urls import path
+
+from apps.games.views import student, teacher
+
+app_name = "games"
+
+urlpatterns = [
+    path("rejoindre/", student.enter_pin, name="enter_pin"),
+    path("rejoindre/<str:pin>/", student.join, name="join"),
+    path("jeu/<uuid:game_id>/", student.play, name="play"),
+    path("jeu/<uuid:game_id>/signaler/", student.report, name="report"),
+    path("parties/", teacher.game_list, name="list"),
+    path("parties/<uuid:game_id>/", teacher.host, name="host"),
+    path("parties/<uuid:game_id>/qr.svg", teacher.qr_code, name="qr_code"),
+    path("parties/<uuid:game_id>/essai/", teacher.test_screens, name="test"),
+    path("quiz/<int:quiz_id>/tester/", teacher.try_quiz, name="try"),
+    path("quiz/<int:quiz_id>/lancer/", teacher.launch, name="launch"),
+]

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Parties{% endblock %}
+{% block content %}
+<h1>Parties</h1>
+<h2>En cours</h2>
+{% if running %}
+  <ul class="rows">{% for game in running %}
+    <li class="row"><div><strong>{{ game.title }}</strong> <span class="tag">{{ game.get_state_display }}</span><span class="row__detail">PIN {{ game.pin }} · {{ game.player_count }} joueur{{ game.player_count|pluriel }}{% if game.classroom %} · {{ game.classroom }}{% endif %}{% if game.teacher_id != user.pk %} · {{ game.teacher }}{% endif %}</span></div>
+    <a class="button" href="{% url 'games:host' game.public_id %}">Reprendre<span class="visually-hidden"> {{ game.title }}</span></a></li>
+  {% endfor %}</ul>
+{% else %}<p class="empty">Aucune partie en cours. <a href="{% url 'quizzes:list' %}">Choisissez un quiz</a> pour en lancer une.</p>{% endif %}
+<h2>Terminées</h2>
+{% if page.object_list %}
+  <ul class="rows">{% for game in page %}
+    <li class="row"><div><strong>{{ game.title }}</strong><span class="row__detail">{{ game.finished_at|date:"j F Y, H:i" }} · {{ game.player_count }} joueur{{ game.player_count|pluriel }}{% if game.classroom %} · {{ game.classroom }}{% endif %}{% if game.teacher_id != user.pk %} · {{ game.teacher }}{% endif %}</span></div>
+    <a href="{% url 'reports:game' game.public_id %}">Voir le rapport<span class="visually-hidden"> de {{ game.title }}</span></a></li>
+  {% endfor %}</ul>
+  {% include "components/pagination.html" %}
+{% else %}<p class="empty">Aucune partie terminée.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<h1>Utilisateurs</h1>
+<section aria-labelledby="invite">
+  <h2 id="invite">Inviter une personne</h2>
+  <p>Elle recevra un e-mail avec un lien valable 7 jours.</p>
+  <form method="post" class="form form--inline" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button class="button">Envoyer l'invitation</button>
+  </form>
+</section>
+<section aria-labelledby="pending">
+  <h2 id="pending">Invitations en attente</h2>
+  {% if invitations %}
+    <ul class="rows">
+      {% for invitation in invitations %}
+        <li class="row">
+          <div>
+            <strong>{{ invitation.email }}</strong>
+            <span class="tag">{{ invitation.get_role_display }}</span>
+            {% if invitation.is_expired %}<span class="tag tag--warning">Expirée</span>
+            {% elif not invitation.email_sent_at %}<span class="tag tag--warning">E-mail non envoyé</span>
+            {% else %}<span class="row__detail">Valable jusqu'au {{ invitation.expires_at|date:"j F Y, H:i" }}</span>{% endif %}
+          </div>
+          <div class="row__actions">
+            <form method="post" action="{% url 'accounts:resend_invitation' invitation.pk %}">
+              {% csrf_token %}
+              <button class="button button--quiet">Renvoyer<span class="visually-hidden"> l'invitation de {{ invitation.email }}</span></button>
+            </form>
+            <a href="{% url 'accounts:cancel_invitation' invitation.pk %}">Annuler<span class="visually-hidden"> l'invitation de {{ invitation.email }}</span></a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">Aucune invitation en attente.</p>
+  {% endif %}
+</section>
+<section aria-labelledby="accounts">
+  <h2 id="accounts">Comptes</h2>
+  <ul class="rows">
+    {% for account in users %}
+      <li class="row">
+        <div>
+          <strong>{{ account.name }}</strong>
+          <span class="tag">{{ account.get_role_display }}</span>
+          {% if not account.is_active %}<span class="tag tag--warning">Désactivé</span>{% endif %}
+          <span class="row__detail">{{ account.email }}</span>
+        </div>
+        <div class="row__actions">
+          {% if account.is_active %}
+            <a href="{% url 'accounts:deactivate_user' account.pk %}">Désactiver<span class="visually-hidden"> le compte de {{ account.name }}</span></a>
+          {% else %}
+            <form method="post" action="{% url 'accounts:reactivate_user' account.pk %}">
+              {% csrf_token %}
+              <button class="button button--quiet">Réactiver<span class="visually-hidden"> le compte de {{ account.name }}</span></button>
+            </form>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+/* The test of a quiz: both screens at their real size, made smaller to fit side by side. */
+.page--full { max-width: 100rem; }
+.page--full .stepper { margin-bottom: var(--space-2); }
+.screens { display: grid; gap: var(--space-3); }
+.screen { min-width: 0; }
+.screen h2 { margin-top: 0; }
+.screen__frame { position: relative; overflow: hidden; margin: 0.5rem; border-radius: 0.8rem; box-shadow: 0 0 0 0.3rem var(--ink); background: var(--surface); aspect-ratio: var(--width) / var(--height); }
+.screen__frame iframe { position: absolute; top: 0; left: 0; width: calc(var(--width) * 1px); height: calc(var(--height) * 1px); border: 0; transform: scale(var(--scale, 0.25)); transform-origin: 0 0; }
+.screen--big { --width: 1280; --height: 720; }
+.screen--phone { --width: 360; --height: 720; width: 100%; max-width: 20rem; }
+.screen--phone .screen__frame { border-radius: 1.4rem; box-shadow: 0 0 0 0.5rem var(--ink); }
+
+@media (min-width: 56rem) {
+  /* Same height for both: their widths follow their proportions. */
+  .screens { grid-template-columns: minmax(0, 1280fr) minmax(0, 360fr); align-items: start; }
+}

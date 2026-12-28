@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Réglages du site{% endblock %}
+{% block content %}
+<h1>Réglages du site</h1>
+<p>Vous pouvez tout changer quand vous voulez. Les changements sont visibles tout de suite pour tous les visiteurs.</p>
+<p>Voir le résultat : <a href="{% url 'core:legal_notice' %}">Mentions légales</a>, <a href="{% url 'core:privacy' %}">Confidentialité</a>.</p>
+{% if is_complete %}
+  <p class="notice"><strong>Tout est rempli.</strong> Les pages légales sont complètes.</p>
+{% else %}
+  <p class="notice"><strong>Il manque des informations.</strong> Complétez les parties marquées « À compléter » avant d'ouvrir le site.</p>
+{% endif %}
+<ul class="cards">
+  {% for section in sections %}
+    <li class="card">
+      <h2><a href="{% url 'core:site_settings_section' section.slug %}">{{ section.title }}</a></h2>
+      <p>{{ section.summary }}</p>
+      {% if section.missing %}
+        <p><span class="tag tag--warning">À compléter</span></p>
+        <ul>{% for name in section.missing %}<li>{{ name|capfirst }}</li>{% endfor %}</ul>
+      {% else %}
+        <p><span class="tag tag--published">✓ Complet</span></p>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

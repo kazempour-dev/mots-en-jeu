@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h1>Classes</h1>
+<p>Reliez vos parties à une classe pour suivre ses résultats. Une classe ne contient aucune liste d'élèves.</p>
+{% if classrooms %}
+  <ul class="rows">{% for classroom in classrooms %}
+    <li class="row">
+      <div><a href="{% url 'reports:classroom' classroom.pk %}">{{ classroom.name }}</a><span class="row__detail">{{ classroom.school_year }}{% if classroom.teacher_id != user.pk %} · {{ classroom.teacher }}{% endif %}</span></div>
+      <div class="row__actions"><a href="{% url 'reports:classroom' classroom.pk %}">Rapport<span class="visually-hidden"> de {{ classroom }}</span></a> <a href="{% url 'classrooms:edit' classroom.pk %}">Modifier<span class="visually-hidden"> {{ classroom }}</span></a></div>
+    </li>
+  {% endfor %}</ul>
+{% else %}<p class="empty">Aucune classe pour le moment. Créez la première ci-dessous.</p>{% endif %}
+<h2>Nouvelle classe</h2>
+<form method="post" class="form form--inline" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Créer la classe</button>
+</form>
+{% endblock %}

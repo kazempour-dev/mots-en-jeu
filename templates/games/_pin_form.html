@@ -1,0 +1,7 @@
+<form class="pin-form" method="post" action="{% url 'games:enter_pin' %}" novalidate>
+  {% csrf_token %}
+  <label for="pin">Code PIN de la partie</label>
+  {% if error %}<p class="pin-form__error" id="pin-error" role="alert">{{ error }}</p>{% endif %}
+  <input id="pin" name="pin" class="pin-form__input" inputmode="numeric" autocomplete="off" maxlength="7" value="{{ pin }}" placeholder="000000"{% if error %} aria-invalid="true" aria-describedby="pin-error" autofocus{% endif %}>
+  <button class="button button--large">Rejoindre</button>
+</form>

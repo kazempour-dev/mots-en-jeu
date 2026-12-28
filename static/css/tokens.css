@@ -1,0 +1,37 @@
+/* Visual idea: cut paper. Warm paper, plum ink, flat offset shadows, one colour family per topic. */
+@font-face { font-family: Fredoka; src: url("../fonts/fredoka.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --ink: #2b1d3a;
+  --ink-soft: #5b4d6b;
+  --blue: #0b6470;
+  --blue-dark: #07464f;
+  --paper: #fffaf0;
+  --surface: #ffffff;
+  --rule: #eadfcb;
+  --border: #857893;
+  --accent: #f2554a;
+  --sun: #ffc83a;
+  --danger: #a3213f;
+  --danger-soft: #fdecef;
+  --success: #17643f;
+  --success-soft: #e0f5e5;
+  --highlight: #ffd34d;
+  --cut: 4px 5px 0 rgb(43 29 58 / 24%);
+
+  --font: Fredoka, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --text-s: 0.95rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.35rem;
+  --text-xl: clamp(1.7rem, 1.3rem + 2vw, 2.4rem);
+  --text-xxl: clamp(2rem, 1.3rem + 4vw, 3.6rem);
+
+  --space-1: 0.35rem;
+  --space-2: 0.7rem;
+  --space-3: 1rem;
+  --space-4: 1.6rem;
+  --space-5: 2.6rem;
+
+  --radius: 0.9rem;
+  --motion: 120ms ease-out;
+}

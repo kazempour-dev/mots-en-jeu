@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Rapport – {{ game.title }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ game.title }}</h1>
+  <a href="{% url 'games:host' game.public_id %}">Voir le podium</a>
+</div>
+<p>Partie du {{ game.finished_at|date:"j F Y, H:i" }} · {{ players|length }} joueur{{ players|length|pluriel }} · {{ report.questions|length }} question{{ report.questions|length|pluriel }} jouée{{ report.questions|length|pluriel }} sur {{ question_count }}{% if game.teacher_id != user.pk %} · {{ game.teacher }}{% endif %}</p>
+<form method="post" action="{% url 'reports:change_classroom' game.public_id %}" class="form form--inline" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button button--quiet">Enregistrer la classe</button>
+</form>
+{% if report.total %}
+  {% include "reports/_summary.html" %}
+  <h2>Toutes les questions</h2>
+  {% include "reports/_rates.html" with rates=report.questions caption="Réussite par question, dans l'ordre de la partie" heading="Question" with_topic=True %}
+  <p><a class="button button--quiet" href="{% url 'reports:game_questions' game.public_id %}">Exporter les questions (CSV)</a></p>
+{% else %}
+  <p class="empty">Aucune question n'a été jouée jusqu'au bout. Il n'y a donc pas de résultat.</p>
+{% endif %}
+{% if teams %}
+  <h2>Équipes</h2>
+  <div class="table">
+    <table>
+      <caption>Une équipe marque la moyenne des points de ses membres</caption>
+      <thead><tr><th scope="col">Équipe</th><th scope="col">Rang</th><th scope="col">Points</th><th scope="col">Joueurs</th></tr></thead>
+      <tbody>{% for team in teams %}<tr><th scope="row">{{ team.name }}</th><td>{{ team.rank }}</td><td>{{ team.score }}</td><td>{{ team.player_count }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+{% endif %}
+{% if players %}
+  <h2>Joueurs</h2>
+  {% if game.anonymised_at %}<p class="notice">Les noms de joueur ont été remplacés le {{ game.anonymised_at|date:"j F Y" }}, à la fin du délai de conservation.</p>
+  {% else %}<p>Les noms de joueur seront remplacés par « Joueur 1 », « Joueur 2 », etc. {{ site_settings.nickname_retention_days }} jour{{ site_settings.nickname_retention_days|pluriel }} après la partie.</p>{% endif %}
+  <div class="table">
+    <table>
+      <caption>Classement complet, jamais montré aux élèves</caption>
+      <thead><tr><th scope="col">Joueur</th><th scope="col">Rang</th><th scope="col">Points</th><th scope="col">Réussite</th></tr></thead>
+      <tbody>{% for player in players %}
+        <tr><th scope="row">{{ player.label }}</th><td>{{ player.rank }}</td><td>{{ player.score }}</td><td>{% if player.expected %}{{ player.percent }} %{% else %}–{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <p><a class="button button--quiet" href="{% url 'reports:game_players' game.public_id %}">Exporter les joueurs (CSV)</a></p>
+{% endif %}
+{% endblock %}

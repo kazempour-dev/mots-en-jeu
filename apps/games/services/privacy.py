@@ -1,0 +1,43 @@
+"""Forget who played, some time after a game."""
+
+from datetime import datetime, timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.core.selectors import get_site_settings
+from apps.games.domain.states import State
+from apps.games.models import Answer, Game, Player
+from apps.games.services.hosting import lock_game
+from apps.questions.domain.drafts import Kind
+
+
+def anonymise_old_games(*, now: datetime) -> int:
+    """Return how many games were changed. Scores and success rates are kept."""
+    limit = now - timedelta(days=get_site_settings().nickname_retention_days)
+    due = Game.objects.filter(state=State.FINISHED, anonymised_at=None, finished_at__lt=limit)
+    game_ids = list(due.values_list("pk", flat=True))
+    for game_id in game_ids:
+        _anonymise(game_id)
+    return len(game_ids)
+
+
+@transaction.atomic
+def _anonymise(game_id: int) -> None:
+    game = lock_game(game_id)
+    if game.anonymised_at:
+        # Another clock was faster.
+        return
+    players = list(game.players.order_by("joined_at", "pk"))
+    for number, player in enumerate(players, start=1):
+        player.nickname = f"Joueur {number}"
+        # Real keys never start with a space, so a pupil called "Joueur 2" causes no conflict.
+        player.nickname_key = f" {number}"
+    Player.objects.bulk_update(players, ["nickname", "nickname_key"])
+    # A pupil may have typed something personal.
+    typed = Answer.objects.filter(
+        participation__question__game=game, participation__question__type=Kind.TEXTE
+    )
+    typed.update(value="")
+    game.anonymised_at = timezone.now()
+    game.save(update_fields=["anonymised_at"])

@@ -1,0 +1,8 @@
+{# Needs `current`, from 1 to 5, or 6 when everything is done. #}
+<ol class="stepper" aria-label="Les 5 étapes de l'import">
+  <li{% if current == 1 %} aria-current="step"{% elif current > 1 %} class="is-done"{% endif %}>Télécharger le modèle</li>
+  <li{% if current > 2 %} class="is-done"{% endif %}>Le remplir</li>
+  <li{% if current > 3 %} class="is-done"{% endif %}>L'envoyer</li>
+  <li{% if current == 4 %} aria-current="step"{% elif current > 4 %} class="is-done"{% endif %}>Vérifier</li>
+  <li{% if current > 5 %} class="is-done"{% endif %}>Confirmer</li>
+</ol>

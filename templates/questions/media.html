@@ -1,0 +1,37 @@
+{% extends "questions/base.html" %}
+{% load static %}
+{% block title %}Médiathèque{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/image-preview.js' %}"></script>{% endblock %}
+{% block panel %}
+<h1>Médiathèque</h1>
+<p>Ajoutez seulement des fichiers que vous avez le droit d'utiliser. Toute personne qui a l'adresse d'un fichier peut l'ouvrir.</p>
+<form method="post" enctype="multipart/form-data" class="form form--wide" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Ajouter le fichier</button>
+</form>
+<h2>Fichiers</h2>
+<form class="form form--inline" role="search" novalidate>
+  <div class="field"><label for="search-name">Rechercher un nom</label><input id="search-name" name="nom" value="{{ text }}" maxlength="100"></div>
+  <button class="button button--quiet">Rechercher</button>
+</form>
+{% if page.object_list %}
+  <ul class="rows">
+    {% for file in page %}
+      <li class="row">
+        <div class="media">
+          {% if file.kind == "image" %}<img class="media__thumb" src="{{ file.file.url }}" alt="{{ file.alternative_text }}" loading="lazy">
+          {% else %}<audio controls preload="none" src="{{ file.file.url }}" aria-label="{{ file.name }}"></audio>{% endif %}
+          <div><strong>{{ file.name }}</strong><span class="row__detail">{{ file.size|filesizeformat }} · utilisé par {{ file.question_count }} question{{ file.question_count|pluriel }}</span>{% if file.licence %}<span class="row__detail">{{ file.author|default:"Image du site" }} · {{ file.licence }}</span>{% endif %}</div>
+        </div>
+        {% if not file.question_count %}<a href="{% url 'questions:media_delete' file.pk %}">Supprimer<span class="visually-hidden"> {{ file.name }}</span></a>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+{% elif text %}
+  <p class="empty">Aucun fichier ne porte ce nom. <a href="{% url 'questions:media' %}">Voir tous les fichiers</a></p>
+{% else %}
+  <p class="empty">Aucun fichier pour le moment.</p>
+{% endif %}
+{% endblock %}

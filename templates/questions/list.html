@@ -1,0 +1,43 @@
+{% extends "questions/base.html" %}
+{% load static %}
+{% block title %}Banque de questions{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/select-all.js' %}"></script>{% endblock %}
+{% block panel %}
+<div class="page-title">
+  <h1>Banque de questions</h1>
+  <a class="button" href="{% url 'questions:choose_type' %}">Nouvelle question</a>
+</div>
+<form class="form form--filters" role="search" novalidate>
+  {{ form }}
+  <button class="button button--quiet">Filtrer</button>
+</form>
+<p><strong>{{ page.paginator.count }}</strong> question{{ page.paginator.count|pluriel }}{% if is_filtered %} – <a href="{% url 'questions:list' %}">Effacer les filtres</a>{% endif %}</p>
+{% if page.object_list %}
+  <form method="post" action="{% url 'questions:change_status' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="toolbar">
+      <label class="toolbar__all" hidden><input type="checkbox" data-select-all> Toute la page</label>
+      <button class="button button--quiet" name="publish">Publier la sélection</button>
+      <button class="button button--quiet" name="archive">Archiver la sélection</button>
+    </div>
+    <ul class="rows">
+      {% for question in page %}
+        <li class="row row--question">
+          <input type="checkbox" name="question" value="{{ question.pk }}" aria-label="Choisir : {{ question.statement|truncatechars:60 }}">
+          <div>
+            <a href="{% url 'questions:detail' question.pk %}">{{ question.statement }}</a>
+            <span class="row__detail">{{ question.level }} · {{ question.topic }} · {{ question.get_type_display }}{% if question.external_id %} · {{ question.external_id }}{% endif %} · réponse : {{ question.to_draft.readable_solution }}</span>
+          </div>
+          {% include "questions/_status.html" %}
+        </li>
+      {% endfor %}
+    </ul>
+  </form>
+  {% include "components/pagination.html" %}
+{% elif is_filtered %}
+  <p class="empty">Aucune question ne correspond à ces filtres.</p>
+{% else %}
+  <p class="empty">La banque est vide. <a href="{% url 'questions:import' %}">Importez un fichier</a> ou créez une question.</p>
+{% endif %}
+{% endblock %}

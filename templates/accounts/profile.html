@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Mon profil</h1>
+<p>Adresse e-mail : <strong>{{ user.email }}</strong><br>Rôle : {{ user.get_role_display }}</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Enregistrer</button>
+</form>
+<h2>Mot de passe</h2>
+<p><a href="{% url 'accounts:password_change' %}">Changer le mot de passe</a></p>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Aide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/help.css' %}">{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>Aide</h1>
+  <a class="button button--quiet" href="{% url 'core:guide' %}">Guide d'une page à imprimer</a>
+</div>
+<nav aria-label="Sommaire" class="help-menu">
+  <ol>
+    <li><a href="#classe">Créer une classe</a></li>
+    <li><a href="#quiz">Préparer un quiz</a></li>
+    <li><a href="#tester">Tester le quiz</a></li>
+    <li><a href="#jouer">Jouer avec les élèves</a></li>
+    <li><a href="#rapport">Lire le rapport</a></li>
+    <li><a href="#question">Ajouter une question</a></li>
+    <li><a href="#importer">Importer un fichier de questions</a></li>
+    <li><a href="#problemes">En cas de problème</a></li>
+  </ol>
+</nav>
+
+<div class="help">
+<section id="classe">
+  <h2>1. Créer une classe</h2>
+  <p>Une classe sert à suivre les résultats au fil des parties. Elle ne contient aucun nom d'élève. Vous pouvez aussi jouer sans classe.</p>
+  <ol class="steps">
+    <li>Ouvrez <a href="{% url 'classrooms:list' %}">Classes</a>.</li>
+    <li>Écrivez un nom, par exemple « Accueil 2 », et choisissez l'année scolaire.</li>
+    <li>Cliquez sur « Créer la classe ».</li>
+  </ol>
+  {% include "core/_figure.html" with name="classe" text="La page Classes, avec les champs Nom et Année scolaire et le bouton Créer la classe." %}
+</section>
+
+<section id="quiz">
+  <h2>2. Préparer un quiz</h2>
+  <p>Un quiz est une liste de questions prises dans la banque.</p>
+  <ol class="steps">
+    <li>Ouvrez <a href="{% url 'quizzes:list' %}">Quiz</a>. Sous « Nouveau quiz », donnez un titre et cliquez sur « Créer et choisir les questions ».</li>
+    <li>Choisissez un niveau et un thème, puis cliquez sur « Filtrer ».</li>
+    <li>Cochez les questions voulues (la réponse est écrite dessous), puis cliquez sur « Ajouter la sélection ». Dix questions font une partie d'environ 10 minutes.</li>
+    <li>Cliquez sur « Terminer ». Avec les flèches, vous changez l'ordre des questions.</li>
+  </ol>
+  {% include "core/_figure.html" with name="quiz-questions" text="La page Ajouter des questions : des filtres en haut, des questions à cocher et le bouton Ajouter la sélection." %}
+  <p>Un collègue a partagé un quiz avec vous ? Ouvrez-le et cliquez sur « Copier » : la copie est à vous.</p>
+</section>
+
+<section id="tester">
+  <h2>3. Tester le quiz</h2>
+  <p>Essayez d'abord sans élèves. Vous voyez en même temps le grand écran et le téléphone d'un élève.</p>
+  <ol class="steps">
+    <li>Ouvrez votre quiz et cliquez sur « Tester ce quiz ».</li>
+    <li>Au grand écran, cliquez sur « Commencer ».</li>
+    <li>Répondez sur le téléphone, puis continuez au grand écran.</li>
+    <li>Cliquez sur « Terminer l'essai » quand vous voulez. Un essai n'apparaît jamais dans les rapports.</li>
+  </ol>
+  {% include "core/_figure.html" with name="essai" text="L'essai d'un quiz : le grand écran à gauche, le téléphone d'un élève à droite." %}
+</section>
+
+<section id="jouer">
+  <h2>4. Jouer avec les élèves</h2>
+  <ol class="steps">
+    <li>Reliez l'ordinateur au projecteur et allumez le son.</li>
+    <li>Ouvrez votre quiz et cliquez sur « Jouer ». Choisissez le mode (« Chacun pour soi » ou des équipes) et la classe, puis « Lancer la partie ».</li>
+    <li>Les élèves scannent le code QR, ou ouvrent le site et entrent le code PIN. Ils choisissent un prénom ou un pseudonyme, jamais leur nom de famille.</li>
+    <li>Quand tout le monde est là, cliquez sur « Commencer ».</li>
+    <li>Une question se ferme quand tous ont répondu ou quand le temps est fini. Cliquez ensuite sur « Voir le classement », puis « Question suivante ».</li>
+  </ol>
+  {% include "core/_figure.html" with name="salon" text="Le grand écran avant la partie : le code PIN, le code QR et les élèves arrivés." %}
+</section>
+
+<section id="rapport">
+  <h2>5. Lire le rapport</h2>
+  <ol class="steps">
+    <li>À la fin, cliquez sur « Voir le rapport ». Vous le retrouvez aussi dans <a href="{% url 'games:list' %}">Parties</a>.</li>
+    <li>Regardez d'abord les questions difficiles : ce sont elles qu'il faut reprendre en classe.</li>
+    <li>Ouvrez <a href="{% url 'classrooms:list' %}">Classes</a> pour voir toutes les parties d'une classe ensemble.</li>
+  </ol>
+  <p>Les noms de joueur sont remplacés par « Joueur 1 », « Joueur 2 »… {{ site_settings.nickname_retention_days }} jours après la partie. Les résultats restent.</p>
+  {% include "core/_figure.html" with name="rapport" text="Le rapport d'une partie : le taux de réussite et les questions les plus difficiles." %}
+</section>
+
+<section id="question">
+  <h2>6. Ajouter une question</h2>
+  <ol class="steps">
+    <li>Ouvrez <a href="{% url 'questions:choose_type' %}">Nouvelle question</a> et choisissez le type.</li>
+    <li>Écrivez la question et les réponses. Le téléphone à côté montre ce que l'élève verra.</li>
+    <li>Cliquez sur « Enregistrer et publier ». Une question non publiée ne peut pas être jouée.</li>
+    <li>Ouvrez votre quiz et cliquez sur « Ajouter des questions » pour l'y mettre.</li>
+  </ol>
+  {% include "core/_figure.html" with name="question" text="Le formulaire d'une question à gauche, et l'aperçu sur le téléphone à droite." %}
+</section>
+
+<section id="importer">
+  <h2>7. Importer un fichier de questions</h2>
+  <p>Pour beaucoup de questions à la fois, avec un tableur comme Excel ou LibreOffice.</p>
+  <ol class="steps">
+    <li>Ouvrez <a href="{% url 'questions:import' %}">Importer</a> et téléchargez le modèle. Il montre un exemple de chaque type.</li>
+    <li>Écrivez une question par ligne. La page explique chaque colonne.</li>
+    <li>Enregistrez au format « CSV UTF-8 » et envoyez le fichier.</li>
+    <li>Vérifiez. Pour chaque erreur, le site donne la ligne, le problème et ce qu'il faut faire.</li>
+    <li>Confirmez, puis relisez les questions et publiez-les.</li>
+  </ol>
+  {% include "core/_figure.html" with name="import" text="La vérification d'un fichier : pour une ligne, le problème et ce qu'il faut faire." %}
+</section>
+
+<section id="problemes">
+  <h2>8. En cas de problème</h2>
+  <dl class="problems-list">
+    <dt>Un élève lit « Aucune partie n'a ce code »</dt>
+    <dd>Vérifiez les 6 chiffres. Le code d'un essai ne marche pas pour les élèves : lancez une vraie partie avec « Jouer ».</dd>
+    <dt>Un élève a perdu le réseau ou fermé la page</dt>
+    <dd>Sur le même téléphone, il ouvre à nouveau le site et entre le même code. Il garde son nom de joueur et ses points.</dd>
+    <dt>Un élève arrive en retard</dt>
+    <dd>Il peut entrer pendant la partie et joue à partir de la question suivante. Si l'entrée était fermée, il doit attendre la prochaine partie.</dd>
+    <dt>Un nom de joueur ne convient pas, ou contient un nom de famille</dt>
+    <dd>Avant de commencer, cliquez sur ce nom au grand écran pour retirer l'élève. Il peut revenir avec un autre.</dd>
+    <dt>Il n'y a pas de son</dt>
+    <dd>Cliquez une fois sur le grand écran, puis vérifiez le volume en haut de la page.</dd>
+    <dt>Une question porte « Ne sera pas jouée »</dt>
+    <dd>Elle n'est pas publiée. Ouvrez-la dans la <a href="{% url 'questions:list' %}">banque</a> et cliquez sur « Publier ».</dd>
+    <dt>J'ai fermé le grand écran par erreur</dt>
+    <dd>Ouvrez <a href="{% url 'games:list' %}">Parties</a> et cliquez sur « Reprendre ».</dd>
+    <dt>Une question contient une erreur</dt>
+    <dd>Ouvrez-la dans la banque, cliquez sur « Modifier » et corrigez-la. Les parties déjà jouées ne changent pas.</dd>
+  </dl>
+</section>
+</div>
+{% endblock %}

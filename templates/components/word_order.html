@@ -1,0 +1,6 @@
+{# Works with static/js/word-order.js. `words` is optional: the live game fills them later. #}
+<div class="order" data-word-order>
+  <div class="order__sentence" role="group" aria-label="Ta phrase" aria-live="polite" data-sentence></div>
+  <div class="order__bank" role="group" aria-label="Mots à placer" data-bank>{% for word in words %}<button type="button" class="word">{{ word }}</button>{% endfor %}</div>
+  <button class="button button--quiet" type="button" data-clear>Effacer</button>
+</div>

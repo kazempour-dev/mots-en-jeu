@@ -1,0 +1,91 @@
+[project]
+name = "quiz-francais"
+version = "0.1.0"
+description = "Live French quiz platform for classes"
+license = "AGPL-3.0-only"
+authors = [{ name = "HOSSEIN KAZEMPOUR" }]
+requires-python = "==3.13.*"
+dependencies = [
+    "argon2-cffi~=25.1",
+    "channels~=4.3.2",
+    "channels-redis~=4.3.0",
+    "django~=5.2.20",
+    "pillow~=13.0",
+    "psycopg[binary,pool]~=3.3.11",
+    "pydantic~=2.14.4",
+    "redis~=8.2",
+    "segno~=1.6.6",
+    "uvicorn[standard]~=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "aiohttp~=3.14.5",
+    "axe-playwright-python~=0.1.10",
+    "django-stubs~=6.1.4",
+    "mypy~=2.5",
+    "playwright~=1.66.1",
+    "pre-commit~=4.7",
+    "pytest~=9.2",
+    "pytest-asyncio~=1.5",
+    "pytest-cov~=7.1",
+    "pytest-django~=4.14",
+    "ruff~=0.17.8",
+    "types-channels~=4.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "DJ", "S", "SIM", "RET", "PTH", "ANN", "RUF"]
+ignore = [
+    # French typography uses characters that these rules see as mistakes.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # Django declares options as plain class attributes.
+    "RUF012",
+    # Overriding Django methods requires their loose signatures.
+    "ANN401",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+"**/migrations/**" = ["E501", "ANN"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+# Django classes are not subscriptable at runtime without an extra patch.
+disallow_any_generics = false
+plugins = ["mypy_django_plugin.main"]
+exclude = ["/migrations/"]
+
+[[tool.mypy.overrides]]
+module = "axe_playwright_python.*"
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = ["e2e: browser tests, run in the e2e container"]
+# --ds wins over the DJANGO_SETTINGS_MODULE variable set by Docker Compose.
+addopts = "--ds=config.settings.test --strict-markers -m 'not e2e'"
+
+[tool.coverage.run]
+branch = true
+source = ["apps", "config"]
+omit = ["*/migrations/*", "config/asgi.py", "config/settings/*"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true

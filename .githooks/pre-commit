@@ -1,0 +1,3 @@
+#!/bin/sh
+# Python tools live in the container, so nothing has to be installed on the laptop.
+exec docker compose run --rm --no-deps -T tools pre-commit run

@@ -1,0 +1,10 @@
+{% extends "play_base.html" %}
+{% block title %}Rejoindre une partie{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<section class="welcome">
+  <h1>Rejoindre une partie</h1>
+  {% include "games/_pin_form.html" %}
+  {% include "components/mascot.html" with mood="waiting" %}
+</section>
+{% endblock %}

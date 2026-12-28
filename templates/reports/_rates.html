@@ -1,0 +1,16 @@
+{# A table of rates. Needs caption and rates; with_topic adds the level and topic. #}
+<div class="table">
+  <table>
+    <caption>{{ caption }}</caption>
+    <thead><tr><th scope="col">{{ heading }}</th><th scope="col">Réussite</th><th scope="col">Réponses</th></tr></thead>
+    <tbody>
+      {% for rate in rates %}
+        <tr>
+          <th scope="row">{{ rate.label }}{% if with_topic %}<span class="row__detail">{{ rate.level }} · {{ rate.topic }}{% if rate.understood or rate.to_review %} · compris : {{ rate.understood }}, à revoir : {{ rate.to_review }}{% endif %}</span>{% endif %}</th>
+          <td class="rate"><meter min="0" max="100" value="{{ rate.percent }}" aria-hidden="true"></meter> {{ rate.percent }} %</td>
+          <td>{{ rate.answered }} / {{ rate.expected }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

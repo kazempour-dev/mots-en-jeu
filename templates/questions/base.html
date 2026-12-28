@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+{% with view=request.resolver_match.url_name %}
+<nav class="subnav" aria-label="Questions">
+  <ul>
+    <li><a href="{% url 'questions:list' %}"{% if view == "list" %} aria-current="page"{% endif %}>Banque</a></li>
+    <li><a href="{% url 'questions:import' %}"{% if view == "import" %} aria-current="page"{% endif %}>Importer</a></li>
+    <li><a href="{% url 'questions:media' %}"{% if view == "media" %} aria-current="page"{% endif %}>Médiathèque</a></li>
+    <li><a href="{% url 'questions:reports' %}"{% if view == "reports" %} aria-current="page"{% endif %}>Erreurs signalées</a></li>
+    {% if user.is_admin %}
+      <li><a href="{% url 'questions:references' 'themes' %}"{% if view == "references" and slug == "themes" %} aria-current="page"{% endif %}>Thèmes</a></li>
+      <li><a href="{% url 'questions:references' 'sources' %}"{% if view == "references" and slug == "sources" %} aria-current="page"{% endif %}>Sources</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endwith %}
+{% block panel %}{% endblock %}
+{% endblock %}

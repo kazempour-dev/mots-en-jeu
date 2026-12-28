@@ -1,0 +1,90 @@
+name: quiz-francais
+
+x-app: &app
+  build:
+    context: .
+    target: dev
+  env_file: .env
+  environment: &app-env
+    DJANGO_SETTINGS_MODULE: config.settings.dev
+    POSTGRES_HOST: postgres
+    REDIS_URL: redis://redis:6379/0
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+  volumes:
+    - .:/app
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    init: true
+    command: sh -c "python manage.py migrate --noinput && exec uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload --ws-max-size 8192"
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:8000:8000"
+    healthcheck:
+      # The page needs the database, so migrations are finished when it answers.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      start_period: 90s
+      start_interval: 2s
+      interval: 60s
+      timeout: 5s
+
+  # Closes the questions of live games on time.
+  clock:
+    <<: *app
+    init: true
+    command: python manage.py run_clock
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # One-off commands: checks, tests, migrations.
+  tools:
+    <<: *app
+    profiles: [tools]
+
+  e2e:
+    <<: *app
+    build:
+      context: .
+      target: e2e
+    environment:
+      <<: *app-env
+      # Playwright's synchronous API runs an event loop, which Django would refuse.
+      DJANGO_ALLOW_ASYNC_UNSAFE: "true"
+    profiles: [tools]
+    command: pytest -m e2e
+
+  postgres:
+    image: postgres:18-alpine
+    env_file: .env
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8.12-alpine
+    command: redis-server --save "" --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres-data:

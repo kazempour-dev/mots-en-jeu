@@ -1,0 +1,20 @@
+# Hooks use the tools locked in uv.lock, so versions never differ from CI.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: Format
+        entry: ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-check
+        name: Lint
+        entry: ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: Types
+        entry: mypy .
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false

@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose run --rm tools scripts/check.sh
+      - run: docker compose run --rm tools scripts/audit.sh
+      - run: docker compose run --rm e2e
+      - run: docker build --target proxy .

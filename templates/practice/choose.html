@@ -1,0 +1,16 @@
+{% extends "play_base.html" %}
+{% block title %}Entraînement {{ level }}{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Entraînement {{ level }}</h1>
+{% if is_empty %}<p class="empty">Il n'y a pas encore de question à ce niveau.</p>
+{% else %}
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="niveau" value="{{ level }}">
+    {{ form }}
+    <button class="button button--large">Commencer</button>
+  </form>
+{% endif %}
+<p><a href="{% url 'practice:choose' %}">Changer de niveau</a></p>
+{% endblock %}

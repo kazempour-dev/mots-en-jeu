@@ -1,0 +1,61 @@
+{% extends "play_base.html" %}
+{% load static %}
+{% block title %}Question {{ run.number }}{% endblock %}
+{% block main_class %}page page--narrow{% if not run.is_answered %} sequence{% endif %}{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/answers.css' %}">{% endblock %}
+{% block scripts %}{% if not run.is_answered %}<script type="module" src="{% static 'js/practice.js' %}"></script>{% endif %}{% endblock %}
+{% block content %}
+<p class="progress chip">Question {{ run.number }} sur {{ run.questions|length }}</p>
+{% if run.is_answered %}
+  <div class="verdict" data-kind="{% if quality == 1 %}right{% elif quality %}almost{% else %}wrong{% endif %}">
+    <span class="verdict__icon" aria-hidden="true">{% if quality == 1 %}✓{% elif quality %}≈{% else %}✗{% endif %}</span>
+    <h1>{% if quality == 1 %}Juste{% elif quality %}Presque juste{% else %}Faux{% endif %}</h1>
+  </div>
+  {% if quality == 0.5 %}<p class="verdict__note">Attention aux accents</p>{% endif %}
+  <p>{{ draft.statement }}</p>
+  {% if question.visual %}<img class="media__image" src="{{ question.visual.file.url }}" alt="{{ question.visual.alternative_text }}">{% endif %}
+  <p>Ta réponse : <strong>{{ run.answer }}</strong></p>
+  {% if quality != 1 %}<p>Bonne réponse : <strong>{{ draft.readable_solution }}</strong></p>{% endif %}
+  {% if draft.kind == "qcm_image" %}{% for picture in question.pictures %}{% if forloop.counter == draft.correct_choice %}<img class="media__image" src="{{ picture.file.url }}" alt="{{ picture.alternative_text }}">{% endif %}{% endfor %}{% endif %}
+  {% if draft.explanation %}<p>{{ draft.explanation }}</p>{% endif %}
+  <form method="post" action="{% url 'practice:go_on' %}" class="answer-form">
+    {% csrf_token %}
+    <input type="hidden" name="number" value="{{ run.number }}">
+    <button class="button button--large">{% if run.number < run.questions|length %}Question suivante{% else %}Voir le bilan{% endif %}</button>
+  </form>
+  {% if quality == 1 %}{% include "components/mascot.html" with mood="happy" %}{% elif quality %}{% include "components/mascot.html" with mood="thinking" %}{% else %}{% include "components/mascot.html" with mood="sad" %}{% endif %}
+  <details class="report">
+    <summary>Signaler une erreur</summary>
+    <form method="post" action="{% url 'practice:report' %}" class="form" novalidate>
+      {% csrf_token %}
+      {{ form }}
+      <button class="button button--quiet">Envoyer le signalement</button>
+    </form>
+  </details>
+{% else %}
+  <h1 class="statement">{{ draft.statement }}</h1>
+  {% if question.visual %}<img class="media__image" src="{{ question.visual.file.url }}" alt="{{ question.visual.alternative_text }}">{% endif %}
+  {% if question.audio %}<audio controls preload="metadata" src="{{ question.audio.file.url }}">Ton navigateur ne lit pas l'audio.</audio>{% endif %}
+  <form method="post" class="answer-form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="number" value="{{ run.number }}">
+    {% if error %}<p class="answer-form__error" id="answer-error" role="alert">{{ error }}</p>{% endif %}
+    {% if draft.kind == "qcm" %}
+      <div class="answers">{% for choice in draft.choices %}<button class="answer" name="answer" value="{{ forloop.counter }}"><span class="answer__letter">{% cycle "A" "B" "C" "D" %}</span><span>{{ choice }}</span></button>{% endfor %}</div>
+    {% elif draft.kind == "qcm_image" %}
+      <div class="answers answers--pictures">{% for picture in question.pictures %}<button class="answer" name="answer" value="{{ forloop.counter }}"><span class="answer__letter">{% cycle "A" "B" "C" "D" %}</span><img class="answer__picture" src="{{ picture.file.url }}" alt="{{ picture.alternative_text }}"></button>{% endfor %}</div>
+    {% elif draft.kind == "texte" %}
+      <label for="text-answer">Ta réponse</label>
+      <input id="text-answer" name="answer" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"{% if error %} aria-invalid="true" aria-describedby="answer-error"{% endif %}>
+      {% include "components/accents.html" %}
+      <button class="button button--large">Vérifier</button>
+    {% else %}
+      <input type="hidden" name="answer">
+      {% include "components/word_order.html" with words=run.words %}
+      <noscript><p class="notice">Cette question a besoin de JavaScript.</p></noscript>
+      <button class="button button--large">Vérifier</button>
+    {% endif %}
+  </form>
+{% endif %}
+<p><a href="{% url 'practice:choose' %}">Arrêter l'entraînement</a></p>
+{% endblock %}

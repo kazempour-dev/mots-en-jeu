@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ quiz.title }}</h1>
+  <div class="toolbar">
+    {% if can_edit and playable_count %}<a class="button" href="{% url 'games:launch' quiz.pk %}">Jouer</a>
+    <form method="post" action="{% url 'games:try' quiz.pk %}">{% csrf_token %}<button class="button button--quiet">Tester ce quiz</button></form>{% endif %}
+    <form method="post" action="{% url 'quizzes:copy' quiz.pk %}">{% csrf_token %}<button class="button button--quiet">Copier</button></form>
+    {% if can_edit %}<a href="{% url 'quizzes:share' quiz.pk %}">Partager</a> <a href="{% url 'quizzes:delete' quiz.pk %}">Supprimer</a>{% endif %}
+  </div>
+</div>
+{% if not can_edit %}<p class="notice">Ce quiz appartient à {{ quiz.owner }}. Copiez-le pour le modifier ou le jouer.</p>{% endif %}
+{% if can_edit and shared_with %}<p>Partagé avec : {% for teacher in shared_with %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<div class="page-title" id="questions">
+  <h2>{{ items|length }} question{{ items|length|pluriel }}</h2>
+  {% if can_edit %}<a class="button button--quiet" href="{% url 'quizzes:add_questions' quiz.pk %}">Ajouter des questions</a>{% endif %}
+</div>
+{% if items %}
+  <ol class="rows rows--numbered">
+    {% for item, is_playable in items %}
+      <li class="row">
+        <div>
+          <strong>{{ forloop.counter }}.</strong> {{ item.question.statement }}
+          {% if not is_playable %}<span class="tag tag--warning">Ne sera pas jouée</span>{% endif %}
+          <span class="row__detail">{{ item.question.level }} · {{ item.question.topic }} · {{ item.question.time_limit }} s · réponse : {{ item.question.to_draft.readable_solution }}</span>
+        </div>
+        {% if can_edit %}
+          <form method="post" action="{% url 'quizzes:change_item' quiz.pk item.pk %}" class="row__actions">
+            {% csrf_token %}
+            <button class="button button--quiet" name="up" aria-label="Monter la question {{ forloop.counter }}"{% if forloop.first %} disabled{% endif %}>↑</button>
+            <button class="button button--quiet" name="down" aria-label="Descendre la question {{ forloop.counter }}"{% if forloop.last %} disabled{% endif %}>↓</button>
+            <button class="button button--quiet" name="remove" aria-label="Retirer la question {{ forloop.counter }}">Retirer</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  {% if playable_count < items|length %}<p>Une question « Ne sera pas jouée » n'est plus publiée.</p>{% endif %}
+{% else %}
+  <p class="empty">Ce quiz est vide.</p>
+{% endif %}
+{% if can_edit %}
+  <h2>Changer le titre</h2>
+  <form method="post" action="{% url 'quizzes:rename' quiz.pk %}" class="form form--inline" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <button class="button button--quiet">Enregistrer</button>
+  </form>
+{% endif %}
+{% endblock %}

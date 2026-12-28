@@ -1,0 +1,11 @@
+# Gives the production stack four processors, like the planned server.
+# The load generator runs on the others, so that it does not slow the site down.
+x-limit: &limit
+  cpuset: "${SITE_CPUS:-0-3}"
+
+services:
+  web: *limit
+  clock: *limit
+  proxy: *limit
+  postgres: *limit
+  redis: *limit

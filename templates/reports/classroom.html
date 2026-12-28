@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Rapport – {{ classroom }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ classroom.name }}</h1>
+  <a href="{% url 'classrooms:edit' classroom.pk %}">Modifier la classe</a>
+</div>
+<p>Année scolaire {{ classroom.school_year }}{% if classroom.teacher_id != user.pk %} · {{ classroom.teacher }}{% endif %}</p>
+{% if report.total %}
+  {% include "reports/_summary.html" %}
+  <h2>Parties</h2>
+  <div class="table">
+    <table>
+      <caption>De la plus récente à la plus ancienne</caption>
+      <thead><tr><th scope="col">Partie</th><th scope="col">Réussite</th><th scope="col">Réponses</th></tr></thead>
+      <tbody>{% for rate in games %}
+        <tr><th scope="row"><a href="{% url 'reports:game' rate.game.public_id %}">{{ rate.label }}</a><span class="row__detail">{{ rate.game.finished_at|date:"j F Y, H:i" }}</span></th>
+        <td class="rate"><meter min="0" max="100" value="{{ rate.percent }}" aria-hidden="true"></meter> {{ rate.percent }} %</td>
+        <td>{{ rate.answered }} / {{ rate.expected }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <h2>Toutes les questions</h2>
+  {% include "reports/_rates.html" with rates=report.questions caption="Réussite par question, toutes parties confondues" heading="Question" with_topic=True %}
+  <p><a class="button button--quiet" href="{% url 'reports:classroom_csv' classroom.pk %}">Exporter les questions (CSV)</a></p>
+{% else %}
+  <p class="empty">Aucun résultat pour cette classe. Choisissez-la quand vous <a href="{% url 'quizzes:list' %}">lancez une partie</a>, ou ajoutez-la depuis le rapport d'une <a href="{% url 'games:list' %}">partie terminée</a>.</p>
+{% endif %}
+{% endblock %}

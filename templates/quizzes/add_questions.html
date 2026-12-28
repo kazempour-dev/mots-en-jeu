@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ajouter des questions{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/select-all.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>Ajouter des questions</h1>
+  <a class="button" href="{% url 'quizzes:detail' quiz.pk %}">Terminer</a>
+</div>
+<p>Quiz : <strong>{{ quiz.title }}</strong>, {{ question_count }} question{{ question_count|pluriel }} pour le moment.</p>
+<form class="form form--filters" role="search" novalidate>
+  {{ form }}
+  <button class="button button--quiet">Filtrer</button>
+</form>
+{% if page.object_list %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="toolbar">
+      <label class="toolbar__all" hidden><input type="checkbox" data-select-all> Toute la page</label>
+      <button class="button">Ajouter la sélection</button>
+      <span>{{ page.paginator.count }} question{{ page.paginator.count|pluriel }} disponible{{ page.paginator.count|pluriel }}</span>
+    </div>
+    <ul class="rows">
+      {% for question in page %}
+        <li class="row row--question">
+          <input type="checkbox" name="question" value="{{ question.pk }}" id="question-{{ question.pk }}">
+          <div><label for="question-{{ question.pk }}">{{ question.statement }}</label>
+          <span class="row__detail">{{ question.level }} · {{ question.topic }} · {{ question.get_type_display }} · réponse : {{ question.to_draft.readable_solution }}</span></div>
+        </li>
+      {% endfor %}
+    </ul>
+  </form>
+  {% include "components/pagination.html" %}
+{% elif is_filtered %}
+  <p class="empty">Aucune question publiée ne correspond à ces filtres.</p>
+{% else %}
+  <p class="empty">Aucune autre question publiée n'est disponible.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+<ul class="counts">
+  <li><strong>{{ report.total.percent }} %</strong> de réussite</li>
+  <li><strong>{{ report.total.answered }}</strong> réponse{{ report.total.answered|pluriel }} sur {{ report.total.expected }} attendue{{ report.total.expected|pluriel }}</li>
+</ul>
+{% if report.total.expected < min_reliable %}<p class="notice">Il y a encore peu de réponses : ces pourcentages ne sont qu'une indication.</p>{% endif %}
+<details><summary>Comment le taux est-il calculé ?</summary><p>Une bonne réponse compte 100 %, une réponse juste avec des fautes d'accent 50 %, une erreur ou une absence de réponse 0 %. Les élèves qui n'étaient plus connectés à l'ouverture d'une question ne comptent pas pour elle.</p></details>
+<h2>Questions les plus difficiles</h2>
+{% if report.hardest %}{% include "reports/_rates.html" with rates=report.hardest caption="Les questions les moins bien réussies" heading="Question" with_topic=True %}
+{% else %}<p>Toutes les questions ont été réussies. Bravo !</p>{% endif %}
+<h2>Par thème et par niveau</h2>
+{% include "reports/_rates.html" with rates=report.topics caption="Réussite par thème" heading="Thème" %}
+{% include "reports/_rates.html" with rates=report.levels caption="Réussite par niveau" heading="Niveau" %}

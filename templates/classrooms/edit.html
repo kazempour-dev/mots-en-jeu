@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <div class="toolbar"><button class="button">Enregistrer</button> <a href="{% url 'classrooms:list' %}">Annuler</a></div>
+</form>
+<p><a href="{% url 'classrooms:delete' classroom.pk %}">Supprimer la classe</a></p>
+{% endblock %}

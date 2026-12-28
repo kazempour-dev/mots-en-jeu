@@ -1,0 +1,134 @@
+from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import F, Q
+
+TOTAL_WEIGHT = 1000
+SITE_NAME_TO_CHANGE = "Nom du site"
+# The AGPL lets everybody who uses the site ask for its code.
+SOURCE_CODE_URL = "https://github.com/kazempour-dev/mots-en-jeu"
+
+
+class SiteSettings(models.Model):
+    """The single row of settings that administrators edit."""
+
+    SINGLETON_PK = 1
+
+    site_name = models.CharField("nom du site", max_length=60, default=SITE_NAME_TO_CHANGE)
+    responsible_name = models.CharField(
+        "responsable du site",
+        max_length=100,
+        blank=True,
+        help_text="Personne ou organisation. Ce nom est public : pages légales et bas de page.",
+    )
+    contact_email = models.EmailField(
+        "adresse de contact",
+        blank=True,
+        help_text="Cette adresse est publique : pages légales et bas de page.",
+    )
+    source_code_url = models.URLField(
+        "adresse du code source",
+        default=SOURCE_CODE_URL,
+        help_text="Lien du bas de page. La licence AGPL demande de publier le code de ce site : "
+        "si vous modifiez le code, indiquez l'adresse de votre version.",
+    )
+    host_name = models.CharField(
+        "nom de l'hébergeur",
+        max_length=100,
+        blank=True,
+        help_text="L'entreprise qui loue le serveur.",
+    )
+    host_address = models.CharField(
+        "adresse de l'hébergeur",
+        max_length=200,
+        blank=True,
+        help_text="Rue, code postal, ville et pays.",
+    )
+    server_country = models.CharField(
+        "pays où se trouve le serveur",
+        max_length=60,
+        blank=True,
+        help_text="Il peut être différent du pays de l'entreprise.",
+    )
+    mail_service_name = models.CharField(
+        "nom du service d'e-mail",
+        max_length=100,
+        blank=True,
+        help_text="L'entreprise qui envoie les invitations et les nouveaux mots de passe.",
+    )
+    mail_service_country = models.CharField("pays du service d'e-mail", max_length=60, blank=True)
+    legal_notice = models.TextField(
+        "mentions légales",
+        blank=True,
+        help_text="Commencez une ligne par « ## » pour créer un titre. "
+        "Les mots entre accolades, comme « {hebergeur} », sont remplacés par vos informations.",
+    )
+    privacy_policy = models.TextField(
+        "politique de confidentialité",
+        blank=True,
+        help_text="Commencez une ligne par « ## » pour créer un titre. "
+        "Les mots entre accolades, comme « {jours} », sont remplacés par vos informations.",
+    )
+    legal_texts_reviewed = models.BooleanField(
+        "textes légaux relus par une personne compétente",
+        default=False,
+        help_text="Tant que la case est vide, les pages légales affichent « Projet de texte ».",
+    )
+    weight_base = models.PositiveSmallIntegerField(
+        "points pour une bonne réponse",
+        default=600,
+        help_text="Les trois valeurs de score doivent totaliser 1000.",
+    )
+    weight_speed = models.PositiveSmallIntegerField("points pour la rapidité", default=250)
+    weight_accuracy = models.PositiveSmallIntegerField("points pour la précision", default=150)
+    nickname_retention_days = models.PositiveSmallIntegerField(
+        "conservation des noms de joueur (jours)",
+        default=30,
+        validators=[MinValueValidator(1), MaxValueValidator(365)],
+        help_text="Après ce délai, les noms de joueur des parties terminées sont remplacés "
+        "par « Joueur 1 », « Joueur 2 », etc.",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        editable=False,
+    )
+
+    class Meta:
+        verbose_name = "réglages du site"
+        verbose_name_plural = "réglages du site"
+        constraints = [
+            models.CheckConstraint(condition=Q(pk=1), name="site_settings_single_row"),
+            models.CheckConstraint(
+                condition=Q(
+                    weight_base=TOTAL_WEIGHT - F("weight_speed") - F("weight_accuracy"),
+                ),
+                name="site_settings_weights_total",
+                violation_error_message="Les trois valeurs de score doivent totaliser 1000.",
+            ),
+            models.CheckConstraint(
+                condition=Q(nickname_retention_days__range=(1, 365)),
+                name="site_settings_retention_range",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.site_name
+
+
+class BlockedWord(models.Model):
+    """A word refused in student nicknames, stored in lower case."""
+
+    word = models.CharField("mot", max_length=40, unique=True)
+
+    class Meta:
+        verbose_name = "mot interdit"
+        verbose_name_plural = "mots interdits"
+        ordering = ["word"]
+
+    def __str__(self) -> str:
+        return self.word

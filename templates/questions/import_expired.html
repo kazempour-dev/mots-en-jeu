@@ -1,0 +1,7 @@
+{% extends "questions/base.html" %}
+{% block title %}Aperçu expiré{% endblock %}
+{% block panel %}
+<h1>Aperçu expiré</h1>
+<p>Un aperçu est gardé 24 heures. Aucune question n'a été ajoutée.</p>
+<p><a class="button" href="{% url 'questions:import' %}">Envoyer le fichier à nouveau</a></p>
+{% endblock %}

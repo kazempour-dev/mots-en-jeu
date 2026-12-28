@@ -1,0 +1,10 @@
+{% extends "play_base.html" %}
+{% block title %}Entraînement{% endblock %}
+{% block main_class %}page page--narrow page--center{% endblock %}
+{% block content %}
+<h1>Entraînement libre</h1>
+<p>Réponds à ton rythme : pas de chronomètre, pas de classement, pas de compte.</p>
+<h2>Choisis ton niveau</h2>
+<ul class="levels">{% for level in levels %}<li><a class="button button--large" href="{% url 'practice:choose' %}?niveau={{ level }}">{{ level }}</a></li>{% endfor %}</ul>
+{% include "components/mascot.html" with mood="waiting" %}
+{% endblock %}

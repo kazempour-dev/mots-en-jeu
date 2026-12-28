@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Lancer une partie{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Lancer « {{ quiz.title }} »</h1>
+{% if question_count %}
+  <p><strong>{{ question_count }}</strong> question{{ question_count|pluriel }}, environ {{ minutes }} minute{{ minutes|pluriel }} de réponse au maximum.</p>
+  {% if skipped_count %}<p class="notice">{{ skipped_count }} question{{ skipped_count|pluriel }} du quiz ne ser{{ skipped_count|pluriel:"a,ont" }} pas jouée{{ skipped_count|pluriel }}, car {{ skipped_count|pluriel:"elle n'est,elles ne sont" }} plus publiée{{ skipped_count|pluriel }}.</p>{% endif %}
+  <p>Affichez la page suivante au grand écran. Les élèves entrent avec le code PIN ou le code QR.</p>
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+    {{ form }}
+    <div class="toolbar"><button class="button button--large">Lancer la partie</button> <a href="{% url 'quizzes:detail' quiz.pk %}">Annuler</a></div>
+  </form>
+{% else %}
+  <p class="notice">Ce quiz ne contient aucune question publiée.</p>
+  <p><a class="button" href="{% url 'quizzes:add_questions' quiz.pk %}">Ajouter des questions</a></p>
+{% endif %}
+{% endblock %}

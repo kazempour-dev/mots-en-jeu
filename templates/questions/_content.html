@@ -1,0 +1,22 @@
+{# Needs `draft`, `image`, `audio` and `pictures`. #}
+<div class="question">
+  <p class="question__statement">{{ draft.statement }}</p>
+  {% if image %}<img class="question__image" src="{{ image.file.url }}" alt="{{ image.alternative_text }}">{% endif %}
+  {% if audio %}<audio controls preload="none" src="{{ audio.file.url }}">Votre navigateur ne lit pas l'audio.</audio>{% endif %}
+  {% if draft.kind == "qcm_image" %}
+    <ol class="picture-choices">
+      {% for picture in pictures %}
+        <li{% if forloop.counter == draft.correct_choice %} class="choices__correct"{% endif %}><img src="{{ picture.file.url }}" alt="{{ picture.alternative_text }}">{{ picture.label }}{% if forloop.counter == draft.correct_choice %} <strong>✓ Bonne réponse</strong>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  {% elif draft.kind == "qcm" %}
+    <ol class="choices">
+      {% for choice in draft.choices %}{% if choice %}
+        <li{% if forloop.counter == draft.correct_choice %} class="choices__correct"{% endif %}>{{ choice }}{% if forloop.counter == draft.correct_choice %} <strong>✓ Bonne réponse</strong>{% endif %}</li>
+      {% endif %}{% endfor %}
+    </ol>
+  {% else %}
+    <p><strong>{% if draft.kind == "ordre" %}Bon ordre{% else %}Réponse acceptée{% endif %} :</strong> {{ draft.readable_solution }}</p>
+  {% endif %}
+  {% if draft.explanation %}<p><strong>Explication :</strong> {{ draft.explanation }}</p>{% endif %}
+</div>

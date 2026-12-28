@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ text }}</p>
+<form method="post" class="form">
+  {% csrf_token %}
+  <button class="button button--danger">{{ action }}</button>
+  <a href="{{ back_url }}">Non, revenir en arrière</a>
+</form>
+{% endblock %}

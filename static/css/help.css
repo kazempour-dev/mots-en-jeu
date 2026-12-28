@@ -1,0 +1,34 @@
+/* The help page and its one-page guide, which must fit on one sheet of A4 paper. */
+.help { max-width: 52rem; }
+.help section { scroll-margin-top: var(--space-3); }
+.help h2 { margin-top: var(--space-5); }
+.help-menu { padding: var(--space-3); border-radius: var(--radius); background: #fff6cf; }
+.help-menu ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-1) var(--space-3); margin: 0; padding-left: 1.4rem; }
+.help-menu a { display: inline-block; padding: var(--space-1) 0; }
+.help-figure { margin: var(--space-3) 0; }
+.help-figure img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); border-radius: var(--radius); }
+.problems-list dt { margin-top: var(--space-3); font-weight: 600; }
+.problems-list dd { margin: 0; }
+
+.guide { padding: var(--space-4); border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); }
+.guide h1 { margin-bottom: var(--space-2); }
+.guide h2 { margin: 0 0 var(--space-1); }
+.guide__address { font-size: var(--text-l); }
+.guide__columns { display: grid; gap: var(--space-4); }
+.guide :is(ol, ul) { margin: 0; padding-left: 1.4rem; }
+.guide li { padding: var(--space-1) 0; }
+
+@media (min-width: 48rem) {
+  .guide__columns { grid-template-columns: 1fr 1fr; }
+}
+
+@page { size: A4; margin: 14mm; }
+@media print {
+  html { font-size: 12pt; }
+  body { background: none; }
+  .site-header, .site-footer, .skip-link, .no-print, .messages { display: none; }
+  .page { max-width: none; padding: 0; }
+  .guide { padding: 0; border: 0; }
+  .guide__columns { grid-template-columns: 1fr 1fr; }
+  .guide section { break-inside: avoid; }
+}

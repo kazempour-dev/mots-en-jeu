@@ -1,0 +1,113 @@
+{% extends "games/live_base.html" %}
+{% load static %}
+{% block scripts %}<script type="module" src="{% static 'js/live/host.js' %}"></script>{% endblock %}
+{% block body_class %}live--host{% endblock %}
+{% block header %}
+<p class="live-header__name chip"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
+<div class="live-header__tools">
+  <label class="volume chip">Volume <input type="range" id="volume" min="0" max="100" step="5" value="60"></label>
+  <button class="button button--quiet" type="button" id="mute" aria-pressed="false">Couper le son</button>
+  <button class="button button--quiet" type="button" id="end">Terminer la partie</button>
+  {% if not game.is_test %}<a class="chip" href="{% url 'games:list' %}">Quitter l'écran</a>{% endif %}
+</div>
+{% endblock %}
+{% block screens %}
+<p class="host-message" id="host-message" role="status"></p>
+
+<div class="host-media" id="media" hidden>
+  <div id="image"></div>
+  <audio id="audio" controls hidden>Votre navigateur ne lit pas l'audio.</audio>
+</div>
+
+<section data-screen="LOBBY" hidden>
+  <div class="lobby">
+    <div class="lobby__join">
+      <p class="lobby__label">Va sur <strong>{{ join_address }}</strong> et entre le code</p>
+      <h1 class="lobby__pin" tabindex="-1"><span class="visually-hidden">Code PIN : </span>{{ pin }}</h1>
+    </div>
+    <img class="lobby__qr" src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="260" height="260">
+    <p class="lobby__count"><strong data-field="player-count">0</strong> <span data-field="player-word">joueur</span></p>
+  </div>
+  <div class="host-actions">
+    <button class="button button--quiet" type="button" id="lock" aria-pressed="false">Fermer l'entrée</button>
+    <button class="button button--large" type="button" data-command="game.start" disabled>Commencer</button>
+  </div>
+  <p id="sound-hint" hidden>Cliquez sur la page pour lancer la musique.</p>
+  <p id="lobby-empty">En attente des joueurs…</p>
+  <ul class="players" id="players" aria-label="Joueurs"></ul>
+</section>
+
+<section class="sequence" data-screen="QUESTION_OPEN" hidden>
+  <div class="host-actions">
+    <p class="progress chip" data-field="progress"></p>
+    <p class="chip"><strong data-field="answered">0</strong> / <span data-field="expected">0</span> réponses</p>
+    <button class="button button--quiet" type="button" data-command="question.close">Fermer la question</button>
+  </div>
+  <div class="time">
+    <div class="timer" aria-hidden="true"><div class="timer__bar" data-timer-bar></div></div>
+    <b class="clock" aria-hidden="true" data-timer-clock></b>
+    <span class="visually-hidden" data-timer-text></span>
+  </div>
+  <h1 class="host-statement" tabindex="-1" data-field="statement"></h1>
+  <ol class="host-choices" id="open-choices"></ol>
+  <ul class="host-words" id="open-words" aria-label="Mots à remettre dans l'ordre"></ul>
+  <p class="host-hint card-paper" data-field="hint"></p>
+</section>
+
+<section data-screen="QUESTION_CLOSED" hidden>
+  <div class="host-actions">
+    <p class="progress chip" data-field="progress"></p>
+    <p class="chip">J'ai compris : <strong data-field="understood">0</strong> · À revoir : <strong data-field="to-review">0</strong></p>
+    <button class="button button--large" type="button" data-command="game.next">Voir le classement</button>
+  </div>
+  <h1 class="host-statement" tabindex="-1" data-field="statement"></h1>
+  <div class="host-result">
+  <p class="host-suspense" aria-hidden="true">Et la bonne réponse est…</p>
+  <p class="host-solution">Bonne réponse : <strong data-field="solution"></strong></p>
+  <p class="host-explanation card-paper" data-field="explanation"></p>
+  <ul class="bars" id="bars" aria-label="Répartition des réponses"></ul>
+  </div>
+</section>
+
+<section data-screen="LEADERBOARD" hidden>
+  <div class="host-actions">
+    <h1 tabindex="-1">Classement</h1>
+    <button class="button button--large" type="button" data-command="game.next" data-field="next-label">Question suivante</button>
+  </div>
+  <ol class="ranking" data-ranking="players"></ol>
+  <ol class="ranking" data-ranking="teams"></ol>
+</section>
+
+<section class="finale" data-screen="FINISHED" hidden>
+  <h1 tabindex="-1">Bravo à toutes et à tous !</h1>
+  <div class="finale__teams">
+    <h2 data-teams-only>Équipes</h2>
+    <ol class="podium" id="podium"></ol>
+  </div>
+  <div class="finale__teams" data-teams-only>
+    <h2>Joueurs</h2>
+    <ol class="ranking" data-ranking="players"></ol>
+  </div>
+  {% if game.is_test %}<p class="chip">Fin de l'essai. Après une vraie partie, le rapport s'ouvre ici.</p>
+  {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
+</section>
+
+<section data-screen="closed" hidden>
+  <h1 tabindex="-1">Cet écran n'est plus connecté</h1>
+  <p>Votre session a peut-être expiré.</p>
+  <p><a class="button" href="{% url 'games:host' game.public_id %}">Recharger</a></p>
+</section>
+
+<div class="flying" id="flying" aria-hidden="true">
+  {% for reaction in reactions %}{% with "img/reactions/"|add:reaction|add:".svg" as path %}<template data-reaction="{{ reaction }}"><img src="{% static path %}" alt=""></template>{% endwith %}{% endfor %}
+</div>
+<dialog id="confirm" aria-labelledby="confirm-text">
+  <form method="dialog">
+    <p id="confirm-text"></p>
+    <div class="toolbar">
+      <button class="button button--danger" value="yes" id="confirm-yes"></button>
+      <button class="button button--quiet" value="no" autofocus>Annuler</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

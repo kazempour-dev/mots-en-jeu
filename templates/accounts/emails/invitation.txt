@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+Vous êtes invité·e à créer un compte sur {{ site_name }}, avec le rôle « {{ invitation.get_role_display }} ».
+
+Ouvrez ce lien pour activer votre compte :
+{{ link }}
+
+Ce lien fonctionne une seule fois, jusqu'au {{ invitation.expires_at|date:"j F Y à H:i" }}.
+Si vous n'attendiez pas ce message, vous pouvez l'ignorer.
+{% endautoescape %}

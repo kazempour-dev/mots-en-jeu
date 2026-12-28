@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Guide de l'enseignant{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/help.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/print.js' %}"></script>{% endblock %}
+{% block content %}
+<p class="toolbar no-print"><button class="button" type="button" id="print" hidden>Imprimer</button> <a href="{% url 'core:help' %}">Aide avec des images</a></p>
+<article class="guide">
+  <h1>{{ site_settings.site_name }} : le guide d'une page</h1>
+  <p class="guide__address">Adresse du site : <strong>{{ address }}</strong></p>
+  <div class="guide__columns">
+    <section>
+      <h2>Avant le cours</h2>
+      <ol>
+        <li><strong>Classe.</strong> Classes → écrivez un nom → « Créer la classe ». Aucun nom d'élève.</li>
+        <li><strong>Quiz.</strong> Quiz → donnez un titre → « Créer et choisir les questions ». Filtrez par niveau, cochez environ 10 questions, « Ajouter la sélection », puis « Terminer ».</li>
+        <li><strong>Essai.</strong> « Tester ce quiz » : vous voyez le grand écran et le téléphone d'un élève. Rien n'apparaît dans les rapports.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Pendant le cours</h2>
+      <ol start="4">
+        <li><strong>Lancez.</strong> Projecteur et son allumés. Quiz → « Jouer » → choisissez la classe → « Lancer la partie ».</li>
+        <li><strong>Les élèves entrent.</strong> Code QR, ou adresse du site et code PIN. Un prénom ou un pseudonyme, jamais le nom de famille.</li>
+        <li><strong>Jouez.</strong> « Commencer ». Après chaque question : expliquez, puis « Voir le classement » et « Question suivante ».</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Après le cours</h2>
+      <ol start="7">
+        <li><strong>Rapport.</strong> « Voir le rapport » → regardez les questions difficiles et reprenez-les en classe.</li>
+        <li><strong>Vos questions.</strong> Questions → « Nouvelle question » → « Enregistrer et publier ». Pour en ajouter beaucoup : Questions → « Importer ».</li>
+      </ol>
+    </section>
+    <section>
+      <h2>En cas de problème</h2>
+      <ul>
+        <li><strong>Code refusé :</strong> vérifiez les 6 chiffres. Le code d'un essai ne marche pas pour les élèves.</li>
+        <li><strong>Réseau perdu :</strong> sur le même téléphone, l'élève ouvre à nouveau le site et entre le même code. Il garde ses points.</li>
+        <li><strong>Pas de son :</strong> cliquez une fois sur le grand écran.</li>
+        <li><strong>Grand écran fermé :</strong> Parties → « Reprendre ».</li>
+        <li><strong>Question « Ne sera pas jouée » :</strong> ouvrez-la dans Questions et cliquez sur « Publier ».</li>
+      </ul>
+    </section>
+  </div>
+</article>
+{% endblock %}

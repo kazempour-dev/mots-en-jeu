@@ -1,0 +1,62 @@
+# Reverse proxy of the site: HTTPS, static files, media files.
+{
+	admin off
+	servers {
+		# HTTP/3 would need another open port.
+		protocols h1 h2
+		# Only used when another proxy on the same server stands in front of this one.
+		trusted_proxies static private_ranges
+	}
+	log {
+		output stderr
+		format filter {
+			wrap json
+			# Holds addresses, cookies and private links. The message alone explains an error.
+			request delete
+		}
+	}
+}
+
+{$SITE_ADDRESS} {
+	header -Server
+
+	handle_path /static/* {
+		root * /srv/static
+		encode
+		header X-Content-Type-Options nosniff
+		# The file name changes with its content, except for the original copies.
+		@versioned path_regexp \.[0-9a-f]{12}\.
+		header ?Cache-Control "no-cache"
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Files added by teachers. They are never executed, whatever they contain.
+	handle_path /media/* {
+		root * /srv/media
+		# Only the drawings (SVG) get smaller. Photos and audio are already compressed.
+		encode
+		header {
+			X-Content-Type-Options nosniff
+			Content-Security-Policy "default-src 'none'; sandbox"
+			Cache-Control "public, max-age=86400"
+		}
+		file_server
+	}
+
+	handle {
+		encode
+		request_body {
+			max_size 10MB
+		}
+		reverse_proxy web:8000
+	}
+
+	# The site is starting or being updated.
+	handle_errors 502 503 504 {
+		root * /srv
+		rewrite * /unavailable.html
+		header Retry-After 30
+		file_server
+	}
+}

@@ -1,0 +1,153 @@
+from typing import Any
+
+import pytest
+from django.contrib.sessions.models import Session
+from django.test import Client
+
+from apps.accounts.models import User
+from apps.practice import views
+from apps.practice.domain.run import Run, read_answer
+from apps.questions.domain.drafts import Kind
+from apps.questions.models import ErrorReport, Question, Status
+from tests.factories import make_draft, make_question
+
+CHOOSE = "/entrainement/"
+QUESTION = "/entrainement/question/"
+NEXT = "/entrainement/suite/"
+SUMMARY = "/entrainement/bilan/"
+RETRY = "/entrainement/erreurs/"
+REPORT = "/entrainement/signaler/"
+TEXT = {"kind": Kind.TEXTE, "choices": (), "correct_choice": None, "answers": ("été",)}
+ORDER = {"kind": Kind.ORDRE, "choices": (), "correct_choice": None, "answers": ("Je", "suis")}
+
+
+def publish(editor: User, **changes: Any) -> Question:
+    return make_question(editor, status=Status.PUBLISHED, **changes)
+
+
+def start(client: Client, count: int = 5) -> str:
+    data = {"niveau": "A1", "topic": "", "count": count}
+    return client.post(CHOOSE, data, follow=True).text
+
+
+def reply(client: Client, value: str, number: int = 1) -> str:
+    return client.post(QUESTION, {"answer": value, "number": number}, follow=True).text
+
+
+class TestReading:
+    @pytest.mark.parametrize("raw", ["", "0", "3", "x", "-1", "²", "999"])
+    def test_impossible_choices(self, raw: str) -> None:
+        assert read_answer(raw, make_draft(), []) is None
+
+    def test_choice_text_and_order(self) -> None:
+        choice = read_answer("2", make_draft(), [])
+        assert choice
+        assert (choice.text, float(choice.quality)) == ("Choix B", 1)
+        text = read_answer(" ete ", make_draft(**TEXT), [])
+        assert text
+        assert (text.text, float(text.quality)) == ("ete", 0.5)
+        assert read_answer("x" * 201, make_draft(**TEXT), []) is None
+        assert read_answer(" ", make_draft(**TEXT), []) is None
+        order = read_answer("2,1", make_draft(**ORDER), ["suis", "Je"])
+        assert order
+        assert (order.text, float(order.quality)) == ("Je suis", 1)
+        for raw in ("1", "1,1", "1,2,3", "a,b", ""):
+            assert read_answer(raw, make_draft(**ORDER), ["suis", "Je"]) is None
+
+    def test_mistakes_include_accents(self) -> None:
+        run = Run(level="A1", questions=[7, 8, 9], qualities=[1, 0.5, 0], current=3)
+        assert run.mistakes == [8, 9]
+
+
+@pytest.mark.django_db
+class TestJourney:
+    def test_answer_retry_and_finish(self, client: Client, teacher: User) -> None:
+        publish(teacher, explanation="Explication test")
+        before = start(client)
+        assert "Il n'y a qu'une question" in before.replace("&#x27;", "'")
+        assert "Explication test" not in before
+        assert "Bonne réponse" not in before
+        assert "Donne une réponse." in reply(client, "9")
+
+        page = reply(client, "1")
+        assert "Faux" in page
+        assert "Bonne réponse : <strong>Choix B</strong>" in page
+        assert "Explication test" in page
+        # Sending the form again does not change the answer.
+        assert "Faux" in reply(client, "2")
+        page = client.post(NEXT, {"number": 1}, follow=True).text
+        assert "Refaire mes erreurs (1)" in page
+        # The same button pressed twice does not skip anything.
+        assert "Refaire mes erreurs (1)" in client.post(NEXT, {"number": 1}, follow=True).text
+
+        assert "Question 1 sur 1" in client.post(RETRY, follow=True).text
+        assert "Juste" in reply(client, "2")
+        assert "Aucune erreur" in client.post(NEXT, {"number": 1}, follow=True).text
+
+    def test_word_order(self, client: Client, teacher: User) -> None:
+        publish(teacher, **ORDER)
+        assert "data-word-order" in start(client)
+        assert client.session[views.SESSION_KEY]["words"] == ["suis", "Je"]
+        assert "Place tous les mots." in reply(client, "1")
+        assert "Juste" in reply(client, "2,1")
+
+    def test_accent_mistake(self, client: Client, teacher: User) -> None:
+        publish(teacher, **TEXT)
+        start(client)
+        assert "Attention aux accents" in reply(client, "ete")
+
+    def test_only_published_questions_of_the_level(self, client: Client, teacher: User) -> None:
+        make_question(teacher)
+        assert "pas encore de question" in client.get(CHOOSE, {"niveau": "A1"}).text.replace(
+            "&#x27;", "'"
+        )
+        question = publish(teacher, statement="Question B1")
+        Question.objects.filter(pk=question.pk).update(level="B1")
+        page = client.get(CHOOSE, {"niveau": "B1"}).text
+        assert "Articles (1)" in page
+        assert "Choisis ton niveau" in client.get(CHOOSE, {"niveau": "Z9"}).text
+
+    def test_archived_question_is_skipped(self, client: Client, teacher: User) -> None:
+        publish(teacher)
+        publish(teacher, statement="Question test 2")
+        start(client)
+        first = client.session[views.SESSION_KEY]["questions"][0]
+        Question.objects.filter(pk=first).update(status=Status.ARCHIVED)
+        assert "Question 1 sur 1" in client.get(QUESTION).text
+        Question.objects.update(status=Status.ARCHIVED)
+        assert "ne sont plus disponibles" in client.get(QUESTION, follow=True).text
+
+    def test_pages_without_a_run(self, client: Client) -> None:
+        for url in (QUESTION, SUMMARY):
+            assert "Choisis un entraînement" in client.get(url, follow=True).text
+        for url in (NEXT, RETRY, REPORT):
+            assert "Choisis un entraînement" in client.post(url, follow=True).text
+
+    def test_summary_waits_for_the_last_question(self, client: Client, teacher: User) -> None:
+        publish(teacher)
+        start(client)
+        assert client.get(SUMMARY).headers["Location"] == QUESTION
+        # The next question needs an answer first.
+        assert "Question 1 sur 1" in client.post(NEXT, {"number": 1}, follow=True).text
+
+    def test_report(self, client: Client, teacher: User, monkeypatch: pytest.MonkeyPatch) -> None:
+        publish(teacher)
+        start(client)
+        client.post(REPORT, {"comment": "Trop tôt"})
+        assert not ErrorReport.objects.exists()
+        reply(client, "2")
+        assert "c'est signalé" in client.post(
+            REPORT, {"comment": "Erreur test"}, follow=True
+        ).text.replace("&#x27;", "'")
+        assert "Raccourcis" in client.post(REPORT, {"comment": "x" * 501}, follow=True).text
+        monkeypatch.setattr(views, "is_exceeded", lambda *_: True)
+        assert "Trop de signalements" in client.post(REPORT, follow=True).text
+        assert ErrorReport.objects.get().comment == "Erreur test"
+
+    def test_nothing_is_stored_outside_the_session(self, client: Client, teacher: User) -> None:
+        publish(teacher)
+        start(client)
+        reply(client, "2")
+        assert Session.objects.count() == 1
+        client.session.flush()
+        assert not Session.objects.exists()

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Partager le quiz{% endblock %}
+{% block content %}
+<h1>Partager « {{ quiz.title }} »</h1>
+<p>Les enseignants cochés peuvent voir et copier le quiz. Ils ne peuvent pas modifier le vôtre.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.teachers.field.queryset %}
+    <fieldset class="checklist">
+      <legend>Enseignants</legend>
+      {% for checkbox in form.teachers %}<label>{{ checkbox.tag }} {{ checkbox.choice_label }}</label>{% endfor %}
+    </fieldset>
+  {% else %}
+    <p class="empty">Il n'y a pas encore d'autre enseignant.</p>
+  {% endif %}
+  <div class="toolbar">
+    <button class="button">Enregistrer</button>
+    <a href="{% url 'quizzes:detail' quiz.pk %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

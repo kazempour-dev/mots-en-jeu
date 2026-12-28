@@ -1,0 +1,20 @@
+from django.urls import path
+
+from apps.core import views
+
+app_name = "core"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("confidentialite/", views.privacy, name="privacy"),
+    path("mentions-legales/", views.legal_notice, name="legal_notice"),
+    path("aide/", views.help_page, name="help"),
+    path("aide/guide/", views.guide, name="guide"),
+    path("administration/reglages/", views.site_settings, name="site_settings"),
+    path("administration/reglages/e-mail-de-test/", views.test_email, name="test_email"),
+    path(
+        "administration/reglages/<slug:slug>/",
+        views.site_settings_section,
+        name="site_settings_section",
+    ),
+]
