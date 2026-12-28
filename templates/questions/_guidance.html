@@ -1,0 +1,7 @@
+<details class="guidance"{% if is_new %} open{% endif %}>
+  <summary>Un bon et un mauvais exemple</summary>
+  <div class="guidance__examples">
+    <div class="guidance__good"><h2>✓ Bon exemple</h2><p>{{ guidance.good.statement }}</p><p><strong>{{ guidance.good.answers }}</strong></p><p>{{ guidance.good.reason }}</p></div>
+    <div class="guidance__bad"><h2>✕ À éviter</h2><p>{{ guidance.bad.statement }}</p><p><strong>{{ guidance.bad.answers }}</strong></p><p>{{ guidance.bad.reason }}</p></div>
+  </div>
+</details>

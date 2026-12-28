@@ -4,13 +4,13 @@
 <div class="page-title">
   <h1>{{ quiz.title }}</h1>
   <div class="toolbar">
-    {% if can_edit and playable_count %}<a class="button" href="{% url 'games:launch' quiz.pk %}">Jouer</a>
+    {% if playable_count %}<a class="button" href="{% url 'games:launch' quiz.pk %}">Jouer</a>
     <form method="post" action="{% url 'games:try' quiz.pk %}">{% csrf_token %}<button class="button button--quiet">Tester ce quiz</button></form>{% endif %}
     <form method="post" action="{% url 'quizzes:copy' quiz.pk %}">{% csrf_token %}<button class="button button--quiet">Copier</button></form>
     {% if can_edit %}<a href="{% url 'quizzes:share' quiz.pk %}">Partager</a> <a href="{% url 'quizzes:delete' quiz.pk %}">Supprimer</a>{% endif %}
   </div>
 </div>
-{% if not can_edit %}<p class="notice">Ce quiz appartient à {{ quiz.owner }}. Copiez-le pour le modifier ou le jouer.</p>{% endif %}
+{% if not can_edit %}<p class="notice">Ce quiz appartient à {{ quiz.owner }}. Vous pouvez le jouer. Pour le modifier, copiez-le : ses questions privées ne seront pas copiées.</p>{% endif %}
 {% if can_edit and shared_with %}<p>Partagé avec : {% for teacher in shared_with %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 <div class="page-title" id="questions">
   <h2>{{ items|length }} question{{ items|length|pluriel }}</h2>
@@ -23,7 +23,7 @@
         <div>
           <strong>{{ forloop.counter }}.</strong> {{ item.question.statement }}
           {% if not is_playable %}<span class="tag tag--warning">Ne sera pas jouée</span>{% endif %}
-          <span class="row__detail">{{ item.question.level }} · {{ item.question.topic }} · {{ item.question.time_limit }} s · réponse : {{ item.question.to_draft.readable_solution }}</span>
+          <span class="row__detail">{{ item.question.level }} · {{ item.question.topic }} · {{ item.question.time_limit }} s{% if item.question.type == "ordre" %} · mots : {{ item.question.to_draft.sorted_words }}{% endif %}{% if item.question.collection == "teacher" %} · question privée{% elif item.question.collection == "community" %} · <strong>Communauté – non vérifiée</strong>{% endif %} · <a href="{% url 'questions:detail' item.question_id %}">Voir la réponse<span class="visually-hidden"> de la question {{ forloop.counter }}</span></a></span>
         </div>
         {% if can_edit %}
           <form method="post" action="{% url 'quizzes:change_item' quiz.pk item.pk %}" class="row__actions">
@@ -36,7 +36,7 @@
       </li>
     {% endfor %}
   </ol>
-  {% if playable_count < items|length %}<p>Une question « Ne sera pas jouée » n'est plus publiée.</p>{% endif %}
+  {% if playable_count < items|length %}<p>Une question « Ne sera pas jouée » n'est plus prête.</p>{% endif %}
 {% else %}
   <p class="empty">Ce quiz est vide.</p>
 {% endif %}

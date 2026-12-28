@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour,
+
+Quelqu'un a voulu utiliser cette adresse e-mail sur {{ site_name }}. Elle a déjà un compte.
+
+C'était vous ? Connectez-vous. Si vous avez oublié votre mot de passe :
+{{ link }}
+
+Ce n'était pas vous ? Ne faites rien : votre compte ne change pas.
+{% endautoescape %}

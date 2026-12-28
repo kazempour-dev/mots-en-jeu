@@ -17,6 +17,7 @@
     {% include "questions/_content.html" with draft=preview image=form.instance.visual audio=form.instance.audio %}
   </section>
 {% endif %}
+{% include "questions/_guidance.html" %}
 <div class="with-preview">
 <form method="post" enctype="multipart/form-data" class="form form--wide" novalidate>
   {% csrf_token %}
@@ -31,22 +32,18 @@
     {% endif %}
   {% endfor %}
   <details class="upload"{% if form.has_extra_error %} open{% endif %}>
-    <summary>Plus d'options : durée, audio, source et licence</summary>
+    <summary>Plus d'options : durée, audio, source et licence</summary>
     <p>Si vous avez écrit la question vous-même, vous n'avez rien à changer ici.</p>
     {% for field in form.extra_fields %}{{ field.as_field_group }}{% endfor %}
   </details>
-  {% if question.status != "published" %}<p class="field__help">« Enregistrer » garde la question « À vérifier ». Seules les questions publiées peuvent être jouées.</p>{% endif %}
+  {% if question.status != "published" %}<p class="field__help">« Enregistrer » garde la question « À vérifier ». Elle ne peut pas encore être jouée.</p>{% endif %}
   <div class="toolbar">
     <button class="button" name="save">Enregistrer</button>
-    {% if question.status != "published" %}<button class="button button--quiet" name="publish">Enregistrer et publier</button>{% endif %}
+    {% if question.status != "published" %}<button class="button button--quiet" name="publish">{% if user.is_admin %}Enregistrer et publier{% else %}Enregistrer, prête à jouer{% endif %}</button>{% endif %}
     <a href="{% if is_new %}{% url 'questions:list' %}{% else %}{% url 'questions:detail' question.pk %}{% endif %}">Annuler</a>
     <noscript><button class="button button--quiet" name="preview">Aperçu</button></noscript>
   </div>
 </form>
-<section class="live-preview" id="live-preview" aria-labelledby="live-preview-title" data-kind="{{ question.type }}" hidden>
-  <h2 id="live-preview-title">Aperçu sur le téléphone</h2>
-  <div class="phone" id="phone"></div>
-  <p id="phone-solution"></p>
-</section>
+{% include "questions/_live_preview.html" with kind=question.type %}
 </div>
 {% endblock %}

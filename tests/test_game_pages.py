@@ -78,6 +78,7 @@ def test_student_reports_an_error(client: Client, game: Game) -> None:
     url = reverse("games:report", args=[game.public_id])
     data = {"question": "1", "comment": "Erreur\0 test"}
     assert client.post(url, data).status_code == 400
+    data["comment"] = "Erreur test"
     hosting.run_command(game.pk, Action.START, seen_version=1)
     hosting.run_command(game.pk, Action.CLOSE, seen_version=2)
     assert client.post(url, data).json() == {"message": "Merci, c'est signalé."}
@@ -95,7 +96,7 @@ def test_teacher_launches_and_resumes(teacher_client: Client, teacher: User) -> 
     launch = reverse("games:launch", args=[quiz.pk])
     assert "1 question du quiz ne sera pas jouée" in teacher_client.get(launch).text
 
-    response = teacher_client.post(launch)
+    response = teacher_client.post(launch, {"mode": "classique"})
     game = Game.objects.get()
     host_url = reverse("games:host", args=[game.public_id])
     assert response.headers["Location"] == host_url

@@ -7,7 +7,24 @@
 </div>
 <p>Année scolaire {{ classroom.school_year }}{% if classroom.teacher_id != user.pk %} · {{ classroom.teacher }}{% endif %}</p>
 {% if report.total %}
+  {% include "reports/_not_a_grade.html" %}
+  {% url "reports:review_classroom" classroom.pk as review_url %}
   {% include "reports/_summary.html" %}
+  {% if comparison_form %}
+    <h2 id="comparaison">Avant et après</h2>
+    <form method="get" action="#comparaison" class="form form--inline" novalidate>{{ comparison_form }}<button class="button button--quiet">Comparer</button></form>
+    {% if comparison %}
+      <div class="table"><table>
+        <caption>Du {{ comparison.before.finished_at|date:"j F Y" }} au {{ comparison.after.finished_at|date:"j F Y" }}, pour toute la classe</caption>
+        <thead><tr><th scope="col">Thème</th><th scope="col">Avant</th><th scope="col">Après</th><th scope="col">Évolution</th></tr></thead>
+        <tbody>
+          {% include "reports/_change.html" with change=comparison.total %}
+          {% for change in comparison.topics %}{% include "reports/_change.html" %}{% endfor %}
+        </tbody>
+      </table></div>
+      <p class="field__help">Seuls les thèmes présents dans les deux parties sont comparés. Pour une comparaison juste, jouez le même quiz en entier, dans le même mode.</p>
+    {% endif %}
+  {% endif %}
   <h2>Parties</h2>
   <div class="table">
     <table>

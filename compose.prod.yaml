@@ -81,7 +81,7 @@ services:
 
   postgres:
     <<: *common
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -99,7 +99,7 @@ services:
 
   redis:
     <<: *common
-    image: redis:8.12-alpine
+    image: redis:8.12-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     command: redis-server --save "" --appendonly no
     read_only: true
     tmpfs: [/data]

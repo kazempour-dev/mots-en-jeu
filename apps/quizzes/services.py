@@ -1,14 +1,17 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
+from apps.questions.models import Collection
 from apps.quizzes.models import Quiz, QuizQuestion, QuizShare
-from apps.quizzes.selectors import addable_questions, possible_recipients
+from apps.quizzes.selectors import addable_questions, copyable_items, possible_recipients
 
 MAX_QUESTIONS = 100
+# As many as a game plays by default.
+REVIEW_SIZE = 10
 
 
 def create_quiz(*, title: str, owner: User) -> Quiz:
@@ -33,6 +36,31 @@ def add_questions(quiz: Quiz, question_ids: Iterable[int]) -> int:
         for position, question in enumerate(questions, start=last + 1)
     )
     return len(questions)
+
+
+@transaction.atomic
+def create_review_quiz(*, title: str, owner: User, question_ids: Sequence[int]) -> Quiz:
+    """Gather missed questions, completed with others about the same topics and levels."""
+    quiz = create_quiz(title=title[:100], owner=owner)
+    allowed = {
+        question.pk: question for question in addable_questions(quiz).filter(pk__in=question_ids)
+    }
+    missed = [allowed[pk] for pk in question_ids if pk in allowed][:REVIEW_SIZE]
+    if not missed:
+        raise BusinessError(
+            "Aucune question à revoir : la classe a réussi, ou ces questions ne sont plus prêtes."
+        )
+    similar = Q()
+    for level, topic in {(question.level, question.topic_id) for question in missed}:
+        similar |= Q(level=level, topic=topic)
+    others = addable_questions(quiz).filter(similar, collection=Collection.OFFICIAL)
+    others = others.exclude(pk__in=question_ids).order_by("?")
+    chosen = [*missed, *others[: REVIEW_SIZE - len(missed)]]
+    QuizQuestion.objects.bulk_create(
+        QuizQuestion(quiz=quiz, question=question, position=position)
+        for position, question in enumerate(chosen, start=1)
+    )
+    return quiz
 
 
 @transaction.atomic
@@ -69,10 +97,11 @@ def share_quiz(quiz: Quiz, teacher_ids: Iterable[int]) -> None:
 
 @transaction.atomic
 def copy_quiz(quiz: Quiz, *, owner: User) -> Quiz:
+    """Copy the quiz, without the private questions of somebody else."""
     copy = create_quiz(title=f"{quiz.title[:91]} (copie)", owner=owner)
     QuizQuestion.objects.bulk_create(
-        QuizQuestion(quiz=copy, question_id=item.question_id, position=item.position)
-        for item in quiz.items.all()
+        QuizQuestion(quiz=copy, question_id=item.question_id, position=position)
+        for position, item in enumerate(copyable_items(quiz, owner), start=1)
     )
     return copy
 

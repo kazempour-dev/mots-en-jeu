@@ -6,7 +6,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.forms import SECTIONS
-from apps.core.permissions import admin_required, current_user
+from apps.core.permissions import admin_required, current_user, teacher_required
 from apps.core.selectors import (
     CONTACT_PLACE,
     fill_legal_text,
@@ -25,7 +25,7 @@ def home(request: HttpRequest) -> HttpResponse:
 @login_not_required
 @require_safe
 def privacy(request: HttpRequest) -> HttpResponse:
-    return _render_legal_page(request, "Confidentialité", get_site_settings().privacy_policy)
+    return _render_legal_page(request, "Confidentialité", get_site_settings().privacy_policy, True)
 
 
 @login_not_required
@@ -34,21 +34,42 @@ def legal_notice(request: HttpRequest) -> HttpResponse:
     return _render_legal_page(request, "Mentions légales", get_site_settings().legal_notice)
 
 
-def _render_legal_page(request: HttpRequest, title: str, text: str) -> HttpResponse:
+@login_not_required
+@require_safe
+def community_rules(request: HttpRequest) -> HttpResponse:
+    """Read before opening an account, so it is public."""
+    site = get_site_settings()
+    context = {
+        "title": "Règles de la communauté",
+        "text": fill_legal_text(site.community_rules, site),
+        "has_contact": True,
+        "is_draft": not site.community_texts_reviewed,
+    }
+    return render(request, "core/legal.html", context)
+
+
+def _render_legal_page(
+    request: HttpRequest, title: str, text: str, with_accounts: bool = False
+) -> HttpResponse:
+    site = get_site_settings()
     context = {
         "title": title,
-        "text": fill_legal_text(text, get_site_settings()),
+        "text": fill_legal_text(text, site),
+        "is_draft": not site.legal_texts_reviewed,
+        "accounts_text": fill_legal_text(site.community_privacy, site) if with_accounts else "",
         # The address must be on the page, but only once.
         "has_contact": CONTACT_PLACE in text,
     }
     return render(request, "core/legal.html", context)
 
 
+@teacher_required
 @require_safe
 def help_page(request: HttpRequest) -> HttpResponse:
     return render(request, "core/help.html")
 
 
+@teacher_required
 @require_safe
 def guide(request: HttpRequest) -> HttpResponse:
     """One page to print and keep next to the computer."""
@@ -78,7 +99,11 @@ def site_settings(request: HttpRequest) -> HttpResponse:
 def site_settings_section(request: HttpRequest, slug: str) -> HttpResponse:
     if slug not in SECTIONS:
         raise Http404
-    form = SECTIONS[slug](request.POST or None, instance=get_site_settings())
+    form = SECTIONS[slug](
+        request.POST or None,
+        instance=get_site_settings(),
+        is_owner=current_user(request).is_owner,
+    )
     if form.is_valid():
         save_site_settings(
             form.instance,

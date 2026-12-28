@@ -41,7 +41,7 @@
 <section aria-labelledby="accounts">
   <h2 id="accounts">Comptes</h2>
   <ul class="rows">
-    {% for account in users %}
+    {% for account, new_role, is_managed in accounts %}
       <li class="row">
         <div>
           <strong>{{ account.name }}</strong>
@@ -50,7 +50,11 @@
           <span class="row__detail">{{ account.email }}</span>
         </div>
         <div class="row__actions">
-          {% if account.is_active %}
+          {% if new_role %}<a href="{% url 'accounts:change_role' account.pk %}">Rendre {{ new_role.label|lower }}<span class="visually-hidden"> : {{ account.name }}</span></a>{% endif %}
+          {% if is_managed and account.two_steps_since %}<a href="{% url 'accounts:reset_two_steps' account.pk %}">Téléphone perdu<span class="visually-hidden"> : {{ account.name }}</span></a>{% endif %}
+          {% if is_managed %}<a href="{% url 'accounts:erase_user' account.pk %}">Supprimer<span class="visually-hidden"> le compte de {{ account.name }}</span></a>{% endif %}
+          {% if not is_managed %}
+          {% elif account.is_active %}
             <a href="{% url 'accounts:deactivate_user' account.pk %}">Désactiver<span class="visually-hidden"> le compte de {{ account.name }}</span></a>
           {% else %}
             <form method="post" action="{% url 'accounts:reactivate_user' account.pk %}">
@@ -62,5 +66,6 @@
       </li>
     {% endfor %}
   </ul>
+  {% include "components/pagination.html" %}
 </section>
 {% endblock %}

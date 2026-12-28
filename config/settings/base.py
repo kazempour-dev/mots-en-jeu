@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.games",
     "apps.practice",
     "apps.reports",
+    "apps.community",
 ]
 
 MIDDLEWARE = [
@@ -39,9 +40,12 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "apps.core.middleware.NullCharacterMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # Every page is private unless its view is marked login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
+    # A private page is closed to everybody unless its view says which role may open it.
+    "apps.core.middleware.AccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -84,7 +88,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REDIS_URL = env.required("REDIS_URL")
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "BACKEND": "apps.core.cache.SharedRedisCache",
         "LOCATION": REDIS_URL,
         "KEY_PREFIX": "quiz",
     }
@@ -136,6 +140,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Everybody sees 3, 2, 1 before a question. The answer time starts after it.
 GAME_COUNTDOWN_SECONDS = 3.0
+
+# How old the name of the site and the other settings shown on every page may be.
+DISPLAYED_SETTINGS_SECONDS = 0.0
 
 # Files added by teachers. Their names are random and their pages are public.
 MEDIA_URL = "/media/"

@@ -14,6 +14,8 @@ SECURE_HSTS_SECONDS = env.integer("SECURE_HSTS_SECONDS", 3600)
 # The domain may host other sites, so HSTS must not cover subdomains or be preloaded.
 SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
+DISPLAYED_SETTINGS_SECONDS = 1.0
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "config.storage.StaticStorage"},

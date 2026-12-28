@@ -6,6 +6,7 @@
 <div class="page-title">
   <h1>Aide</h1>
   <a class="button button--quiet" href="{% url 'core:guide' %}">Guide d'une page à imprimer</a>
+  <a href="{% url 'accounts:dashboard' %}?visite">Revoir la visite guidée</a>
 </div>
 <nav aria-label="Sommaire" class="help-menu">
   <ol>
@@ -34,15 +35,15 @@
 
 <section id="quiz">
   <h2>2. Préparer un quiz</h2>
-  <p>Un quiz est une liste de questions prises dans la banque.</p>
+  <p>Un quiz est une liste de questions officielles et de vos propres questions.</p>
   <ol class="steps">
     <li>Ouvrez <a href="{% url 'quizzes:list' %}">Quiz</a>. Sous « Nouveau quiz », donnez un titre et cliquez sur « Créer et choisir les questions ».</li>
     <li>Choisissez un niveau et un thème, puis cliquez sur « Filtrer ».</li>
-    <li>Cochez les questions voulues (la réponse est écrite dessous), puis cliquez sur « Ajouter la sélection ». Dix questions font une partie d'environ 10 minutes.</li>
+    <li>Cochez les questions voulues (« Voir la réponse » l'ouvre à côté), puis cliquez sur « Ajouter la sélection ». Une partie joue 10 questions par défaut, environ 10 minutes.</li>
     <li>Cliquez sur « Terminer ». Avec les flèches, vous changez l'ordre des questions.</li>
   </ol>
   {% include "core/_figure.html" with name="quiz-questions" text="La page Ajouter des questions : des filtres en haut, des questions à cocher et le bouton Ajouter la sélection." %}
-  <p>Un collègue a partagé un quiz avec vous ? Ouvrez-le et cliquez sur « Copier » : la copie est à vous.</p>
+  <p>Un collègue a partagé un quiz avec vous ? Ouvrez-le pour le jouer. Avec « Copier », vous recevez votre propre copie, sans les questions privées du collègue.</p>
 </section>
 
 <section id="tester">
@@ -61,11 +62,20 @@
   <h2>4. Jouer avec les élèves</h2>
   <ol class="steps">
     <li>Reliez l'ordinateur au projecteur et allumez le son.</li>
-    <li>Ouvrez votre quiz et cliquez sur « Jouer ». Choisissez le mode (« Chacun pour soi » ou des équipes) et la classe, puis « Lancer la partie ».</li>
+    <li>Ouvrez votre quiz et cliquez sur « Jouer ». Choisissez le mode, le nombre de questions et la classe, puis « Lancer la partie ».</li>
     <li>Les élèves scannent le code QR, ou ouvrent le site et entrent le code PIN. Ils choisissent un prénom ou un pseudonyme, jamais leur nom de famille.</li>
     <li>Quand tout le monde est là, cliquez sur « Commencer ».</li>
     <li>Une question se ferme quand tous ont répondu ou quand le temps est fini. Cliquez ensuite sur « Voir le classement », puis « Question suivante ».</li>
+    <li>À la fin, le podium, puis des prix qui ne dépendent pas de la vitesse, et l'objectif commun de la classe : 70 % de réussite. Chaque élève lit son propre résultat sur son téléphone.</li>
   </ol>
+  <dl class="problems-list">
+    <dt>Classique</dt><dd>Chacun pour soi. Répondre vite rapporte plus de points.</dd>
+    <dt>Précision</dt><dd>La vitesse ne compte pas. Bien pour un groupe qui lit lentement.</dd>
+    <dt>Équipes</dt><dd>De 2 à 6 équipes, formées automatiquement. Une équipe marque la moyenne de ses membres.</dd>
+    <dt>Évaluation</dt><dd>Sans musique, sans classement et sans points de vitesse. Les corrections arrivent seulement à la fin, sur le téléphone de chaque élève.</dd>
+  </dl>
+  <p>Sous le code QR : « Agrandir » l'affiche en grand, « Copier le lien » sert à l'envoyer aux élèves. Vous pouvez aussi <a href="{% url 'games:poster' %}">imprimer une affiche</a> pour la salle : elle ouvre la page d'entrée, et les élèves lisent le code PIN au grand écran.</p>
+  <p><a href="{% url 'games:sounds' %}">Écoutez les musiques</a> et choisissez la vôtre. « Réglages du son », en haut du grand écran, règle la musique et les effets séparément.</p>
   {% include "core/_figure.html" with name="salon" text="Le grand écran avant la partie : le code PIN, le code QR et les élèves arrivés." %}
 </section>
 
@@ -73,10 +83,11 @@
   <h2>5. Lire le rapport</h2>
   <ol class="steps">
     <li>À la fin, cliquez sur « Voir le rapport ». Vous le retrouvez aussi dans <a href="{% url 'games:list' %}">Parties</a>.</li>
-    <li>Regardez d'abord les questions difficiles : ce sont elles qu'il faut reprendre en classe.</li>
-    <li>Ouvrez <a href="{% url 'classrooms:list' %}">Classes</a> pour voir toutes les parties d'une classe ensemble.</li>
+    <li>Regardez d'abord « À reprendre en classe », puis les questions difficiles et leurs erreurs fréquentes.</li>
+    <li>Cliquez sur « Créer un quiz de révision » : le site réunit les questions mal réussies et d'autres sur les mêmes thèmes.</li>
+    <li>Ouvrez <a href="{% url 'classrooms:list' %}">Classes</a> pour voir toutes les parties d'une classe, et comparer « Avant et après ».</li>
   </ol>
-  <p>Les noms de joueur sont remplacés par « Joueur 1 », « Joueur 2 »… {{ site_settings.nickname_retention_days }} jours après la partie. Les résultats restent.</p>
+  <p>Les noms de joueur sont remplacés par « Joueur 1 », « Joueur 2 »… {{ site_settings.nickname_retention_days }} jours après la partie. Les résultats de la classe restent. Sans compte vérifié, ces résultats aident à apprendre, mais ne sont pas une note officielle.</p>
   {% include "core/_figure.html" with name="rapport" text="Le rapport d'une partie : le taux de réussite et les questions les plus difficiles." %}
 </section>
 
@@ -84,8 +95,8 @@
   <h2>6. Ajouter une question</h2>
   <ol class="steps">
     <li>Ouvrez <a href="{% url 'questions:choose_type' %}">Nouvelle question</a> et choisissez le type.</li>
-    <li>Écrivez la question et les réponses. Le téléphone à côté montre ce que l'élève verra.</li>
-    <li>Cliquez sur « Enregistrer et publier ». Une question non publiée ne peut pas être jouée.</li>
+    <li>Écrivez la question et les réponses. Un bon et un mauvais exemple vous guident. À côté, vous voyez le téléphone, le grand écran et des vérifications.</li>
+    <li>Cliquez sur « Enregistrer, prête à jouer ». Votre question reste privée : elle sert seulement à vos quiz.</li>
     <li>Ouvrez votre quiz et cliquez sur « Ajouter des questions » pour l'y mettre.</li>
   </ol>
   {% include "core/_figure.html" with name="question" text="Le formulaire d'une question à gauche, et l'aperçu sur le téléphone à droite." %}
@@ -99,13 +110,20 @@
     <li>Écrivez une question par ligne. La page explique chaque colonne.</li>
     <li>Enregistrez au format « CSV UTF-8 » et envoyez le fichier.</li>
     <li>Vérifiez. Pour chaque erreur, le site donne la ligne, le problème et ce qu'il faut faire.</li>
-    <li>Confirmez, puis relisez les questions et publiez-les.</li>
+    <li>Confirmez, puis relisez les questions et rendez-les prêtes à jouer.</li>
   </ol>
   {% include "core/_figure.html" with name="import" text="La vérification d'un fichier : pour une ligne, le problème et ce qu'il faut faire." %}
 </section>
 
 <section id="problemes">
-  <h2>8. En cas de problème</h2>
+  <h2>8. Utiliser la communauté</h2>
+  <p>Dans « Communauté », des membres partagent des questions et de courtes ressources. <strong>Personne ne les vérifie avant leur publication.</strong></p>
+  <ol>
+    <li>Ouvrez une question et lisez sa réponse.</li>
+    <li>Choisissez un de vos quiz, puis « Ajouter ». Votre quiz garde cette version, même si la question change ensuite.</li>
+    <li>Pour publier une copie d'une question privée, ouvrez-la dans « Mes questions », puis « Publier une copie dans la communauté ». Vous choisissez un nom public.</li>
+  </ol>
+  <h2>9. En cas de problème</h2>
   <dl class="problems-list">
     <dt>Un élève lit « Aucune partie n'a ce code »</dt>
     <dd>Vérifiez les 6 chiffres. Le code d'un essai ne marche pas pour les élèves : lancez une vraie partie avec « Jouer ».</dd>
@@ -116,13 +134,13 @@
     <dt>Un nom de joueur ne convient pas, ou contient un nom de famille</dt>
     <dd>Avant de commencer, cliquez sur ce nom au grand écran pour retirer l'élève. Il peut revenir avec un autre.</dd>
     <dt>Il n'y a pas de son</dt>
-    <dd>Cliquez une fois sur le grand écran, puis vérifiez le volume en haut de la page.</dd>
+    <dd>Cliquez une fois sur le grand écran, puis vérifiez « Couper le son » et « Réglages du son » en haut de la page.</dd>
     <dt>Une question porte « Ne sera pas jouée »</dt>
-    <dd>Elle n'est pas publiée. Ouvrez-la dans la <a href="{% url 'questions:list' %}">banque</a> et cliquez sur « Publier ».</dd>
+    <dd>Elle est encore « À vérifier », ou elle a été archivée. Si elle est à vous, ouvrez-la dans <a href="{% url 'questions:list' %}">vos questions</a> et cliquez sur « Rendre prête à jouer ».</dd>
     <dt>J'ai fermé le grand écran par erreur</dt>
     <dd>Ouvrez <a href="{% url 'games:list' %}">Parties</a> et cliquez sur « Reprendre ».</dd>
     <dt>Une question contient une erreur</dt>
-    <dd>Ouvrez-la dans la banque, cliquez sur « Modifier » et corrigez-la. Les parties déjà jouées ne changent pas.</dd>
+    <dd>Vos questions : ouvrez-les, cliquez sur « Modifier » et corrigez. Les questions officielles : cliquez sur « Signaler une erreur », un administrateur corrigera. Les parties déjà jouées ne changent pas.</dd>
   </dl>
 </section>
 </div>

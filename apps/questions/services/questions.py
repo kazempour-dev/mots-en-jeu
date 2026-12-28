@@ -1,5 +1,6 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from django.db import transaction
 from django.db.models import QuerySet
@@ -11,6 +12,7 @@ from apps.questions.domain.drafts import Kind, QuestionDraft, validate_draft
 from apps.questions.models import (
     AcceptedAnswer,
     Choice,
+    Collection,
     ErrorReport,
     MediaFile,
     Question,
@@ -18,7 +20,11 @@ from apps.questions.models import (
     Status,
     Topic,
 )
-from apps.questions.selectors import questions_with_content
+from apps.questions.selectors import (
+    editable_questions,
+    list_open_reports,
+    questions_with_content,
+)
 
 
 @dataclass(frozen=True)
@@ -40,6 +46,8 @@ def save_question(
 
     `pictures` are the four choices of a `qcm_image` question.
     """
+    if question.pk is None:
+        give_owner(question, editor)
     apply_draft(question, draft)
     question.last_editor = editor
     if publish:
@@ -50,6 +58,12 @@ def save_question(
     Choice.objects.bulk_create(build_choices(question, draft, pictures))
     AcceptedAnswer.objects.bulk_create(build_answers(question, draft))
     _close_reports(ErrorReport.objects.filter(question=question), editor)
+
+
+def give_owner(question: Question, author: User) -> None:
+    """Questions of administrators are official. Those of a teacher are private."""
+    question.collection = Collection.OFFICIAL if author.is_admin else Collection.TEACHER
+    question.owner = None if author.is_admin else author
 
 
 def apply_draft(question: Question, draft: QuestionDraft) -> None:
@@ -97,7 +111,11 @@ def build_answers(question: Question, draft: QuestionDraft) -> list[AcceptedAnsw
 @transaction.atomic
 def publish_questions(ids: Iterable[int], *, editor: User) -> PublicationResult:
     """Publish complete questions and leave the others as they are."""
-    questions = questions_with_content().filter(pk__in=ids).exclude(status=Status.PUBLISHED)
+    questions = (
+        questions_with_content()
+        .filter(pk__in=editable_questions(editor).filter(pk__in=ids))
+        .exclude(status=Status.PUBLISHED)
+    )
     complete = [question.pk for question in questions if _is_complete(question)]
     _set_status(complete, Status.PUBLISHED, editor)
     return PublicationResult(published=len(complete), refused=len(questions) - len(complete))
@@ -106,13 +124,13 @@ def publish_questions(ids: Iterable[int], *, editor: User) -> PublicationResult:
 @transaction.atomic
 def archive_questions(ids: Iterable[int], *, editor: User) -> int:
     """Archive questions. Their error reports no longer matter, so they are closed."""
-    ids = list(ids)
+    ids = list(editable_questions(editor).filter(pk__in=ids).values_list("pk", flat=True))
     _close_reports(ErrorReport.objects.filter(question__in=ids), editor)
     return _set_status(ids, Status.ARCHIVED, editor)
 
 
 def restore_question(question_id: int, *, editor: User) -> None:
-    _set_status([question_id], Status.TO_CHECK, editor)
+    _set_status(editable_questions(editor).filter(pk=question_id), Status.TO_CHECK, editor)
 
 
 def report_error(question: Question, comment: str) -> None:
@@ -120,7 +138,7 @@ def report_error(question: Question, comment: str) -> None:
 
 
 def dismiss_report(report_id: int, *, editor: User) -> None:
-    _close_reports(ErrorReport.objects.filter(pk=report_id), editor)
+    _close_reports(list_open_reports(editor).filter(pk=report_id), editor)
 
 
 def delete_topic(topic: Topic) -> None:
@@ -140,7 +158,7 @@ def _is_complete(question: Question) -> bool:
     return has_rights and not validate_draft(question.to_draft())
 
 
-def _set_status(ids: Iterable[int], status: Status, editor: User) -> int:
+def _set_status(ids: Any, status: Status, editor: User) -> int:
     return (
         Question.objects.filter(pk__in=ids)
         .exclude(status=status)

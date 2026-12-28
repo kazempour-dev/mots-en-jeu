@@ -1,12 +1,14 @@
 {% extends "questions/base.html" %}
 {% load static %}
-{% block title %}Banque de questions{% endblock %}
+{% block title %}{% if user.is_admin %}Banque de questions{% else %}Mes questions{% endif %}{% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/select-all.js' %}"></script>{% endblock %}
 {% block panel %}
 <div class="page-title">
-  <h1>Banque de questions</h1>
+  <h1>{% if user.is_admin %}Banque de questions{% else %}Mes questions{% endif %}</h1>
   <a class="button" href="{% url 'questions:choose_type' %}">Nouvelle question</a>
 </div>
+{% if user.is_admin %}<p>Les questions officielles servent à tout le site. Chaque changement est visible par tous.</p>
+{% else %}<p>Vos questions sont privées : vous seul·e pouvez les voir et les mettre dans un quiz. Les questions officielles se choisissent quand vous préparez <a href="{% url 'quizzes:list' %}">un quiz</a>.</p>{% endif %}
 <form class="form form--filters" role="search" novalidate>
   {{ form }}
   <button class="button button--quiet">Filtrer</button>
@@ -18,7 +20,7 @@
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <div class="toolbar">
       <label class="toolbar__all" hidden><input type="checkbox" data-select-all> Toute la page</label>
-      <button class="button button--quiet" name="publish">Publier la sélection</button>
+      <button class="button button--quiet" name="publish">{% if user.is_admin %}Publier la sélection{% else %}Rendre prêtes à jouer{% endif %}</button>
       <button class="button button--quiet" name="archive">Archiver la sélection</button>
     </div>
     <ul class="rows">
@@ -27,7 +29,7 @@
           <input type="checkbox" name="question" value="{{ question.pk }}" aria-label="Choisir : {{ question.statement|truncatechars:60 }}">
           <div>
             <a href="{% url 'questions:detail' question.pk %}">{{ question.statement }}</a>
-            <span class="row__detail">{{ question.level }} · {{ question.topic }} · {{ question.get_type_display }}{% if question.external_id %} · {{ question.external_id }}{% endif %} · réponse : {{ question.to_draft.readable_solution }}</span>
+            <span class="row__detail">{% if user.is_admin %}{{ question.get_collection_display }} · {% endif %}{{ question.level }} · {{ question.topic }} · {{ question.get_type_display }}{% if question.external_id %} · {{ question.external_id }}{% endif %} · réponse : {{ question.to_draft.readable_solution }}</span>
           </div>
           {% include "questions/_status.html" %}
         </li>
@@ -38,6 +40,6 @@
 {% elif is_filtered %}
   <p class="empty">Aucune question ne correspond à ces filtres.</p>
 {% else %}
-  <p class="empty">La banque est vide. <a href="{% url 'questions:import' %}">Importez un fichier</a> ou créez une question.</p>
+  <p class="empty">Vous n'avez pas encore écrit de question. Créez-en une ou <a href="{% url 'questions:import' %}">importez un fichier</a>.</p>
 {% endif %}
 {% endblock %}

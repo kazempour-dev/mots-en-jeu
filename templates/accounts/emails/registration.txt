@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour {{ public_name }},
+
+Quelqu'un a demandé un compte sur {{ site_name }} avec cette adresse e-mail.
+
+C'était vous ? Ouvrez ce lien, puis écrivez le mot de passe que vous avez choisi :
+{{ link }}
+
+Ce lien fonctionne une seule fois, pendant 2 jours.
+Ce n'était pas vous ? Ne faites rien : le compte ne sera pas créé, et votre adresse sera effacée après 7 jours.
+{% endautoescape %}

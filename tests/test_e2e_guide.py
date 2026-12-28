@@ -181,7 +181,7 @@ def test_new_teacher_follows_the_help(
     page.get_by_label("Énoncé").scroll_into_view_if_needed()
     page.evaluate("scrollTo(0, document.querySelector('.with-preview').offsetTop + 160)")
     picture(page, "question")
-    click("Enregistrer et publier")
+    click("Enregistrer, prête à jouer")
     assert Question.objects.get(statement="Le matin, je ___ un café.").status == Status.PUBLISHED
 
     # 7. A file: the template, two more rows, one of them wrong
@@ -206,9 +206,9 @@ def test_new_teacher_follows_the_help(
     page.evaluate("scrollTo(0, document.querySelector('.stepper').offsetTop - 90)")
     picture(page, "import")
     click("Importer 1 question")
-    page.get_by_role("link", name="Relire et publier").click()
+    page.get_by_role("link", name="Relire mes questions").click()
     page.get_by_label("Toute la page").check()
-    click("Publier la sélection")
+    click("Rendre prêtes à jouer")
     published = Question.objects.filter(status=Status.PUBLISHED)
     assert published.filter(statement="Nous ___ à Genève.").exists()
 

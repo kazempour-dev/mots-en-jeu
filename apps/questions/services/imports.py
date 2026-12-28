@@ -30,13 +30,19 @@ from apps.questions.models import (
     Status,
     Topic,
 )
-from apps.questions.services.questions import apply_draft, build_answers, build_choices
+from apps.questions.selectors import editable_questions, official_questions, visible_media
+from apps.questions.services.questions import (
+    apply_draft,
+    build_answers,
+    build_choices,
+    give_owner,
+)
 
 PREVIEW_LIFETIME = timedelta(hours=24)
 # Any fixed number: imports wait for each other so that both cannot add the same question.
 IMPORT_LOCK = 7_300_001
-SAME_AS_BANK = "identique à une question de la banque"
-KNOWN_EXTERNAL_ID = "id_externe déjà utilisé dans la banque pour cette source"
+SAME_AS_BANK = "identique à une question déjà enregistrée"
+KNOWN_EXTERNAL_ID = "id_externe déjà utilisé pour cette source"
 
 _EXAMPLE_FINGERPRINTS = {
     parsed.draft.fingerprint for parsed, _ in map(parse_question, EXAMPLES) if parsed
@@ -85,8 +91,8 @@ def start_import(*, file_name: str, data: bytes, user: User) -> ImportJob:
     return ImportJob.objects.create(user=user, file_name=file_name[:120], content=content)
 
 
-def analyse(content: str) -> ImportAnalysis:
-    references = _References()
+def analyse(content: str, user: User) -> ImportAnalysis:
+    references = _References(user)
     analysis = ImportAnalysis()
     for row in csv_file.read_rows(content):
         parsed, errors = parse_question(row.values)
@@ -109,18 +115,16 @@ def analyse(content: str) -> ImportAnalysis:
 
 @transaction.atomic
 def confirm_import(job_id: int, *, user: User, publish: bool) -> ImportJob:
-    """Import the valid rows. Only an administrator can publish them directly."""
+    """Import the valid rows: private questions, or official ones for an administrator."""
     job = ImportJob.objects.select_for_update().get(pk=job_id, user=user)
     if job.status == ImportJob.Status.DONE:
         return job
     if is_expired(job):
         raise BusinessError("Cet aperçu a expiré. Envoyez le fichier à nouveau.")
-    if publish and not user.is_admin:
-        raise BusinessError("Seul un administrateur peut publier directement.")
 
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [IMPORT_LOCK])
-    analysis = analyse(job.content)
+    analysis = analyse(job.content, user)
     _create_questions(
         analysis.valid, status=Status.PUBLISHED if publish else Status.TO_CHECK, user=user
     )
@@ -152,7 +156,7 @@ def rejected_rows(job: ImportJob) -> list[dict[str, str]]:
     if job.status == ImportJob.Status.DONE:
         rows: list[dict[str, str]] = job.rejected_rows
         return rows
-    return [_describe(rejected) for rejected in analyse(job.content).rejected]
+    return [_describe(rejected) for rejected in analyse(job.content, job.user).rejected]
 
 
 def _describe(rejected: RejectedRow) -> dict[str, str]:
@@ -197,6 +201,7 @@ def _build_question(row: ValidRow, status: Status, user: User) -> Question:
         status=status,
         last_editor=user,
     )
+    give_owner(question, user)
     apply_draft(question, parsed.draft)
     return question
 
@@ -204,11 +209,12 @@ def _build_question(row: ValidRow, status: Status, user: User) -> Question:
 class _References:
     """Everything already in the database, loaded once for the whole file."""
 
-    def __init__(self) -> None:
+    def __init__(self, user: User) -> None:
         self.topics = {topic.name.lower(): topic for topic in Topic.objects.filter(is_active=True)}
         self.sources = {source.name.lower(): source for source in Source.objects.all()}
-        self.media = {(media.kind, media.name.lower()): media for media in MediaFile.objects.all()}
-        questions = Question.objects.all()
+        self.media = {(media.kind, media.name.lower()): media for media in visible_media(user)}
+        # A teacher must not learn what the colleagues wrote, so only their own space counts.
+        questions = official_questions() if user.is_admin else editable_questions(user)
         self.fingerprints = dict.fromkeys(
             questions.values_list("fingerprint", flat=True), SAME_AS_BANK
         )

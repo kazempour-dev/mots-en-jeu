@@ -16,7 +16,9 @@ from apps.classrooms.models import Classroom
 from apps.core.errors import BusinessError
 from apps.core.selectors import get_site_settings
 from apps.games import broadcast, presence
-from apps.games.domain.scoring import average_points, compute_points, compute_speed
+from apps.games.domain.mixing import choose_places, mix_kinds
+from apps.games.domain.modes import Mode, weights_for
+from apps.games.domain.scoring import Weights, average_points, compute_points, compute_speed
 from apps.games.domain.states import Action, InvalidTransition, State, next_state
 from apps.games.models import (
     AnswerValue,
@@ -53,25 +55,33 @@ def create_game(
     *,
     teacher: User,
     classroom: Classroom | None = None,
+    mode: Mode = Mode.CLASSIQUE,
     team_count: int = 0,
+    question_count: int = 0,
+    is_shuffled: bool = False,
     is_test: bool = False,
 ) -> Game:
+    """`question_count` 0 plays the whole quiz. Otherwise the questions are drawn."""
     _require_same_teacher(teacher.pk, classroom)
     questions = [item.question for item in playable_items(quiz)]
     if not questions:
         raise BusinessError("Ce quiz ne contient aucune question publiée.")
+    if not is_test:
+        questions = _choose_questions(questions, question_count, is_shuffled=is_shuffled)
     site = get_site_settings()
+    weights = weights_for(mode, Weights(site.weight_base, site.weight_speed, site.weight_accuracy))
     game = _create_with_unique_pin(
         Game(
             title=quiz.title,
             teacher=teacher,
             quiz=quiz,
             classroom=classroom,
+            mode=mode.value,
             team_count=team_count,
             is_test=is_test,
-            weight_base=site.weight_base,
-            weight_speed=site.weight_speed,
-            weight_accuracy=site.weight_accuracy,
+            weight_base=weights.base,
+            weight_speed=weights.speed,
+            weight_accuracy=weights.accuracy,
             last_activity_at=timezone.now(),
         )
     )
@@ -113,7 +123,9 @@ def run_command(game_id: int, action: Action, *, seen_version: int) -> None:
     if action is Action.START and not active_players(game_id).exists():
         raise InvalidTransition("Nobody has joined.")
     has_more = game.questions.filter(position__gt=game.current_position).exists()
-    target = next_state(State(game.state), action, questions_remain=has_more)
+    target = next_state(
+        State(game.state), action, questions_remain=has_more, has_leaderboard=game.is_competitive
+    )
     match target:
         case State.QUESTION_OPEN:
             _open_next_question(game)
@@ -197,6 +209,16 @@ def lock_game(game_id: int) -> Game:
     """Wait for other changes of this game. New answers wait too."""
     # "No key" still lets PostgreSQL check foreign keys to the game without waiting.
     return Game.objects.select_for_update(no_key=True).get(pk=game_id)
+
+
+def _choose_questions(
+    questions: list[Question], count: int, *, is_shuffled: bool
+) -> list[Question]:
+    kinds = [question.type for question in questions]
+    places = choose_places(kinds, count, _random.shuffle)
+    if is_shuffled:
+        _random.shuffle(places)
+    return [questions[place] for place in mix_kinds(places, kinds)]
 
 
 def _require_same_teacher(teacher_id: int, classroom: Classroom | None) -> None:

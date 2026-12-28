@@ -1,0 +1,3 @@
+{% if game.mode == "precision" %}<p class="mode"><strong>Précision</strong> : la vitesse ne compte pas.</p>
+{% elif game.mode == "evaluation" %}<p class="mode"><strong>Évaluation</strong> : pas de classement, la vitesse ne compte pas.</p>
+{% elif game.mode == "equipes" %}<p class="mode"><strong>Équipes</strong> : chaque réponse aide ton équipe.</p>{% endif %}

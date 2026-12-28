@@ -1,6 +1,8 @@
 import uuid
+from typing import Any
 
 from django.contrib import messages
+from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_safe
@@ -8,15 +10,19 @@ from django.views.decorators.http import require_POST, require_safe
 from apps.classrooms.models import Classroom
 from apps.classrooms.selectors import visible_classrooms
 from apps.core.csv_files import csv_response
-from apps.core.permissions import current_user
+from apps.core.errors import BusinessError
+from apps.core.permissions import current_user, teacher_required
 from apps.games.forms import GameClassroomForm
 from apps.games.models import Game
 from apps.games.selectors import ranked_teams
 from apps.games.services.hosting import link_classroom
+from apps.quizzes.services import create_review_quiz
 from apps.reports import exports, selectors
 from apps.reports.domain.rates import MIN_RELIABLE
+from apps.reports.forms import ComparisonForm
 
 
+@teacher_required
 @require_safe
 def game_report(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = _get_game(request, game_id)
@@ -32,6 +38,26 @@ def game_report(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return render(request, "reports/game.html", context)
 
 
+@teacher_required
+@require_POST
+def review_game(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
+    game = _get_game(request, game_id)
+    report = selectors.build_report(Game.objects.filter(pk=game.pk))
+    back = redirect("reports:game", game_id)
+    return _create_review(request, report, f"Révision – {game.title}", back)
+
+
+@teacher_required
+@require_POST
+def review_classroom(request: HttpRequest, classroom_id: int) -> HttpResponse:
+    classroom = _get_classroom(request, classroom_id)
+    games = selectors.finished_games(current_user(request)).filter(classroom=classroom)
+    back = redirect("reports:classroom", classroom_id)
+    title = f"Révision – {classroom.name}"
+    return _create_review(request, selectors.build_report(games), title, back)
+
+
+@teacher_required
 @require_POST
 def change_classroom(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = _get_game(request, game_id)
@@ -44,6 +70,7 @@ def change_classroom(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return redirect("reports:game", game_id)
 
 
+@teacher_required
 @require_safe
 def export_game_questions(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = _get_game(request, game_id)
@@ -52,6 +79,7 @@ def export_game_questions(request: HttpRequest, game_id: uuid.UUID) -> HttpRespo
     return csv_response(exports.export_questions(report.questions), name)
 
 
+@teacher_required
 @require_safe
 def export_game_players(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = _get_game(request, game_id)
@@ -59,6 +87,7 @@ def export_game_players(request: HttpRequest, game_id: uuid.UUID) -> HttpRespons
     return csv_response(content, f"joueurs-{_day(game)}-{game.pin}.csv")
 
 
+@teacher_required
 @require_safe
 def classroom_report(request: HttpRequest, classroom_id: int) -> HttpResponse:
     classroom = _get_classroom(request, classroom_id)
@@ -68,16 +97,43 @@ def classroom_report(request: HttpRequest, classroom_id: int) -> HttpResponse:
         "report": selectors.build_report(games),
         "games": selectors.game_rates(games),
         "min_reliable": MIN_RELIABLE,
+        **_comparison(request, games),
     }
     return render(request, "reports/classroom.html", context)
 
 
+@teacher_required
 @require_safe
 def export_classroom(request: HttpRequest, classroom_id: int) -> HttpResponse:
     classroom = _get_classroom(request, classroom_id)
     games = selectors.finished_games(current_user(request)).filter(classroom=classroom)
     content = exports.export_questions(selectors.build_report(games).questions)
     return csv_response(content, f"classe-{classroom.pk}-{classroom.school_year}.csv")
+
+
+def _create_review(
+    request: HttpRequest, report: selectors.Report, title: str, back: HttpResponse
+) -> HttpResponse:
+    ids = selectors.questions_to_review(report)
+    try:
+        quiz = create_review_quiz(title=title, owner=current_user(request), question_ids=ids)
+    except BusinessError as error:
+        messages.info(request, str(error))
+        return back
+    messages.success(request, "Voici un quiz de révision. Vous pouvez le modifier.")
+    return redirect("quizzes:detail", quiz.pk)
+
+
+def _comparison(request: HttpRequest, games: QuerySet[Game]) -> dict[str, Any]:
+    """By default, the first game of the class and its latest one."""
+    if games.count() < 2:
+        return {}
+    ordered = games.order_by("finished_at")
+    form = ComparisonForm(request.GET if "avant" in request.GET else None, games=ordered)
+    chosen = form.cleaned_data if form.is_valid() else {}
+    before = chosen.get("avant") or ordered[0]
+    after = chosen.get("apres") or ordered.reverse()[0]
+    return {"comparison_form": form, "comparison": selectors.compare_games(before, after)}
 
 
 def _get_game(request: HttpRequest, game_id: uuid.UUID) -> Game:

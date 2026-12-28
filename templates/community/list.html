@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ title }}</h1>
+  <a class="button" href="{% url 'community:choose_type' %}">Contribuer</a>
+</div>
+{% if form %}
+<p>Des questions et de courtes ressources, écrites par les membres. Personne ne les vérifie avant leur publication. <a href="{% url 'core:community_rules' %}">Lire les règles</a></p>
+{% endif %}
+<p class="toolbar">{% if form %}<a href="{% url 'community:practice' %}">S'entraîner avec la communauté</a> <a href="{% url 'community:own' %}">Mes contributions</a>{% if user.is_admin %} <a href="{% url 'community:moderation' %}">Modération</a>{% endif %}{% else %}<a href="{% url 'community:list' %}">← Toute la communauté</a>{% endif %}</p>
+{% if not site_settings.publishing_is_open %}<p class="notice">Les nouvelles publications sont arrêtées pour le moment. Vous pouvez lire et signaler.</p>{% endif %}
+{% if form %}
+<form class="form form--filters" role="search" novalidate>
+  {{ form }}
+  <button class="button button--quiet">Filtrer</button>
+</form>
+{% endif %}
+{% if page.object_list %}
+  <ul class="rows">
+    {% for item in page %}
+      <li class="row">
+        <div>
+          <strong><a href="{% url 'community:item' item.pk %}">{{ item.content.statement }}</a></strong>
+          <span class="row__detail">{{ item.content.level }} · {{ item.content.topic }} · {{ item.content.get_kind_display }}</span>
+          {% include "community/_label.html" %}
+          {% if item.objection_count >= limit %}<span class="tag tag--warning">Réponse contestée</span>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+{% else %}
+  <p class="empty">Rien ici pour le moment.</p>
+{% endif %}
+{% endblock %}

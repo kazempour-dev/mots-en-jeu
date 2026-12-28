@@ -7,7 +7,7 @@ Status: **approved** = confirmed by the product owner; **default** = small rever
 
 | # | Decision | Reason |
 |---|---|---|
-| A1 | Every teacher can correct, publish and archive questions in the shared bank. The last editor and date are stored. | The site must not wait for an administrator. |
+| A1 | Replaced by A50. Every teacher can correct, publish and archive questions in the shared bank. The last editor and date are stored. | The site must not wait for an administrator. |
 | A2 | A player who disconnects has 5 seconds to come back before early closing ignores them. The question never exceeds its own deadline. | A short network cut must not cost a student the question. |
 | A3 | A question missed because of a disconnection counts as unanswered in the accuracy `a`. Questions opened before the player joined do not count. | Otherwise disconnecting on purpose would pay off. |
 | A4 | Private GitHub repository with GitHub Actions. Local Git only until the owner approves creating the remote. | CI is required; publishing needs approval. |
@@ -85,6 +85,54 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A47 | The legal pages lose `Projet de texte`: the school has accepted the texts and hosting in Germany. The notice (D30) returns only in the draft of the new texts of Part 5, never on the accepted ones. | Decided by the owner on 2026-12-28. |
 | A48 | Footer: `© year name of the site · Créé à Genève par Hossein Kazempour`. One section in the legal notice names the editor, the city, the developer and the contact. No home address, no phone number. Replaces the wording of A36. | Asked by the owner on 2026-12-28. |
 
+## Approved on 2026-12-28, version 2, part 1: security
+
+| # | Decision | Reason |
+|---|---|---|
+| A49 | Four roles: `Contributeur`, `Enseignant`, `Administrateur`, `Propriétaire`. A page or WebSocket without a declared role is closed. There is always exactly one owner, and only the owner manages administrators. The first administrator of a running site becomes its owner. | Every signed-in account had the rights of a teacher. |
+| A50 | Questions are `Officielle` (administrators only), `Enseignant` (private to the author) or `Communauté`. The 600 first questions are official. The import of a teacher creates private questions. Replaces A1 and D17. | A teacher must not change what everybody uses. |
+| A51 | Teachers search official questions only while building a quiz. The list shows the statement, and the answer opens one question at a time. No export. | The bank must not be easy to copy. |
+| A52 | A colleague can see and play a shared quiz. A private question in it can be neither changed nor copied. Replaces D45. | Sharing must not give the question away. |
+| A53 | A two-step login with an app and 10 recovery codes is required for the owner and administrators, also on `/technique/`. | One stolen password opened the whole site. |
+
+## Approved on 2026-12-28, version 2, part 3: competition and sound
+
+| # | Decision | Reason |
+|---|---|---|
+| A54 | Awards after the podium, at most one per player: `Précision`, `Belle série`, `Belle progression`, `Esprit d'équipe`. None uses the speed. A player needs 5 questions and half of the game, and is measured only on questions they could answer. Equal results share the award. | Fair for a late arrival, and nobody wins by luck. |
+| A55 | `Esprit d'équipe` exists only in team games: right answers given while at most half of the team was right, at least twice. | It is measured, not judged. |
+| A56 | Only the top half reads its rank. The others read their right answers and the points missing to the next place. The big screen lists the top half at most, and at least the 3 places of the podium. Replaces the rank for everybody. | No pupil is shown as last. |
+| A57 | Goal of the class: 70 % of right answers, the same calculation as the reports. | The whole class can win, whatever the ranking. |
+| A58 | Four modes: `Classique`, `Précision` (the weight of speed goes to the answer), `Équipes`, `Évaluation`. 10 questions by default, drawn from every type; never more than 3 of a type in a row when the quiz allows it. A test plays the whole quiz in its order. | Asked by the owner. |
+| A59 | The music and sounds are composed for this site by `scripts/compose_sounds.py` and published under CC0. 2.6 MB in all; a screen loads the effects and the chosen tracks only. Replaces D93. | Better than tones, with a clear licence. |
+
+## Approved on 2026-12-28, version 2, part 4: teachers
+
+| # | Decision | Reason |
+|---|---|---|
+| A60 | A guided tour of 5 steps opens once for each teacher. It can be skipped, and restarted from the dashboard or the help page. | Asked by the owner. |
+| A61 | The checks beside the question form warn, they never block: two right answers, a missing explanation or a picture that gives the answer need a human eye. | A program cannot judge the language. |
+| A62 | The printed poster opens the page where pupils type the PIN. Only the code in the lobby opens the game itself. | The PIN changes with each game. |
+| A63 | Topics below 60 % are « à reprendre ». A review quiz takes 10 questions: those below 70 % first, then others with the same topic and level. | A short next lesson, built on the mistakes. |
+| A64 | Before and after compares two games of one class, topic by topic. Every report says that names disappear and that results are not an official grade. | Nobody has a verified account. |
+
+## Approved on 2026-12-28, version 2, part 5: open community
+
+| # | Decision | Reason |
+|---|---|---|
+| A65 | Anybody aged 16 or older can open an account of contributor and publish without approval. Registrations are closed behind a switch that only the owner changes. | Decision of the owner. |
+| A66 | A community item has immutable versions. PostgreSQL triggers refuse any change of a content, a version, a picture or a vote. | « Nobody can change it » must survive a mistake in the code. |
+| A67 | A teacher adds the version on the screen, as a frozen copy with the collection `Communauté`. The copy does not name the author, whose page does. | The name must disappear with the account. |
+| A68 | A correction applies when the author or an administrator accepts it, or with 2 votes of accounts at least 7 days old. A blocked account no longer counts. | Specified. |
+| A69 | 2 serious reports hide a content, 3 objections about the answer remove it from community practice. | Specified. |
+| A70 | The new legal text is a separate part of the privacy page, with its own « Projet de texte » mark. The text already accepted does not change. | Only the new part needs a review. |
+
+## Approved on 2026-12-28, version 2, part 6: speed
+
+| No. | Decision | Reason |
+|---|---|---|
+| A71 | Keep the current server: 200 players in one game are confirmed in about 200 ms (95 %). | The target is 300 ms. Eight full classes at once stay above it: see the launch review. |
+
 ## Defaults
 
 ### Game
@@ -112,7 +160,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 |---|---|
 | D15 | An import never updates an existing question. A known `id_externe` in the same source is a duplicate. |
 | D16 | A source must already exist, like a topic. The 30 topics of the first file and the source `Création originale` are created in Phase 2. |
-| D17 | `Publier directement` is for administrators only, as specified. Teachers publish afterwards, from the bank. |
+| D17 | Replaced by A50. `Publier directement` is for administrators only, as specified. Teachers publish afterwards, from the bank. |
 | D18 | Images: JPEG, PNG, WebP, 2 MB. Audio: MP3, OGG, M4A, 5 MB. SVG is refused because it can contain scripts. |
 | D19 | A question already used in a game is archived, never deleted. |
 
@@ -152,21 +200,13 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D41 | The type of a question cannot change after its creation. |
 | D42 | Teachers can report an error from the question page now. Student buttons follow A9. |
 
-Corrections to the first 150 questions before import (2026-12-26): `FR-A1-026`, choice "leur" replaced by "mon", because "leur sœur" was possible; `FR-B1-144`, a hint added, because "test d'embauche" was also correct.
-
-Corrections to the 439 questions of step 3 before import (2026-12-27):
-
-- Rewritten because too close to another question: `FR-A1-203`, `FR-A1-215`, `FR-A1-266`, `FR-A2-364`, `FR-A2-380`, `FR-A2-414`, `FR-B1-479`.
-- A wrong choice that could be defended was replaced: `FR-A2-373` ("encore mieux"), `FR-B1-501` ("perdrait"), `FR-B1-502` ("seront").
-- The picture contradicted the sentence or suggested an answer, so it was changed: `FR-A1-222`, `FR-A1-234`, `FR-A1-235`, `FR-A1-246`, `FR-A1-251`, `FR-A2-422`, `FR-B1-576`. In `FR-A1-162`, the sentence was changed.
-
 ### Live game (Phase 3)
 
 | # | Decision |
 |---|---|
 | D43 | Until Phase 5, questions with an image or audio cannot be added to a quiz, like `ordre` (A8), because their display is built then. |
 | D44 | A quiz has at most 100 questions and a game 250 players, above the 200 of the load test. |
-| D45 | A shared quiz can be viewed and copied, not played or changed. An administrator can do everything. |
+| D45 | Replaced by A52. A shared quiz can be viewed and copied, not played or changed. An administrator can do everything. |
 | D46 | A question archived after being added to a quiz is marked `Ne sera pas jouée` and skipped. |
 | D47 | Blocked words match whole words, ignoring case and accents, or the whole nickname without its spaces. Other names that merely contain one are accepted. |
 | D48 | A removed player cannot reuse their nickname, but can join again under another one unless entry is locked. |
@@ -249,7 +289,7 @@ Corrections to the 439 questions of step 3 before import (2026-12-27):
 | D101 | The import skips the examples of the template, recognised by their content, not by their row. An example that the teacher rewrites is imported. |
 | D102 | The form folds the duration, audio, source and licence, already filled for a question that the teacher writes. A new question without attribution gets `Question écrite par un enseignant`, not the text about AI. |
 | D103 | A row shows all its problems at once, and the closest existing name for an unknown topic, source, image or audio file. |
-| D104 | The lists of questions show the answer, and the reports the whole sentence of an `ordre` question, because many of them share one statement. |
+| D104 | Replaced by A51. The lists of questions show the answer, and the reports the whole sentence of an `ordre` question, because many of them share one statement. |
 | D105 | The pictures of the help page are made by `tests/test_e2e_guide.py`, which follows the help from the first sign-in to the import. |
 
 ### Settings and open source
@@ -264,6 +304,42 @@ Corrections to the 439 questions of step 3 before import (2026-12-27):
 | D111 | « Connecté » is only for screen readers. A network problem is shown to everybody. |
 | D112 | `update_questions` brings a corrected question file to a site that already has the questions. What was edited on the site stays. |
 
+### Security (version 2, part 1)
+
+| # | Decision |
+|---|---|
+| D113 | The site recognises a browser with a signed cookie only, valid one year and worthless after a new password. Nothing about browsers is stored. |
+| D114 | Only administrators, and teachers with a two-step login, get an email after a login from a new browser. Teachers often use several school computers. |
+| D115 | The key of the authenticator app is stored in the database, readable: the site needs it to check a code. It is useless without the password. Recovery codes are stored as hashes. |
+| D116 | Sounds become mono MP3 files of at most 3 minutes, written by a separate process with little time and memory. |
+| D117 | A file of a teacher is private. Files of administrators form the library of the site. |
+| D118 | Duplicates of an import are searched only among the questions that its author can already see. |
+| D119 | Images and GitHub actions are pinned by digest. Dependabot proposes updates on the public repository; they are applied in the working one, then published. |
+| D120 | Pillow 13.0.0 is still the latest version on 2026-12-28, so the exception for CVE-2026-137940 stays. The site uses neither ImageMath nor TIFF. |
+| D123 | The certificate is a page that the teacher prints. The name is typed there, without a form, so it cannot be sent. |
+| D124 | A loop repeats a quarter of a second at both ends of its MP3 file, because the format adds silence there. |
+| D125 | Volumes, mute and chosen music are remembered on the teacher's device only. |
+| D126 | A frequent wrong answer is shown only when at least 2 players gave it. |
+
+### Community (version 2, part 5)
+
+| # | Decision |
+|---|---|
+| D127 | The community is readable only with an account. Fewer robots, and no unchecked text on public pages under the name of the site. |
+| D128 | A registration is not an account: the row waits 7 days, its link 2 days. The password is asked again on the link, so nobody opens an account with the address of somebody else. |
+| D129 | Teachers choose a public name and accept the rules before writing. Their real name is never shown in the community. |
+| D130 | Limits a day: 40 changes, 10 proposals, 30 comments, 5 serious reports. Only the number of publications can be changed in the settings. |
+| D131 | After 3 refused reports, the reports of an account still reach the administrators but no longer hide anything. |
+| D132 | An objection about the answer closes when the statement, the choices or the answer change. A question of rights closes only by an administrator. |
+| D133 | A duplicate is searched in the community only. Comparing with the official bank would reveal what it contains. |
+| D134 | Disposable domains: local copy of the CC0 list `disposable-email-domains`. To update it, replace `apps/accounts/data/disposable_domains.txt`. |
+| D135 | Contributors delete their account alone. Teachers ask an administrator, because classes and games depend on them. |
+| D136 | During a live game, a community question carries no label: the teacher has read and chosen it. The quiz page shows it. |
+| D137 | A page is computed in one thread (`apps/core/handlers.py`), and the states of all players are read together (`personal_states`). Before, Django crossed between threads about ten times for each page, and 200 players needed over 1000 queries after each question. |
+| D138 | Only `clock` closes a question early, five times a second. A check after each answer slowed down several classes. |
+| D139 | The name of the site and the other settings shown on every page may be 1 second old in production. |
+| D140 | A request with a null character gets a 400 page: PostgreSQL cannot store it, and no keyboard types it. |
+
 ### Rate limits (confirmed by the load test)
 
 | # | Decision |
@@ -271,6 +347,8 @@ Corrections to the 439 questions of step 3 before import (2026-12-27):
 | D95 | Reactions: one a second for each player, and 8 a second on the big screen for the whole class. The others are dropped in silence. |
 | D25 | Only failed PINs count: 10 per minute per browser, 300 per 10 minutes per address. |
 | D26 | Failed logins: 10 per 15 minutes per account and address, 100 per 15 minutes per address. |
+| D121 | After 30 failed logins in an hour from any address, an account accepts one attempt every 20 seconds, except from a browser that already signed in. |
+| D122 | Practice: 150 answers an hour per browser, 2000 per address. A teacher opens at most 300 official questions a day and 300 pages of search an hour. This slows a copy down; it cannot make one impossible, because practice is public. |
 
 ## Risks
 
@@ -285,8 +363,13 @@ Corrections to the 439 questions of step 3 before import (2026-12-27):
 | A picture or its text gives the answer | Useless question | Every drawing looked at, neutral descriptions, tests |
 | `channels_redis` not declared as tested on Python 3.14 | Unexpected failures | Python 3.13 |
 | Pupils' data | Legal exposure | Minimal data, anonymisation, human review of the privacy page |
+| Several accounts of one person | False votes, reports or objections | One confirmed address each, 7 days before voting, limits, history of votes, decision of an administrator. It cannot be excluded |
+| Illegal or personal content in an old version | It stays in the immutable history | Hide the whole item. Real deletion needs a migration that lifts the trigger |
 | Shared production server | Damage to other sites | Read-only inspection first, plan approved before any command |
 
 ## Suggestions, not in the specification
 
-Not built unless approved. None at the moment.
+Not built unless approved.
+
+- Let an author withdraw a contribution.
+- Hide a single version of the history.

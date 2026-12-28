@@ -3,7 +3,7 @@
 {% block main_class %}page page--narrow{% endblock %}
 {% block content %}
 <h1>Activer mon compte</h1>
-<p>Votre adresse e-mail : <strong>{{ invitation.email }}</strong></p>
+<p>Votre adresse e-mail : <strong>{{ invitation.email }}</strong></p>
 <form method="post" class="form" novalidate>
   {% csrf_token %}
   {{ form }}

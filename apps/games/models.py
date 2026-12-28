@@ -5,6 +5,7 @@ from django.db import models
 from django.db.models import F, Q
 
 from apps.classrooms.models import Classroom
+from apps.games.domain.modes import Mode
 from apps.games.domain.nicknames import MAX_LENGTH
 from apps.games.domain.scoring import Weights
 from apps.games.domain.states import State
@@ -20,6 +21,12 @@ MAX_TEAMS = 6
 
 
 class Game(models.Model):
+    class Modes(models.TextChoices):
+        CLASSIQUE = Mode.CLASSIQUE.value, Mode.CLASSIQUE.label
+        PRECISION = Mode.PRECISION.value, Mode.PRECISION.label
+        EQUIPES = Mode.EQUIPES.value, Mode.EQUIPES.label
+        EVALUATION = Mode.EVALUATION.value, Mode.EVALUATION.label
+
     class States(models.TextChoices):
         LOBBY = State.LOBBY.value, "Salle d'attente"
         QUESTION_OPEN = State.QUESTION_OPEN.value, "Question en cours"
@@ -42,7 +49,8 @@ class Game(models.Model):
     state_version = models.PositiveIntegerField(default=1)
     # Position of the last question opened. 0 in the lobby.
     current_position = models.PositiveSmallIntegerField(default=0)
-    # 0 when everybody plays alone.
+    mode = models.CharField(max_length=10, choices=Modes, default=Modes.CLASSIQUE)
+    # 0 except in a team game.
     team_count = models.PositiveSmallIntegerField(default=0)
     entry_locked = models.BooleanField(default=False)
     # Played by the teacher alone, to try a quiz. Left out of every list and report.
@@ -72,8 +80,17 @@ class Game(models.Model):
                 name="game_weights_total",
             ),
             models.CheckConstraint(
-                condition=Q(team_count=0) | Q(team_count__range=(MIN_TEAMS, MAX_TEAMS)),
+                condition=(~Q(mode=Mode.EQUIPES.value) & Q(team_count=0))
+                | Q(mode=Mode.EQUIPES.value, team_count__range=(MIN_TEAMS, MAX_TEAMS)),
                 name="game_team_count",
+            ),
+            models.CheckConstraint(
+                condition=Q(mode__in=[mode.value for mode in Mode]), name="game_valid_mode"
+            ),
+            models.CheckConstraint(
+                condition=Q(mode__in=[mode.value for mode in Mode if mode.rewards_speed])
+                | Q(weight_speed=0),
+                name="game_mode_without_speed",
             ),
             models.CheckConstraint(
                 condition=Q(is_test=False) | Q(classroom=None), name="game_test_without_classroom"
@@ -82,6 +99,10 @@ class Game(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def is_competitive(self) -> bool:
+        return Mode(self.mode).is_competitive
 
     @property
     def weights(self) -> Weights:

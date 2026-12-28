@@ -114,7 +114,7 @@ def test_full_game(contexts: list[BrowserContext], teacher: User, quiz: Quiz) ->
     host.goto(f"/quiz/{quiz.pk}/lancer/")
     check_page(host, "partie-lancer")
     host.get_by_role("button", name="Lancer la partie").click()
-    pin = host.locator(".lobby__pin").inner_text().replace("Code PIN : ", "").strip()
+    pin = host.locator(".lobby__pin").inner_text()[-7:]
     expect(host.get_by_role("button", name="Commencer")).to_be_disabled()
     for page, nickname in ((alice, "Alice"), (bob, "Bob"), (chloe, "Chloé")):
         join(page, pin, nickname)
@@ -196,6 +196,9 @@ def test_full_game(contexts: list[BrowserContext], teacher: User, quiz: Quiz) ->
     see(host, "Bravo à toutes et à tous !")
     see(alice, "Partie terminée")
     expect(alice.locator('[data-screen="finished"]')).to_contain_text("1re place sur 3")
+    # Third of three: a progress and a distance, never a last place.
+    expect(bob.locator('[data-screen="finished"]')).to_contain_text("pour gagner une place")
+    expect(bob.locator('[data-screen="finished"]')).not_to_contain_text("place sur")
     check_page(host, "ecran-podium")
     check_page(alice, "eleve-fin")
     assert transferred_bytes(alice) < 200_000
@@ -233,7 +236,7 @@ def test_teacher_removes_a_player_and_ends(
     sign_in(host, teacher)
     host.goto(f"/quiz/{quiz.pk}/lancer/")
     host.get_by_role("button", name="Lancer la partie").click()
-    pin = host.locator(".lobby__pin").inner_text().replace("Code PIN : ", "").strip()
+    pin = host.locator(".lobby__pin").inner_text()[-7:]
     join(alice, pin, "Alice")
     host.get_by_role("button", name="Fermer l'entrée").click()
     expect(host.get_by_role("button", name="Entrée fermée – ouvrir")).to_be_visible()
@@ -320,10 +323,11 @@ def test_team_game_with_word_order(
     quiz = make_quiz(teacher, order_question)
     sign_in(host, teacher)
     host.goto(f"/quiz/{quiz.pk}/lancer/")
-    host.get_by_label("Mode de jeu").select_option(label="2 équipes")
+    host.get_by_label("Mode de jeu").select_option(label="Équipes")
+    host.get_by_label("Nombre d'équipes").select_option(label="2 équipes")
     check_page(host, "partie-lancer-equipes")
     host.get_by_role("button", name="Lancer la partie").click()
-    pin = host.locator(".lobby__pin").inner_text().replace("Code PIN : ", "").strip()
+    pin = host.locator(".lobby__pin").inner_text()[-7:]
     for page, nickname in ((alice, "Alice"), (bob, "Bob"), (chloe, "Chloé")):
         join(page, pin, nickname)
     expect(host.get_by_role("button", name="Chloé Équipe 1 – retirer")).to_be_visible()
@@ -424,7 +428,7 @@ def test_free_practice(
 
 
 def test_game_and_practice_with_pictures(
-    contexts: list[BrowserContext], teacher: User, transactional_db: None
+    contexts: list[BrowserContext], admin_user: User, transactional_db: None
 ) -> None:
     host, alice, bob, visitor = (context.new_page() for context in contexts)
     create_references()
@@ -432,7 +436,7 @@ def test_game_and_practice_with_pictures(
     names = ("tomate", "carotte", "banane", "pomme")
     pictures = [MediaFile.objects.get(name=name) for name in names]
     question = make_question(
-        teacher,
+        admin_user,
         status=Status.PUBLISHED,
         statement="Question test : la carotte",
         kind=Kind.QCM_IMAGE,
@@ -442,7 +446,7 @@ def test_game_and_practice_with_pictures(
         explanation="Explication test",
         time_limit=60,
     )
-    sign_in(host, teacher)
+    sign_in(host, admin_user)
     host.goto(f"/questions/{question.pk}/")
     check_page(host, "question-images")
     host.goto(f"/questions/{question.pk}/modifier/")
@@ -451,9 +455,9 @@ def test_game_and_practice_with_pictures(
     host.goto("/questions/medias/")
     check_page(host, "mediatheque")
 
-    host.goto(f"/quiz/{make_quiz(teacher, question).pk}/lancer/")
+    host.goto(f"/quiz/{make_quiz(admin_user, question).pk}/lancer/")
     host.get_by_role("button", name="Lancer la partie").click()
-    pin = host.locator(".lobby__pin").inner_text().replace("Code PIN : ", "").strip()
+    pin = host.locator(".lobby__pin").inner_text()[-7:]
     join(alice, pin, "Alice")
     join(bob, pin, "Bob")
     host.get_by_role("button", name="Commencer").click()
@@ -492,7 +496,7 @@ def launch(host: Page, teacher: User, quiz: Quiz) -> str:
     sign_in(host, teacher)
     host.goto(f"/quiz/{quiz.pk}/lancer/")
     host.get_by_role("button", name="Lancer la partie").click()
-    return host.locator(".lobby__pin").inner_text().replace("Code PIN : ", "").strip()
+    return host.locator(".lobby__pin").inner_text()[-7:]
 
 
 def test_the_show(contexts: list[BrowserContext], teacher: User, transactional_db: None) -> None:
@@ -545,8 +549,10 @@ def test_the_show(contexts: list[BrowserContext], teacher: User, transactional_d
     moving = "row => row.getAnimations().length + ' ' + getComputedStyle(row).transform"
     assert rows.first.evaluate(moving).startswith("1 matrix")
     expect(rows.last).to_contain_text("perd 1 place")
-    expect(alice.get_by_text("▼ Tu perds 1 place")).to_be_visible()
-    expect(bob.get_by_text("▲ Tu gagnes 1 place")).to_be_visible()
+    # Second of two: Alice reads the distance to the next place, never that she is behind.
+    expect(alice.locator('[data-screen="leaderboard"]')).to_contain_text("pour gagner une place")
+    expect(alice.locator("#move")).to_be_empty()
+    expect(bob.locator('[data-screen="leaderboard"]')).to_contain_text("1re place sur 2")
 
     host.get_by_role("button", name="Voir le podium").click()
     see(host, "Bravo à toutes et à tous !")

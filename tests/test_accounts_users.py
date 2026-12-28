@@ -147,24 +147,58 @@ def test_deactivated_teacher_loses_access_until_reactivated(
     assert teacher_client.get("/espace/").status_code == 200
 
 
-def test_last_administrator_cannot_be_deactivated(admin_client: Client, admin_user: User) -> None:
-    response = admin_client.post(f"{USERS_URL}{admin_user.pk}/desactiver/", follow=True)
-    assert "dernier administrateur actif" in response.text
-    admin_user.refresh_from_db()
-    assert admin_user.is_active
+def test_only_the_owner_manages_administrators(
+    owner_client: Client, admin_client: Client, admin_user: User, teacher: User, owner: User
+) -> None:
+    role = f"{USERS_URL}{teacher.pk}/role/"
+    assert admin_client.post(role).status_code == 403
+    assert "Administrateur" in owner_client.get(role).text
+    owner_client.post(role)
+    teacher.refresh_from_db()
+    assert teacher.role == Role.ADMIN
+    # Two administrators cannot touch each other, the owner or themselves.
+    for target in (teacher, admin_user, owner):
+        admin_client.post(f"{USERS_URL}{target.pk}/desactiver/")
+        assert admin_client.post(f"{USERS_URL}{target.pk}/role/").status_code == 403
+        assert admin_client.post(f"{USERS_URL}{target.pk}/deux-etapes/").status_code == 403
+    assert User.objects.filter(is_active=True).count() == 3
+    owner_client.post(role)
+    teacher.refresh_from_db()
+    assert teacher.role == Role.TEACHER
 
 
-@pytest.mark.django_db(transaction=True)
-def test_two_administrators_cannot_remove_each_other_at_once(admin_user: User) -> None:
-    other = User.objects.create_user("b@example.test", "B", role=Role.ADMIN)
-    results = run_together(
-        [
-            lambda: services.deactivate_user(admin_user.pk),
-            lambda: services.deactivate_user(other.pk),
-        ]
-    )
-    assert sum(isinstance(result, BusinessError) for result in results) == 1
-    assert User.objects.filter(is_active=True).count() == 1
+def test_only_the_owner_invites_administrators(
+    owner_client: Client, admin_client: Client, admin_user: User
+) -> None:
+    data = {"email": "a@example.test", "role": "admin"}
+    assert 'name="role"' not in admin_client.get(USERS_URL).text
+    admin_client.post(USERS_URL, data)
+    assert Invitation.objects.get().role == Role.TEACHER
+    Invitation.objects.all().delete()
+    owner_client.post(USERS_URL, data)
+    invitation = Invitation.objects.get()
+    assert invitation.role == Role.ADMIN
+    for operation in (services.resend_invitation, services.cancel_invitation):
+        with pytest.raises(BusinessError, match="propriétaire"):
+            operation(invitation.pk, by=admin_user)
+
+
+def test_the_owner_stays(owner_client: Client, owner: User) -> None:
+    response = owner_client.post(f"{USERS_URL}{owner.pk}/desactiver/", follow=True)
+    assert "reste toujours actif" in response.text
+    assert owner_client.post(f"{USERS_URL}{owner.pk}/role/").status_code == 403
+    for change in ({"is_active": False}, {"role": "owner"}):
+        with pytest.raises(IntegrityError), transaction.atomic():
+            if "role" in change:
+                User.objects.create_user("b@example.test", "B", role=Role.OWNER)
+            else:
+                User.objects.filter(pk=owner.pk).update(**change)
+
+
+def test_first_superuser_is_the_owner(db: None) -> None:
+    first = User.objects.create_superuser("a@example.test", "A", "x")
+    second = User.objects.create_superuser("b@example.test", "B", "x")
+    assert (first.role, second.role) == (Role.OWNER, Role.ADMIN)
 
 
 @pytest.mark.django_db(transaction=True)

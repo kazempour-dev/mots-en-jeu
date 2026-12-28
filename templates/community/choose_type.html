@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Contribuer{% endblock %}
+{% block content %}
+<p><a href="{% url 'community:list' %}">← Communauté</a></p>
+<h1>Contribuer</h1>
+<p>Votre contribution est visible tout de suite par les membres, avec votre nom public.</p>
+<ul class="cards">
+  <li class="card"><h2><a href="{% url 'community:create' 'qcm' %}">Choix multiple</a></h2><p>De 2 à 4 choix, une seule bonne réponse.</p></li>
+  <li class="card"><h2><a href="{% url 'community:create' 'qcm_image' %}">Choix d'images</a></h2><p>Un mot ou une phrase, et 4 images de la médiathèque.</p></li>
+  <li class="card"><h2><a href="{% url 'community:create' 'texte' %}">Réponse écrite</a></h2><p>On écrit un mot ou une expression.</p></li>
+  <li class="card"><h2><a href="{% url 'community:create' 'ordre' %}">Mots à ordonner</a></h2><p>On remet les mots d'une phrase dans l'ordre.</p></li>
+  <li class="card"><h2><a href="{% url 'community:create' 'ressource' %}">Ressource</a></h2><p>Une règle, une astuce ou un petit texte, avec un lien si besoin.</p></li>
+</ul>
+{% endblock %}

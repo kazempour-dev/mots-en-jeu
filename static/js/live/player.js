@@ -73,10 +73,11 @@ function render(data) {
   const { me } = data;
   countdown.stop();
   showTopic(data.question);
-  document.querySelector("#score").textContent = plural(me.score, "point");
-  setField("score", plural(me.score, "point"));
-  if (me.rank) showBigRank(me);
-  setField("rank", me.rank ? `${ordinal(me.rank)} sur ${me.player_count}` : "");
+  // An assessment shows no points.
+  const score = me.score === undefined ? "" : plural(me.score, "point");
+  document.querySelector("#score").textContent = score;
+  setField("score", score);
+  if (me.player_count) showPlace(me);
   setField("team-rank", me.team_rank ? `${me.team} : ${ordinal(me.team_rank)}` : "");
   setField("progress", `Question ${data.position} sur ${data.question_count}`);
   if (data.question) setStatement(data.question.statement);
@@ -87,11 +88,17 @@ function render(data) {
   SCREENS[data.state]();
 }
 
-// « 2e place sur 18 », with a very large rank.
-function showBigRank({ rank, player_count: count }) {
-  const [place, ...rest] = ordinal(rank).split(" ");
+// The top half reads « 2e place sur 18 ». The others read their progress and the next place.
+function showPlace(me) {
+  const { rank, player_count: count, points_to_next: missing } = me;
+  const next = missing ? `Encore ${plural(missing, "point")} pour gagner une place.` : "";
+  setField("rank", rank ? `${ordinal(rank)} sur ${count}` : next);
+  setField("next-place", next);
+  const [large, ...rest] = rank
+    ? [...ordinal(rank).split(" "), `sur ${count}`]
+    : [me.right_count, me.right_count > 1 ? "bonnes réponses" : "bonne réponse", `sur ${me.played_count}`];
   for (const element of document.querySelectorAll("[data-rank-text]")) {
-    element.replaceChildren(create("b", { text: place }), ` ${rest.join(" ")} sur ${count}`);
+    element.replaceChildren(create("b", { text: large }), ` ${rest.join(" ")}`);
   }
 }
 
@@ -101,7 +108,8 @@ function renderLobby() {
 
 function renderLeaderboard() {
   const { rank } = state.me;
-  const won = lastRank ? lastRank - rank : 0;
+  // Without a rank now or before, there is no move to show.
+  const won = lastRank && rank ? lastRank - rank : 0;
   const places = `${plural(Math.abs(won), "place")}`;
   setField("move", won > 0 ? `▲ Tu gagnes ${places}` : won < 0 ? `▼ Tu perds ${places}` : "");
   document.querySelector("#move").dataset.way = won < 0 ? "down" : "up";
@@ -209,6 +217,10 @@ function showError({ code, message: text }) {
 
 function renderResult() {
   const { me, solution, question } = state;
+  if (state.mode === "evaluation") {
+    showScreen(me.is_playing ? "saved" : "late");
+    return;
+  }
   if (!me.is_playing) {
     showScreen("late");
     return;
@@ -257,10 +269,55 @@ function showUnderstood(understood) {
 }
 
 function renderEnd() {
-  const { rank } = state.me;
+  const { rank, review, nickname } = state.me;
+  const isAssessment = state.mode === "evaluation";
+  if (isAssessment) {
+    setField("result-count", `${plural(review.right_count, "bonne réponse")} sur ${review.played_count}`);
+  }
+  document.querySelector("#end-suspense").hidden = isAssessment;
+  const award = state.awards?.find(({ winners }) => winners.some((one) => one.nickname === nickname));
+  setField("award", award ? `Prix « ${award.title} »` : "");
+  document.querySelector("#award").hidden = !award;
+  setField("fact", review.fact);
+  renderTopics(review.topics);
+  renderReview(review.questions ?? []);
   setField("farewell", rank <= 3 ? "Tu es sur le podium, bravo !" : "Merci d'avoir joué !");
   const isNew = showScreen("finished");
   if (isNew && rank <= 3 && !root.classList.contains("is-resumed")) throwConfetti(24, 5200);
+}
+
+// Topics to work on. A topic without a question in free practice has no button.
+function renderTopics(topics) {
+  const { practice } = document.querySelector("#topics").dataset;
+  document.querySelector("#topics-box").hidden = topics.length === 0;
+  document.querySelector("#topics").replaceChildren(
+    ...topics.map(({ level, name, id }) => {
+      const label = `${name} (${level})`;
+      if (!id || !practice) return create("li", { text: label });
+      const address = `${practice}?niveau=${level}&theme=${id}`;
+      return create("li", {}, [
+        create("a", { className: "button", href: address, text: `S'entraîner : ${label}` }),
+      ]);
+    }),
+  );
+}
+
+// After an assessment: every question, with the answers that were held back.
+function renderReview(questions) {
+  document.querySelector("#review-box").hidden = questions.length === 0;
+  document.querySelector("#review").replaceChildren(
+    ...questions.map(({ statement, quality, answer, solution, explanation }) => {
+      const verdict = quality === 1 ? "✓ Juste" : quality > 0 ? "≈ Presque juste" : "✕ Faux";
+      const line = (label, text) => create("p", {}, [`${label} : `, create("strong", { text })]);
+      return create("li", {}, [
+        create("p", { className: "review__statement", text: statement }),
+        create("p", { text: answer ? verdict : "✕ Pas de réponse" }),
+        ...(answer ? [line("Ta réponse", answer)] : []),
+        ...(quality === 1 ? [] : [line("Bonne réponse", solution)]),
+        ...(explanation ? [create("p", { text: explanation })] : []),
+      ]);
+    }),
+  );
 }
 
 textForm.addEventListener("submit", (event) => {

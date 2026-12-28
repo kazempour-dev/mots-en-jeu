@@ -39,7 +39,7 @@ def test_teacher_builds_a_quiz(teacher_client: Client, teacher: User) -> None:
     ids = [first.pk, second.pk, third.pk, "abc"]
     page = teacher_client.post(add_url, {"question": ids}, follow=True)
     assert "Questions ajoutées : 3." in page.text
-    assert "Aucune autre question publiée" in page.text
+    assert "Aucune autre question" in page.text
 
     items = {item.question_id: item.pk for item in quiz.items.all()}
     for question, action in ((third, "up"), (first, "up"), (third, "down"), (second, "remove")):
@@ -107,7 +107,7 @@ def test_shared_quiz_can_be_copied_but_not_changed(
     for name in ("rename", "add_questions", "share", "delete"):
         url = reverse(f"quizzes:{name}", args=[quiz.pk])
         assert teacher_client.post(url, {"title": "Volé"}).status_code == 404
-    assert teacher_client.get(reverse("games:launch", args=[quiz.pk])).status_code == 404
+    assert teacher_client.get(reverse("games:launch", args=[quiz.pk])).status_code == 200
 
     teacher_client.post(copy)
     duplicate = Quiz.objects.get(owner=teacher)

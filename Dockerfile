@@ -1,6 +1,6 @@
-FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.13.18-slim-trixie AS base
+FROM python:3.13.18-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS base
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
@@ -41,7 +41,7 @@ USER app
 CMD ["uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--log-level", "warning", "--no-server-header", "--ws-max-size", "8192"]
 
 # Static files have the same version as the application, because they come from its image.
-FROM caddy:2.11.9-alpine AS proxy
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS proxy
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY deploy/unavailable.html /srv/unavailable.html
 COPY --from=prod /app/staticfiles /srv/static

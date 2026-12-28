@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Affiche pour la classe{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/certificate.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/print.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1>Affiche pour la classe</h1>
+  <p>Imprimez-la une seule fois. Le code QR ouvre la page d'entrée. Le code PIN change à chaque partie : les élèves le lisent au grand écran.</p>
+  <p class="toolbar"><button class="button" type="button" id="print" hidden>Imprimer</button> <a href="{% url 'games:list' %}">Retour aux parties</a></p>
+</div>
+<article class="certificate poster" aria-label="Affiche">
+  <p class="certificate__site">{{ site_settings.site_name }}</p>
+  <h2>Rejoins la partie</h2>
+  <img src="{% url 'games:poster_qr_code' %}" alt="Code QR de la page d'entrée" width="420" height="420">
+  <p>1. Scanne le code, ou va sur <strong>{{ address }}</strong></p>
+  <p>2. Entre le code à 6 chiffres du grand écran</p>
+  <p>3. Écris ton prénom ou un pseudonyme, jamais ton nom de famille</p>
+</article>
+{% endblock %}

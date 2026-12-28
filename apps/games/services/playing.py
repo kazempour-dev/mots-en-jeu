@@ -1,6 +1,6 @@
 """What students do: join, answer, say whether they understood, report an error."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from random import SystemRandom
 
 from django.db import IntegrityError, connection, transaction
@@ -25,6 +25,8 @@ from apps.quizzes.models import Quiz
 
 # Above the 200 players promised, so that a few reconnections under a new name still fit.
 MAX_PLAYERS = 250
+# A game ends after an hour without activity, so its last activity may be a minute old.
+ACTIVITY_PRECISION = timedelta(minutes=1)
 TEST_NICKNAME = "Élève test"
 _random = SystemRandom()
 
@@ -35,36 +37,14 @@ class AnswerRefused(Exception):  # noqa: N818 - a refusal, not a failure
         self.code = code
 
 
-@transaction.atomic
 def join_game(game: Game, nickname: str) -> str:
     """Add a player and return the secret token of their cookie."""
     nickname = clean_nickname(nickname)
     if problem := nickname_problem(nickname, list_blocked_words()):
         raise BusinessError(problem)
-    game = lock_game(game.pk)
-    if game.state == State.FINISHED:
-        raise BusinessError("Cette partie est terminée.")
-    if game.entry_locked:
-        raise BusinessError("L'entrée est fermée. Demande à ton enseignant de l'ouvrir.")
-    if game.players.filter(nickname_key=nickname_key(nickname)).exists():
-        raise BusinessError(
-            "Ce nom est déjà pris. Ajoute une lettre ou un chiffre, pas ton nom de famille."
-        )
-    if active_players(game.pk).count() >= MAX_PLAYERS:
-        raise BusinessError("Cette partie est complète.")
-
-    token = generate_player_token()
-    Player.objects.create(
-        game=game,
-        team=_smallest_team(game),
-        nickname=nickname,
-        nickname_key=nickname_key(nickname),
-        token_hash=hash_player_token(token),
-    )
-    game.last_activity_at = timezone.now()
-    game.save(update_fields=["last_activity_at"])
-    broadcast.host_info_changed(game.pk)
-    return token
+    # Players enter one at a time, so only what needs the lock comes after it.
+    with transaction.atomic():
+        return _enter(lock_game(game.pk), nickname)
 
 
 def start_test_game(quiz: Quiz, *, teacher: User) -> tuple[Game, str]:
@@ -142,6 +122,38 @@ def report_game_question(player: Player, *, position: int, comment: str) -> None
     if question is None or question.original is None:
         raise BusinessError("Cette question ne peut pas être signalée.")
     report_error(question.original, comment)
+
+
+def _enter(game: Game, nickname: str) -> str:
+    if game.state == State.FINISHED:
+        raise BusinessError("Cette partie est terminée.")
+    if game.entry_locked:
+        raise BusinessError("L'entrée est fermée. Demande à ton enseignant de l'ouvrir.")
+    others = game.players.aggregate(
+        same_name=Count("pk", filter=Q(nickname_key=nickname_key(nickname))),
+        active=Count("pk", filter=Q(removed_at=None)),
+    )
+    if others["same_name"]:
+        raise BusinessError(
+            "Ce nom est déjà pris. Ajoute une lettre ou un chiffre, pas ton nom de famille."
+        )
+    if others["active"] >= MAX_PLAYERS:
+        raise BusinessError("Cette partie est complète.")
+
+    token = generate_player_token()
+    Player.objects.create(
+        game=game,
+        team=_smallest_team(game) if game.team_count else None,
+        nickname=nickname,
+        nickname_key=nickname_key(nickname),
+        token_hash=hash_player_token(token),
+    )
+    now = timezone.now()
+    if now - game.last_activity_at > ACTIVITY_PRECISION:
+        game.last_activity_at = now
+        game.save(update_fields=["last_activity_at"])
+    broadcast.host_info_changed(game.pk)
+    return token
 
 
 def _smallest_team(game: Game) -> Team | None:

@@ -78,6 +78,11 @@ class QuestionDraft:
         return (" " if self.kind is Kind.ORDRE else " ou ").join(self.answers)
 
     @property
+    def sorted_words(self) -> str:
+        """The words of an `ordre` question without their order, to tell such questions apart."""
+        return " / ".join(sorted(self.answers, key=str.lower))
+
+    @property
     def fingerprint(self) -> str:
         """Identical for two questions with the same type, statement and answer."""
         parts = [self.kind, *(" ".join(text.split()) for text in (self.statement, self.solution))]

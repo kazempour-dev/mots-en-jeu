@@ -1,6 +1,6 @@
 # Architecture
 
-All apps are built. Deployment is described in `docs/deployment.md`, and the launch tests in `docs/launch-review.md`.
+All apps are built. Deployment is described in `docs/deployment.md`.
 
 ## Overview
 
@@ -57,6 +57,7 @@ Checked on PyPI and endoflife.date on 2026-12-25. Exact versions are pinned in `
 | `games` | Live game, protocol, clock | `quizzes`, `classrooms`, `core` |
 | `practice` | Free practice | `questions` |
 | `reports` | Statistics and export | `games`, `classrooms` |
+| `community` | Contributions of members, corrections, history, moderation | `questions`, `quizzes`, `practice`, `accounts` |
 
 Rules:
 
@@ -96,19 +97,27 @@ erDiagram
     GameQuestion ||--o{ Participation : concerns
     Player ||--o{ Participation : takes
     Participation ||--o| Answer : receives
+    User ||--o{ Item : writes
+    Item ||--o{ Version : keeps
+    Version }o--|| Content : shows
+    Item ||--o{ Proposal : receives
+    Proposal ||--o{ Vote : needs
+    Item ||--o{ Comment : has
+    Item ||--o{ SeriousReport : receives
 ```
 
 `SiteSettings` and `BlockedWord` stand alone.
 
 | Entity | Main fields |
 |---|---|
-| User | email (login), name, role `teacher` or `admin`, active |
+| User | email (login), name, role `contributor`, `teacher`, `admin` or `owner` (a single one, always active), active, key and date of the two-step login |
+| RecoveryCode | user, hash of the code, used date |
 | Invitation | email, role, token hash, expiry, used date, sender |
 | Classroom | name, school year, teacher |
 | Topic | name, active, illustration |
 | Source | name, original content or not, default licence, attribution and URL |
-| MediaFile | kind, random stored name, original name, alternative text, author, licence, original page, size, content hash |
-| Question | external id, type, level, topic, statement, strict accents, explanation, time limit, image, audio, source, licence, attribution, source URL, modified flag, status, fingerprint for duplicates, last editor |
+| MediaFile | kind, random stored name, original name, alternative text, author, licence, original page, size, content hash, in the library of the site or private |
+| Question | external id, type, level, topic, statement, strict accents, explanation, time limit, image, audio, collection (`official`, `teacher`, `community`), owner, source, licence, attribution, source URL, modified flag, status, fingerprint for duplicates, last editor |
 | Choice | question, position, text, correct flag, image for a `qcm_image` |
 | AcceptedAnswer | question, position, text. For `ordre`, one row per word, in the right order |
 | ErrorReport | question, comment, closed at, closed by. No student identity |
@@ -121,6 +130,12 @@ erDiagram
 | Player | game, team, nickname, normalised nickname, avatar (unused), token hash, score, removed date, joined at |
 | Participation | game question, player, connected at opening, quality, points, feedback. Ranks are computed from scores |
 | Answer | participation, submitted value, received at, elapsed milliseconds |
+| Registration / EmailChange | address waiting for its link, token hash, expiry; the first also has the public name and the hashed password |
+| Content / ContentPicture | one immutable state of a question or resource, and its library pictures |
+| Item / Version | author, current version, hidden date and reason / number, content, author, reason, origin |
+| Proposal / Vote | correction with its base version and status / one voter |
+| Comment | text, type when it is an objection, closed and hidden dates |
+| SeriousReport | item and version, or comment; reporter, reason, outcome |
 | SiteSettings | site name, person in charge, contact, address of the source code, host, email service, legal texts, three weights, retention days |
 
 ### Rules enforced by the database
@@ -137,6 +152,8 @@ erDiagram
 | Weights total 1000, on settings and on each game | Check constraints |
 | A single settings row | Check constraint on the primary key |
 | Published question has licence and attribution | Check constraint |
+| History of the community never changes, nobody votes for themselves | Triggers |
+| No duplicate in the community, one vote per person | Unique constraints |
 
 "At least one correct choice" spans several rows, so the publishing service checks it.
 Main indexes: open deadlines (state, deadline), bank filters (status, level, topic), games by teacher and date.
@@ -162,7 +179,9 @@ Closing by the deadline, by everyone having answered and by the teacher all use 
 4. Change the state, increase the state version, commit.
 5. Announce the result.
 
-`clock` looks every 100 ms for questions whose deadline passed more than 500 ms ago. Two clocks or two simultaneous closings are safe: the second finds the work done. Twice a second it also closes questions whose last missing player has left.
+`clock` looks every 100 ms for questions whose deadline passed more than 500 ms ago. Two clocks or two simultaneous closings are safe: the second finds the work done. Five times a second it also closes the questions that nobody is missing from any more: everyone has answered, or has left. Only the clock does this check, because one check after each answer slowed down 8 simultaneous classes.
+
+The new state of all players is read in a few queries by the process that made the change, and travels with the message. Each connection picks its own part, so a question that ends costs the same number of queries for 5 or 200 players.
 
 Saving an answer takes a shared lock on the game row. Answers do not block each other, and none can be added while the question closes.
 
@@ -192,15 +211,20 @@ A run lives only in the visitor's session: question identifiers, qualities and t
 
 ## Permissions
 
-| Resource | Teacher | Administrator |
-|---|---|---|
-| Classes, games, reports | Own only | All |
-| Quizzes | Own; shared ones can be viewed and copied | All |
-| Question bank, error reports | View, create, edit, publish, archive | Same |
-| CSV import | Yes, as `À vérifier` | Yes, with `Publier directement` |
-| Media library | Use and add | All |
-| Topics, sources, users, settings, blocked words | No | Yes |
-| Django admin | No | Yes, accounts are read-only there |
+| Resource | Contributor | Teacher | Administrator | Owner |
+|---|---|---|---|---|
+| Classes, games, reports | No | Own only | All | All |
+| Quizzes | No | Own; shared ones can be viewed, played and copied | All | All |
+| Official questions | No | Search while building a quiz, one answer at a time, report an error | Create, edit, publish, archive | Same |
+| Private questions | No | Own only; those of a shared quiz can be read and played | Own, and those inside quizzes, read only | Same |
+| Community | Read and write once the rules are accepted | Same, and add a question to an own quiz | Same, and moderate | Same, and open the registrations |
+| CSV import | No | Private questions | Official questions | Same |
+| Media library | No | Library of the site and own files | Library of the site | Same |
+| Topics, sources, users, settings, blocked words | No | No | Yes | Yes |
+| Administrators | No | No | No | Appoint, remove, deactivate |
+| Django admin | No | No | Yes, accounts are read-only there | Same |
+
+A view declares its role with a decorator of `core.permissions`, and `AccessMiddleware` closes any page that declares nothing. `core.websockets` does the same for consumers. Administrators must also have passed the two-step login in this session.
 
 Selectors always start from what the user may see, so another teacher's object returns 404. Each rule has a test.
 

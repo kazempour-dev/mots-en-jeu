@@ -3,6 +3,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 
+from apps.core.legal_defaults import ALLOWED_SITES, COMMUNITY_PRIVACY, COMMUNITY_RULES
+
 TOTAL_WEIGHT = 1000
 SITE_NAME_TO_CHANGE = "Nom du site"
 # The AGPL lets everybody who uses the site ask for its code.
@@ -88,6 +90,49 @@ class SiteSettings(models.Model):
         help_text="Après ce délai, les noms de joueur des parties terminées sont remplacés "
         "par « Joueur 1 », « Joueur 2 », etc.",
     )
+    registration_is_open = models.BooleanField(
+        "inscriptions ouvertes",
+        default=False,
+        help_text="Toute personne de 16 ans ou plus peut alors créer un compte de contributeur. "
+        "Seul le propriétaire du site change ce réglage.",
+    )
+    publishing_is_open = models.BooleanField(
+        "nouvelles publications autorisées",
+        default=True,
+        help_text="Décochez pour tout arrêter d'un coup : questions, ressources, commentaires, "
+        "corrections et votes. La lecture et les signalements restent possibles.",
+    )
+    items_first_week = models.PositiveSmallIntegerField(
+        "publications par jour, la première semaine",
+        default=3,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    items_per_day = models.PositiveSmallIntegerField(
+        "publications par jour, ensuite",
+        default=10,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    allowed_sites = models.TextField(
+        "sites autorisés pour les liens",
+        default=ALLOWED_SITES,
+        blank=True,
+        help_text="Un nom de site par ligne, sans « https:// ». Ses sous-domaines sont acceptés.",
+    )
+    community_rules = models.TextField(
+        "règles de la communauté",
+        default=COMMUNITY_RULES,
+        help_text="Commencez une ligne par « ## » pour créer un titre.",
+    )
+    community_privacy = models.TextField(
+        "confidentialité : comptes et communauté",
+        default=COMMUNITY_PRIVACY,
+        help_text="Affiché à la fin de la page « Confidentialité ».",
+    )
+    community_texts_reviewed = models.BooleanField(
+        "ces deux textes sont relus par une personne compétente",
+        default=False,
+        help_text="Tant que la case est vide, ils portent la mention « Projet de texte ».",
+    )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -113,6 +158,10 @@ class SiteSettings(models.Model):
             models.CheckConstraint(
                 condition=Q(nickname_retention_days__range=(1, 365)),
                 name="site_settings_retention_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(items_first_week__range=(1, 100), items_per_day__range=(1, 100)),
+                name="site_settings_publication_limits",
             ),
         ]
 

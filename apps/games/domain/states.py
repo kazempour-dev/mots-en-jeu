@@ -22,7 +22,10 @@ class InvalidTransition(Exception):  # noqa: N818 - reads better as a refusal th
     pass
 
 
-def next_state(state: State, action: Action, *, questions_remain: bool) -> State:
+def next_state(
+    state: State, action: Action, *, questions_remain: bool, has_leaderboard: bool = True
+) -> State:
+    following = State.QUESTION_OPEN if questions_remain else State.FINISHED
     match state, action:
         case State.FINISHED, _:
             raise InvalidTransition(f"{state} -> {action}")
@@ -33,8 +36,8 @@ def next_state(state: State, action: Action, *, questions_remain: bool) -> State
         case State.QUESTION_OPEN, Action.CLOSE:
             return State.QUESTION_CLOSED
         case State.QUESTION_CLOSED, Action.NEXT:
-            return State.LEADERBOARD
+            return State.LEADERBOARD if has_leaderboard else following
         case State.LEADERBOARD, Action.NEXT:
-            return State.QUESTION_OPEN if questions_remain else State.FINISHED
+            return following
         case _:
             raise InvalidTransition(f"{state} -> {action}")

@@ -5,7 +5,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.core.csv_files import csv_response, write_rows
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user
+from apps.core.permissions import current_user, teacher_required
 from apps.questions.domain import csv_file
 from apps.questions.domain.csv_example import COLUMN_GROUPS, EXAMPLES
 from apps.questions.forms import ImportForm
@@ -16,6 +16,7 @@ from apps.questions.services import imports as services
 MAX_SHOWN = 100
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def upload(request: HttpRequest) -> HttpResponse:
     form = ImportForm(request.POST or None, request.FILES or None)
@@ -38,11 +39,13 @@ def upload(request: HttpRequest) -> HttpResponse:
     return render(request, "questions/import_upload.html", context)
 
 
+@teacher_required
 @require_safe
 def template(request: HttpRequest) -> HttpResponse:
     return csv_response(write_rows(csv_file.COLUMNS, EXAMPLES), "modele-questions.csv")
 
 
+@teacher_required
 @require_safe
 def detail(request: HttpRequest, job_id: int) -> HttpResponse:
     """Show the preview, then the final summary."""
@@ -53,7 +56,7 @@ def detail(request: HttpRequest, job_id: int) -> HttpResponse:
         return render(request, "questions/import_done.html", context)
     if services.is_expired(job):
         return render(request, "questions/import_expired.html", status=410)
-    analysis = services.analyse(job.content)
+    analysis = services.analyse(job.content, job.user)
     context = {
         "job": job,
         "analysis": analysis,
@@ -65,6 +68,7 @@ def detail(request: HttpRequest, job_id: int) -> HttpResponse:
     return render(request, "questions/import_preview.html", context)
 
 
+@teacher_required
 @require_POST
 def confirm(request: HttpRequest, job_id: int) -> HttpResponse:
     job = _get_job(request, job_id)
@@ -77,6 +81,7 @@ def confirm(request: HttpRequest, job_id: int) -> HttpResponse:
     return redirect("questions:import_detail", job.pk)
 
 
+@teacher_required
 @require_safe
 def rejected(request: HttpRequest, job_id: int) -> HttpResponse:
     rows = services.rejected_rows(_get_job(request, job_id))

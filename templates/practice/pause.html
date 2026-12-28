@@ -1,0 +1,8 @@
+{% extends "play_base.html" %}
+{% block title %}Fais une pause{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Fais une pause</h1>
+<p>Beaucoup de questions ont été ouvertes depuis ici en peu de temps. Reviens dans une heure : ton entraînement t'attend.</p>
+<p><a class="button" href="{% url 'core:home' %}">Retour à l'accueil</a></p>
+{% endblock %}

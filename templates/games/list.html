@@ -2,6 +2,7 @@
 {% block title %}Parties{% endblock %}
 {% block content %}
 <h1>Parties</h1>
+<p><a href="{% url 'games:poster' %}">Imprimer l'affiche avec le code QR</a> · <a href="{% url 'games:sounds' %}">Écouter les sons</a></p>
 <h2>En cours</h2>
 {% if running %}
   <ul class="rows">{% for game in running %}

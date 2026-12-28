@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Historique{% endblock %}
+{% block content %}
+<p><a href="{% url 'community:item' item.pk %}">← {{ item.content.statement|truncatechars:60 }}</a></p>
+<h1>Historique</h1>
+<p>Chaque version est conservée. Personne ne peut la changer.</p>
+<ol class="rows" reversed>
+  {% for row in rows %}
+    <li class="row row--block">
+      <h2>Version {{ row.version.number }}{% if forloop.first %} <span class="tag tag--published">Visible</span>{% endif %}</h2>
+      <p><strong>{{ row.version.author.community_name }}</strong>, le {{ row.version.created_at|date:"j F Y à H:i" }}<br>Raison : {{ row.version.reason }}</p>
+      {% if row.version.restored_from %}<p>Reprend la version {{ row.version.restored_from.number }}.</p>{% endif %}
+      {% if row.version.proposal %}<p>Correction acceptée {% if row.version.accepted_by %}par {{ row.version.accepted_by.community_name }}{% else %}par les votes{% endif %}.{% if row.votes %} D'accord : {{ row.votes|join:", " }}.{% endif %}</p>{% endif %}
+      {% if row.changes %}{% include "community/_changes.html" with changes=row.changes %}{% endif %}
+      {% if not forloop.first %}<p>{% if may_change %}<a href="{% url 'community:restore' item.pk row.version.number %}">Restaurer la version {{ row.version.number }}</a>{% else %}<a href="{% url 'community:change' item.pk %}?version={{ row.version.number }}">Proposer de reprendre la version {{ row.version.number }}</a>{% endif %}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{% endblock %}

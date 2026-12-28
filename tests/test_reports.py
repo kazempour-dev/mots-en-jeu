@@ -150,10 +150,12 @@ class TestLink:
         assert quiz
         launch = reverse("games:launch", args=[quiz.pk])
         assert "Classe test (2026-2027)" in teacher_client.get(launch).text
-        teacher_client.post(launch, {"classroom": classroom.pk})
+        teacher_client.post(launch, {"mode": "classique", "classroom": classroom.pk})
         game = Game.objects.latest("pk")
         assert game.classroom == classroom
-        assert teacher_client.post(launch, {"classroom": 999}).status_code == 200
+        assert (
+            teacher_client.post(launch, {"mode": "classique", "classroom": 999}).status_code == 200
+        )
         assert Game.objects.count() == 2
 
     def test_change_the_class_afterwards(
@@ -264,7 +266,7 @@ class TestReport:
         game = make_game(teacher, {"statement": "=HYPERLINK(1)"})
         player, _ = add_player(game, "@Alice")
         hosting.link_classroom(play(game, {player: 2}), classroom)
-        expected = ["'=HYPERLINK(1)", "qcm", "A1", "Articles", "1", "1", "100", "0", "0"]
+        expected = ["'=HYPERLINK(1)", "qcm", "A1", "Articles", "1", "1", "100", "0", "0", ""]
         for url in (
             reverse("reports:game_questions", args=[game.public_id]),
             reverse("reports:classroom_csv", args=[classroom.pk]),

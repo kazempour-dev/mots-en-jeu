@@ -5,14 +5,23 @@
 {% block header %}
 <p class="live-header__name"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
 <div class="live-header__tools">
-  <label class="volume">Volume <input type="range" id="volume" min="0" max="100" step="5" value="60"></label>
   <button class="button button--quiet" type="button" id="mute" aria-pressed="false">Couper le son</button>
+  <details class="sound-panel">
+    <summary class="button button--quiet">Réglages du son</summary>
+    <div class="sound-panel__box">
+      <label class="volume">Volume de la musique <input type="range" id="volume-music" min="0" max="100" step="5"></label>
+      <label class="volume">Volume des effets <input type="range" id="volume-effects" min="0" max="100" step="5"></label>
+      <label>Musique d'attente <select id="track-attente">{% for track in lobby_tracks %}<option value="{{ track.file }}">{{ track.name }}</option>{% endfor %}<option value="">Aucune</option></select></label>
+      <label>Musique des questions <select id="track-question">{% for track in question_tracks %}<option value="{{ track.file }}">{{ track.name }}</option>{% endfor %}<option value="">Aucune</option></select></label>
+    </div>
+  </details>
   <button class="button button--quiet" type="button" id="end">Terminer la partie</button>
   {% if not game.is_test %}<a href="{% url 'games:list' %}">Quitter l'écran</a>{% endif %}
 </div>
 {% endblock %}
 {% block screens %}
 <p class="host-message" id="host-message" role="status"></p>
+<ul id="sounds" hidden>{% for name in sound_files %}{% with "sounds/"|add:name|add:".mp3" as path %}<li data-sound="{{ name }}" data-address="{% static path %}"></li>{% endwith %}{% endfor %}</ul>
 
 <div class="host-media" id="media" hidden>
   <div id="image"></div>
@@ -23,9 +32,16 @@
   <div class="lobby">
     <div class="lobby__join">
       <p class="lobby__label">Va sur <strong>{{ join_address }}</strong> et entre le code</p>
-      <h1 class="lobby__pin" tabindex="-1"><span class="visually-hidden">Code PIN : </span>{{ pin }}</h1>
+      <h1 class="lobby__pin" tabindex="-1"><span class="visually-hidden">Code PIN : </span>{{ pin }}</h1>
+      {% include "games/_mode.html" %}
     </div>
-    <img class="lobby__qr" src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="260" height="260">
+    <div class="lobby__code">
+      <img class="lobby__qr" src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="260" height="260">
+      <div class="lobby__tools">
+        <button class="button button--quiet" type="button" id="enlarge">Agrandir</button>
+        <button class="button button--quiet" type="button" id="copy-link" data-link="{{ join_link }}">Copier le lien</button>
+      </div>
+    </div>
     <div class="lobby__side">
       {% include "components/mascot.html" with mood="waiting" %}
       <p class="lobby__count"><strong data-field="player-count">0</strong> <span data-field="player-word">joueur</span></p>
@@ -58,16 +74,26 @@
 <section data-screen="QUESTION_CLOSED" hidden>
   <div class="host-actions">
     <p class="topic" data-field="topic"></p><p class="progress" data-field="progress"></p>
-    <p class="push">J'ai compris : <strong data-field="understood">0</strong> · À revoir : <strong data-field="to-review">0</strong></p>
+    <p class="push">J'ai compris : <strong data-field="understood">0</strong> · À revoir : <strong data-field="to-review">0</strong></p>
     <button class="button button--large" type="button" data-command="game.next">Voir le classement</button>
   </div>
   <h1 class="host-statement" tabindex="-1" data-field="statement"></h1>
   <div class="host-result">
-    <p class="host-solution" id="host-solution">Bonne réponse : <strong data-field="solution"></strong></p>
+    <p class="host-solution" id="host-solution">Bonne réponse : <strong data-field="solution"></strong></p>
     <ul class="bars" id="bars" aria-label="Répartition des réponses"></ul>
     <p class="host-suspense" aria-hidden="true">Et la bonne réponse est…</p>
     <p class="host-explanation" data-field="explanation"></p>
+    <p class="streak" id="streaks" hidden><img src="{% static 'img/reactions/feu.svg' %}" alt=""> <span data-field="streaks"></span></p>
   </div>
+</section>
+
+<section data-screen="ANSWERS_SAVED" hidden>
+  <div class="host-actions">
+    <p class="progress" data-field="progress"></p>
+    <button class="button button--large push" type="button" data-command="game.next" data-field="next-label">Question suivante</button>
+  </div>
+  <h1 tabindex="-1">Réponses enregistrées</h1>
+  <p><strong data-field="answered">0</strong> / <span data-field="expected">0</span> réponses. Les corrections arrivent à la fin.</p>
 </section>
 
 <section data-screen="LEADERBOARD" hidden>
@@ -78,10 +104,11 @@
   </div>
   <ol class="ranking" data-ranking="players"></ol>
   <ol class="ranking" data-ranking="teams"></ol>
+  {% include "games/_goal.html" %}
 </section>
 
 <section class="finale" data-screen="FINISHED" hidden>
-  <div class="finale__title"><h1 tabindex="-1">Bravo à toutes et à tous !</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
+  <div class="finale__title"><h1 tabindex="-1">Bravo à toutes et à tous !</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
   <div class="finale__teams">
     <h2 data-teams-only>Équipes</h2>
     <ol class="podium" id="podium"></ol>
@@ -90,8 +117,16 @@
     <h2>Joueurs</h2>
     <ol class="ranking" data-ranking="players"></ol>
   </div>
+  <ul class="awards" id="awards" aria-label="Prix"></ul>
+  {% include "games/_goal.html" %}
   {% if game.is_test %}<p>Fin de l'essai. Après une vraie partie, le rapport s'ouvre ici.</p>
-  {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
+  {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a class="button button--quiet" href="{% url 'games:certificate' game.public_id %}">Imprimer un certificat</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
+</section>
+
+<section data-screen="ASSESSMENT_OVER" hidden>
+  <h1 tabindex="-1">Évaluation terminée</h1>
+  <p>Chaque élève lit maintenant son résultat et les corrections sur son téléphone.</p>
+  <p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>
 </section>
 
 <section data-screen="closed" hidden>
@@ -103,6 +138,11 @@
 <div class="flying" id="flying" aria-hidden="true">
   {% for reaction in reactions %}{% with "img/reactions/"|add:reaction|add:".svg" as path %}<template data-reaction="{{ reaction }}"><img src="{% static path %}" alt=""></template>{% endwith %}{% endfor %}
 </div>
+<dialog class="qr-dialog" id="qr-dialog" aria-label="Code QR de la partie">
+  <img src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="600" height="600">
+  <p>Va sur <strong>{{ join_address }}</strong> et entre le code <strong class="qr-dialog__pin">{{ pin }}</strong></p>
+  <form method="dialog"><button class="button">Fermer</button></form>
+</dialog>
 <dialog id="confirm" aria-labelledby="confirm-text">
   <form method="dialog">
     <p id="confirm-text"></p>

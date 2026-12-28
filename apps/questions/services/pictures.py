@@ -65,8 +65,9 @@ def read_catalogue() -> list[Picture]:
 @transaction.atomic
 def load_pictures() -> int:
     """Add the missing pictures to the media library. Return how many were added."""
-    known = {media.name.lower(): media for media in MediaFile.objects.all()}
-    hashes = set(MediaFile.objects.values_list("content_hash", flat=True))
+    library = MediaFile.objects.filter(is_shared=True)
+    known = {media.name.lower(): media for media in library}
+    hashes = set(library.values_list("content_hash", flat=True))
     added = 0
     for picture in read_catalogue():
         media = known.get(picture.name.lower())
@@ -91,6 +92,7 @@ def _create(picture: Picture, content: bytes, content_hash: str) -> MediaFile:
         name=picture.name,
         size=len(content),
         content_hash=content_hash,
+        is_shared=True,
         **picture.facts,
     )
     # The address must not say what the picture shows: students can read it.

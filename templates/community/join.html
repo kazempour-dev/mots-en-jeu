@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Rejoindre la communauté{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>{% if is_member %}Changer mon nom public{% else %}Rejoindre la communauté{% endif %}</h1>
+<p>{% if is_member %}Le nouveau nom remplace l'ancien partout, aussi dans l'historique. Relisez les {% else %}Vous pouvez déjà tout lire. Pour écrire, choisissez un nom public et acceptez les {% endif %}<a href="{% url 'core:community_rules' %}" target="_blank" rel="noopener">règles de la communauté<span class="visually-hidden"> (nouvel onglet)</span></a>.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">{% if is_member %}Enregistrer{% else %}Rejoindre{% endif %}</button>
+</form>
+{% endblock %}

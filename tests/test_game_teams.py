@@ -64,7 +64,7 @@ def test_image_and_audio_are_shown_and_kept(teacher: User) -> None:
     # The question loses its files afterwards, but the game keeps its own copy.
     Question.objects.update(image=None, audio=None)
     with pytest.raises(BusinessError, match="servi dans une partie"):
-        delete_media(image)
+        delete_media(image, user=teacher)
     add_player(game, "Alice")
     command(game, Action.START)
     question = public_state(game.pk)["question"]
@@ -128,9 +128,9 @@ def test_launch_with_teams(teacher_client: Client, teacher: User) -> None:
     assert quiz
     launch = reverse("games:launch", args=[quiz.pk])
     for impossible in (1, 7, "x"):
-        teacher_client.post(launch, {"team_count": impossible})
+        teacher_client.post(launch, {"mode": "equipes", "team_count": impossible})
     assert Game.objects.count() == 1
-    teacher_client.post(launch, {"team_count": 4})
+    teacher_client.post(launch, {"mode": "equipes", "team_count": 4})
     game = Game.objects.latest("pk")
     assert (game.team_count, game.teams.count()) == (4, 4)
     add_player(game, "Alice")

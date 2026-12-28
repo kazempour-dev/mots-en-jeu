@@ -6,9 +6,10 @@ from django.views.decorators.http import require_http_methods
 
 from apps.classrooms.forms import ClassroomForm
 from apps.classrooms.selectors import visible_classrooms
-from apps.core.permissions import current_user
+from apps.core.permissions import current_user, teacher_required
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def classroom_list(request: HttpRequest) -> HttpResponse:
     user = current_user(request)
@@ -21,6 +22,7 @@ def classroom_list(request: HttpRequest) -> HttpResponse:
     return render(request, "classrooms/list.html", context)
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def edit(request: HttpRequest, classroom_id: int) -> HttpResponse:
     classroom = get_object_or_404(visible_classrooms(current_user(request)), pk=classroom_id)
@@ -34,6 +36,7 @@ def edit(request: HttpRequest, classroom_id: int) -> HttpResponse:
     return render(request, "classrooms/edit.html", context)
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def delete(request: HttpRequest, classroom_id: int) -> HttpResponse:
     classroom = get_object_or_404(visible_classrooms(current_user(request)), pk=classroom_id)

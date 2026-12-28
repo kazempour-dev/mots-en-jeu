@@ -40,7 +40,6 @@ Open http://localhost:8000 and sign in. The [installation guide](docs/installati
 | [Protocol](docs/protocol.md) | Messages of the live game |
 | [Screens](docs/screens.md) | Every screen and its states |
 | [Decisions](docs/decisions.md) | What was chosen, and why |
-| [Launch review](docs/launch-review.md) | Load, restore, security and accessibility tests |
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 

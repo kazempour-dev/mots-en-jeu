@@ -37,7 +37,7 @@ export function setField(name, text) {
 
 const GAP = /_{2,}/;
 
-// The missing words « ___ » are drawn as a line. After the closing, `filling` completes the sentence.
+// The missing words « ___ » are drawn as a line. After the closing, `filling` completes the sentence.
 export function setStatement(text, filling = "") {
   const parts = text.split(GAP);
   const isFilled = filling && parts.length === 2;
@@ -81,7 +81,7 @@ export const plural = (count, word) => `${write(count)} ${word}${count > 1 ? "s"
 export const ordinal = (rank) => (rank === 1 ? "1re place" : `${rank}e place`);
 
 export class Timer {
-  // `onHurry` is called at each of the last five seconds.
+  // `onHurry` is called at each of the last five seconds, with the exact time left.
   constructor(now, onHurry = () => {}) {
     this.now = now;
     this.onHurry = onHurry;
@@ -97,7 +97,7 @@ export class Timer {
       document.querySelector("#timer-bar").style.transform = `scaleX(${part})`;
       const isTense = seconds > 0 && seconds <= 5;
       document.body.classList.toggle("is-tense", isTense);
-      if (isTense && seconds !== this.last) this.onHurry();
+      if (isTense && seconds !== this.last) this.onHurry(left / 1000);
       this.last = seconds;
       for (const label of root.querySelectorAll("[data-timer-clock]")) label.textContent = seconds;
       const text = seconds > 0 ? plural(seconds, "seconde") : "Temps écoulé";

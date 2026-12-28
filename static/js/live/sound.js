@@ -1,23 +1,51 @@
-// Original music and sounds, made by the browser: there is no sound file to download.
-// Only the big screen uses this module.
+// Music and sounds of the big screen. Written for this site by scripts/compose_sounds.py (CC0).
+// Files are loaded from the list `#sounds` of the page, and only when they are needed.
 
-const memory = {
-  volume: Number(localStorage.getItem("volume") ?? 60),
-  isMuted: localStorage.getItem("muted") === "yes",
+export const LOOPS = {
+  "attente-calme": (96 * 60) / 84,
+  "attente-energique": (128 * 60) / 118,
+  "attente-joueuse": (112 * 60) / 104,
+  "question-reflexion": (48 * 60) / 92,
+  "question-fil": (64 * 60) / 108,
+  "question-chat": (48 * 60) / 100,
 };
-let context = null;
-let output = null;
-let music = null;
-let wantsMusic = false;
+// Each loop repeats its end before its start, which hides the silence that MP3 adds.
+const LOOP_START = 0.15;
+export const DEFAULTS = {
+  music: 50,
+  effects: 70,
+  attente: "attente-energique",
+  question: "question-reflexion",
+};
 
-export const settings = memory;
+const read = (name) => localStorage.getItem(`sound-${name}`);
+export const save = (name, value) => localStorage.setItem(`sound-${name}`, value);
+
+export const settings = {
+  music: Number(read("music") ?? DEFAULTS.music),
+  effects: Number(read("effects") ?? DEFAULTS.effects),
+  isMuted: read("muted") === "yes",
+  attente: read("attente") ?? DEFAULTS.attente,
+  question: read("question") ?? DEFAULTS.question,
+};
+
+let context = null;
+let outputs = {};
+const files = new Map();
+let playing = null;
+// The music that this screen should have, even while the browser still refuses to play.
+let wanted = "";
+let tension = null;
 
 // A browser stays silent until somebody clicks or types in the page.
 export function listenForPermission(onChange) {
   context = new AudioContext();
-  output = context.createGain();
-  output.connect(context.createDynamicsCompressor()).connect(context.destination);
-  applyVolume();
+  const master = context.createGain();
+  master.connect(context.createDynamicsCompressor()).connect(context.destination);
+  outputs = { master, music: context.createGain(), effects: context.createGain() };
+  outputs.music.connect(master);
+  outputs.effects.connect(master);
+  applyVolumes();
   const report = () => onChange(context.state === "running");
   context.addEventListener("statechange", report);
   report();
@@ -26,95 +54,118 @@ export function listenForPermission(onChange) {
   }
 }
 
-export function setVolume(volume) {
-  memory.volume = volume;
-  localStorage.setItem("volume", volume);
-  applyVolume();
+export function setVolume(kind, volume) {
+  settings[kind] = volume;
+  save(kind, volume);
+  applyVolumes();
 }
 
 export function toggleMute() {
-  memory.isMuted = !memory.isMuted;
-  localStorage.setItem("muted", memory.isMuted ? "yes" : "no");
-  applyVolume();
-  return memory.isMuted;
+  settings.isMuted = !settings.isMuted;
+  save("muted", settings.isMuted ? "yes" : "no");
+  applyVolumes();
 }
 
-function applyVolume() {
+function applyVolumes() {
+  const set = (gain, level) => gain.gain.setTargetAtTime(level, context.currentTime, 0.02);
+  set(outputs.master, settings.isMuted ? 0 : 1);
   // Ears hear in a logarithmic way, so the square makes the slider feel regular.
-  const level = memory.isMuted ? 0 : (memory.volume / 100) ** 2;
-  output.gain.setTargetAtTime(level, context.currentTime, 0.02);
+  set(outputs.music, (settings.music / 100) ** 2);
+  set(outputs.effects, (settings.effects / 100) ** 2);
 }
 
-const pitch = (note) => 440 * 2 ** ((note - 69) / 12);
-
-function play(note, { at = 0, length = 0.3, type = "triangle", level = 0.4, to = output } = {}) {
-  if (context.state !== "running") return;
-  const start = Math.max(context.currentTime, at || context.currentTime);
-  const oscillator = context.createOscillator();
-  const envelope = context.createGain();
-  oscillator.type = type;
-  oscillator.frequency.value = pitch(note);
-  envelope.gain.setValueAtTime(0.0001, start);
-  envelope.gain.exponentialRampToValueAtTime(level, start + 0.012);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  oscillator.connect(envelope).connect(to);
-  oscillator.start(start);
-  oscillator.stop(start + length + 0.02);
+function load(name) {
+  if (!files.has(name)) {
+    const { address } = document.querySelector(`#sounds [data-sound="${name}"]`).dataset;
+    const file = fetch(address)
+      .then((response) => response.arrayBuffer())
+      .then((bytes) => context.decodeAudioData(bytes))
+      .catch(() => {
+        // A game goes on without its sounds. The next call tries again.
+        files.delete(name);
+        return null;
+      });
+    files.set(name, file);
+  }
+  return files.get(name);
 }
 
-const tune = (notes, step, options) =>
-  notes.forEach((note, index) => {
-    if (note) play(note, { at: context.currentTime + 0.02 + index * step, ...options });
-  });
+// Short sounds are loaded in advance: they must be exactly on time.
+export function prepareEffects() {
+  for (const { dataset } of document.querySelectorAll("#sounds [data-sound]")) {
+    if (!(dataset.sound in LOOPS)) load(dataset.sound);
+  }
+}
 
-export const sounds = {
-  count: (left) => play(left === 1 ? 72 : 65, { length: 0.35, type: "square", level: 0.16 }),
-  go: () => tune([77, 84], 0.09, { length: 0.5 }),
-  hurry: () => play(84, { length: 0.09, type: "square", level: 0.12 }),
-  suspense: () => tune([48, 49, 48, 49, 48, 49, 50, 51, 52, 53], 0.11, { length: 0.16, level: 0.35 }),
-  right: () => tune([65, 69, 72, 77, 81], 0.085, { length: 0.6 }),
-  wrong: () => tune([63, 60, 56], 0.17, { length: 0.45, level: 0.32 }),
-  move: () => tune([60, 64, 67, 72, 76], 0.07, { length: 0.18, level: 0.22 }),
-  step: (place) => tune([[72, 76, 79], [67, 71, 74], [60, 64, 67]][place], 0.05, { length: 0.8 }),
-  fanfare: () => tune([72, 72, 72, 77, 0, 74, 77, 81, 0, 84], 0.13, { length: 0.6, type: "sawtooth", level: 0.14 }),
-};
+async function start(name, { output = outputs.effects, offset = 0 } = {}) {
+  const asked = performance.now();
+  const buffer = await load(name);
+  // Better no sound than a sound about the previous screen.
+  if (!buffer || context.state !== "running" || performance.now() - asked > 600) return null;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  const gain = context.createGain();
+  source.connect(gain).connect(output);
+  source.start(0, offset);
+  return { source, gain };
+}
 
-// Lobby music: four bars that come back, with a second melody every other time.
-const TEMPO = 0.21;
-const BASS = [41, 41, 48, 41, 38, 38, 45, 38, 46, 46, 41, 46, 48, 48, 43, 48];
-const MELODIES = [
-  [77, 0, 72, 74, 0, 72, 69, 0, 74, 0, 69, 72, 0, 69, 65, 0, 70, 0, 74, 77, 0, 74, 72, 0, 72, 74, 76, 0, 79, 0, 76, 0],
-  [69, 72, 0, 77, 0, 76, 77, 0, 69, 0, 74, 0, 77, 74, 0, 0, 82, 0, 81, 77, 0, 74, 77, 0, 79, 0, 76, 0, 72, 0, 0, 0],
-];
+function fade(sound, seconds) {
+  sound.gain.gain.setTargetAtTime(0, context.currentTime, seconds / 4);
+  sound.source.stop(context.currentTime + seconds);
+}
 
-export function startMusic() {
-  wantsMusic = true;
-  if (music) return;
-  music = context.createGain();
-  music.gain.value = 0.5;
-  music.connect(output);
-  let step = 0;
-  let next = 0;
-  // Notes are planned a little ahead, so that a busy page never breaks the rhythm.
-  music.timer = setInterval(() => {
-    if (context.state !== "running") return;
-    if (next < context.currentTime) next = context.currentTime + 0.05;
-    while (next < context.currentTime + 0.6) {
-      const beat = step % 32;
-      const note = MELODIES[Math.floor(step / 32) % 2][beat];
-      if (note) play(note, { at: next, length: 0.32, level: 0.3, to: music });
-      if (beat % 2 === 0) play(BASS[beat / 2], { at: next, length: 0.3, level: 0.5, to: music });
-      if (beat % 4 === 2) play(96, { at: next, length: 0.04, type: "square", level: 0.05, to: music });
-      step += 1;
-      next += TEMPO;
-    }
-  }, 150);
+export const sounds = Object.fromEntries(
+  Object.entries({
+    count: "compte",
+    go: "depart",
+    suspense: "suspense",
+    right: "juste",
+    wrong: "faux",
+    move: "classement",
+    streak: "serie",
+    fanfare: "podium",
+    goal: "objectif",
+  }).map(([name, file]) => [name, () => start(file)]),
+);
+sounds.step = (place) => start(`marche-${place + 1}`);
+
+// `kind` is "attente" or "question". The teacher may have chosen no music.
+export async function startMusic(kind) {
+  const name = settings[kind];
+  if (wanted === name) return;
+  stopMusic();
+  wanted = name;
+  if (!name) return;
+  const buffer = await load(name);
+  // Another screen may have come in the meantime.
+  if (!buffer || wanted !== name || playing) return;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = LOOP_START;
+  source.loopEnd = LOOP_START + LOOPS[name];
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0, context.currentTime);
+  gain.gain.linearRampToValueAtTime(1, context.currentTime + 0.4);
+  source.connect(gain).connect(outputs.music);
+  source.start(0, LOOP_START);
+  playing = { source, gain };
 }
 
 export function stopMusic() {
-  if (!wantsMusic) return;
-  wantsMusic = false;
-  clearInterval(music.timer);
-  music.gain.setTargetAtTime(0, context.currentTime, 0.12);
-  music = null;
+  wanted = "";
+  if (playing) fade(playing, 0.6);
+  playing = null;
+  tension?.then((sound) => sound && fade(sound, 0.15));
+  tension = null;
+}
+
+// The last five seconds of a question: the music hurries a little under a heartbeat.
+export function addTension(secondsLeft) {
+  if (tension) return;
+  tension = start("tension", { offset: 5 - secondsLeft });
+  const { currentTime } = context;
+  playing?.source.playbackRate.setValueAtTime(1, currentTime);
+  playing?.source.playbackRate.linearRampToValueAtTime(1.08, currentTime + secondsLeft);
 }

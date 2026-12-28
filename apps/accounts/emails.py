@@ -1,15 +1,19 @@
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from smtplib import SMTPException
 
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 
-from apps.accounts.models import Invitation
+from apps.accounts.models import Invitation, User
 from apps.core.selectors import get_site_settings
 
 logger = logging.getLogger(__name__)
+# One worker is enough: these messages are rare, and nobody waits for them.
+background_sender = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mail")
 
 
 def send_invitation_email(invitation: Invitation, token: str) -> bool:
@@ -30,3 +34,79 @@ def send_invitation_email(invitation: Invitation, token: str) -> bool:
         logger.exception("Invitation %s could not be sent", invitation.pk)
         return False
     return True
+
+
+def send_new_browser_email(user: User) -> None:
+    """Tell the owner of an account about a login, without making the login wait."""
+    site_name = get_site_settings().site_name
+    context = {
+        "user": user,
+        "site_name": site_name,
+        "moment": timezone.localtime(),
+        "link": settings.PUBLIC_BASE_URL + reverse("accounts:password_reset"),
+    }
+    send_in_background(
+        subject=f"Nouvelle connexion à votre compte {site_name}",
+        message=render_to_string("accounts/emails/new_browser.txt", context),
+        recipient=user.email,
+    )
+
+
+def send_in_background(*, subject: str, message: str, recipient: str) -> None:
+    """The page answers at once, so its duration says nothing about the account."""
+    background_sender.submit(_send_quietly, subject=subject, message=message, recipient=recipient)
+
+
+def send_registration_email(email: str, *, public_name: str, token: str) -> None:
+    site_name = get_site_settings().site_name
+    context = {
+        "site_name": site_name,
+        "public_name": public_name,
+        "link": _link("accounts:confirm_registration", token),
+    }
+    send_in_background(
+        subject=f"Confirmez votre compte {site_name}",
+        message=render_to_string("accounts/emails/registration.txt", context),
+        recipient=email,
+    )
+
+
+def send_existing_account_email(email: str) -> None:
+    """The page cannot say that the address is known, so the message does."""
+    site_name = get_site_settings().site_name
+    context = {"site_name": site_name, "link": _link("accounts:password_reset")}
+    send_in_background(
+        subject=f"Vous avez déjà un compte {site_name}",
+        message=render_to_string("accounts/emails/existing_account.txt", context),
+        recipient=email,
+    )
+
+
+def send_email_change_email(email: str, *, token: str) -> None:
+    site_name = get_site_settings().site_name
+    context = {"site_name": site_name, "link": _link("accounts:confirm_email_change", token)}
+    send_in_background(
+        subject=f"Confirmez votre nouvelle adresse sur {site_name}",
+        message=render_to_string("accounts/emails/email_change.txt", context),
+        recipient=email,
+    )
+
+
+def send_email_changed_notice(former_email: str) -> None:
+    site = get_site_settings()
+    send_in_background(
+        subject=f"Votre adresse a changé sur {site.site_name}",
+        message=render_to_string("accounts/emails/email_changed.txt", {"site": site}),
+        recipient=former_email,
+    )
+
+
+def _link(name: str, *args: str) -> str:
+    return settings.PUBLIC_BASE_URL + reverse(name, args=args)
+
+
+def _send_quietly(*, subject: str, message: str, recipient: str) -> None:
+    try:
+        send_mail(subject, message, from_email=None, recipient_list=[recipient])
+    except (SMTPException, OSError):
+        logger.exception("A message about an account could not be sent")

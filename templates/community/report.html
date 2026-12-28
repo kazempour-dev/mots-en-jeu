@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Signaler un contenu grave{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Signaler un contenu grave</h1>
+<p>Seulement pour la haine, un contenu sexuel, des données personnelles ou un danger. Pour une faute de français ou une réponse fausse, écrivez plutôt une objection.</p>
+<blockquote>{{ target|truncatechars:200 }}</blockquote>
+<p>Un administrateur lit votre signalement avec votre nom public. Les autres membres ne le voient pas.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button button--danger">Signaler</button>
+  <a href="{% url 'community:list' %}">Annuler</a>
+</form>
+{% endblock %}

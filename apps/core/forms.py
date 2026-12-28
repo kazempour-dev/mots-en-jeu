@@ -1,3 +1,4 @@
+import re
 from typing import Any, ClassVar
 
 from django import forms
@@ -5,6 +6,8 @@ from django.forms.renderers import TemplatesSetting
 
 from apps.core.models import BlockedWord, SiteSettings
 from apps.core.selectors import list_blocked_words
+
+SITE_NAME = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}")
 
 
 class FormRenderer(TemplatesSetting):
@@ -24,6 +27,14 @@ class SectionForm(forms.ModelForm):
 
     title: ClassVar[str]
     summary: ClassVar[str]
+    # Fields that administrators see, but cannot change.
+    for_owner_only: ClassVar[tuple[str, ...]] = ()
+
+    def __init__(self, *args: Any, is_owner: bool = False, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if not is_owner:
+            for name in self.for_owner_only:
+                self.fields[name].disabled = True
 
 
 class IdentityForm(SectionForm):
@@ -95,10 +106,44 @@ class GameSettingsForm(SectionForm):
         return words
 
 
+class CommunityForm(SectionForm):
+    title = "Comptes et communauté"
+    summary = "Inscriptions, publications, limites, sites autorisés, règles et confidentialité."
+    for_owner_only = ("registration_is_open",)
+
+    class Meta:
+        model = SiteSettings
+        fields = [
+            "registration_is_open",
+            "publishing_is_open",
+            "items_first_week",
+            "items_per_day",
+            "allowed_sites",
+            "community_rules",
+            "community_privacy",
+            "community_texts_reviewed",
+        ]
+        widgets = {
+            "allowed_sites": forms.Textarea(attrs={"rows": 8}),
+            "community_rules": forms.Textarea(attrs={"rows": 14}),
+            "community_privacy": forms.Textarea(attrs={"rows": 14}),
+        }
+
+    def clean_allowed_sites(self) -> str:
+        lines = self.cleaned_data["allowed_sites"].lower().split()
+        for line in lines:
+            if not SITE_NAME.fullmatch(line):
+                raise forms.ValidationError(
+                    f"« {line[:60]} » n'est pas un nom de site. Exemple : fr.wikipedia.org"
+                )
+        return "\n".join(dict.fromkeys(lines))
+
+
 # The end of the address of each page, in the order of the list.
 SECTIONS: dict[str, type[SectionForm]] = {
     "identite": IdentityForm,
     "services": ServicesForm,
     "textes": LegalTextsForm,
     "jeu": GameSettingsForm,
+    "communaute": CommunityForm,
 }

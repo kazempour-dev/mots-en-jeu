@@ -91,7 +91,7 @@ def test_a_whole_game(teacher: User) -> None:
     command(game, Action.NEXT)
     assert game.state == State.FINISHED
     assert game.finished_at
-    assert personal_state(silent.pk, game.state, 2)["rank"] == 3
+    assert personal_state(silent.pk, game.state, 2)["points_to_next"] > 0
     with pytest.raises(InvalidTransition):
         command(game, Action.END)
 

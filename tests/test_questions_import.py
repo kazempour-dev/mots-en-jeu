@@ -81,14 +81,14 @@ def test_confirming_twice_imports_once(admin_client: Client) -> None:
     assert Question.objects.get().status == Status.TO_CHECK
 
 
-def test_teacher_cannot_publish_directly(teacher_client: Client) -> None:
+def test_teacher_imports_private_questions(teacher_client: Client, teacher: User) -> None:
+    make_question(teacher, status=Status.PUBLISHED)
+    # The official bank has the same question, but the preview does not reveal it.
     url = send(teacher_client, make_row())
-    assert "Publier directement" not in teacher_client.get(url).text
-    response = teacher_client.post(f"{url}confirmer/", {"publish": "on"}, follow=True)
-    assert "Seul un administrateur" in response.text
-    assert not Question.objects.exists()
-    teacher_client.post(f"{url}confirmer/")
-    assert Question.objects.get().status == Status.TO_CHECK
+    assert "Prêtes à jouer tout de suite" in teacher_client.get(url).text
+    teacher_client.post(f"{url}confirmer/", {"publish": "on"})
+    question = Question.objects.get(owner=teacher)
+    assert (question.collection, question.status) == ("teacher", Status.PUBLISHED)
 
 
 def test_import_belongs_to_its_user(admin_client: Client, teacher_client: Client) -> None:
@@ -110,7 +110,7 @@ def test_duplicates_of_the_bank(admin_client: Client, admin_user: User) -> None:
             make_row(enonce="Question test 4", id_externe="T-3"),
         )
     ).text
-    assert "identique à une question de la banque" in preview
+    assert "identique à une question déjà enregistrée" in preview
     assert "id_externe déjà utilisé" in preview
     assert "même id_externe que la ligne 4" in preview
     assert "<strong>1</strong> ligne valable" in preview
@@ -120,7 +120,12 @@ def test_references_are_checked(admin_user: User) -> None:
     Source.objects.create(name="Externe", default_licence="L", default_attribution="A")
     Topic.objects.create(name="Fermé", is_active=False)
     media = MediaFile.objects.create(
-        kind="image", name="Photo.png", alternative_text="Test", size=1, content_hash="x"
+        kind="image",
+        name="Photo.png",
+        alternative_text="Test",
+        size=1,
+        content_hash="x",
+        is_shared=True,
     )
     rows = [
         make_row(theme="Fermé"),
@@ -133,7 +138,7 @@ def test_references_are_checked(admin_user: User) -> None:
         make_row(id_externe="x" * 65),
         make_row(source="Externe", url_source="https://example.test/", image="photo.PNG"),
     ]
-    analysis = imports.analyse(csv_file.decode(make_csv(*rows)))
+    analysis = imports.analyse(csv_file.decode(make_csv(*rows)), admin_user)
     reasons = [item.reasons[0].column for item in analysis.errors]
     assert reasons == [
         "theme",
@@ -211,15 +216,15 @@ def test_every_column_is_explained() -> None:
     assert sorted(explained) == sorted(csv_file.COLUMNS)
 
 
-def test_all_problems_of_a_row_are_shown_together() -> None:
+def test_all_problems_of_a_row_are_shown_together(admin_user: User) -> None:
     row = make_row(niveau="C2", theme="Inconnu", source="Inconnue", image="absente")
-    analysis = imports.analyse(csv_file.decode(make_csv(row)))
+    analysis = imports.analyse(csv_file.decode(make_csv(row)), admin_user)
     columns = [problem.column for problem in analysis.errors[0].reasons]
     assert columns == ["niveau", "theme", "source", "image"]
 
 
-def test_the_closest_name_is_suggested() -> None:
-    analysis = imports.analyse(csv_file.decode(make_csv(make_row(theme="Artcles"))))
+def test_the_closest_name_is_suggested(admin_user: User) -> None:
+    analysis = imports.analyse(csv_file.decode(make_csv(make_row(theme="Artcles"))), admin_user)
     problem = analysis.errors[0].reasons[0]
     assert problem.fix.startswith("Voulez-vous dire « Articles » ?")
 

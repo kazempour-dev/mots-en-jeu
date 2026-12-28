@@ -6,15 +6,18 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user
+from apps.core.permissions import current_user, teacher_required
+from apps.core.ratelimit import RateLimit, take_turn
 from apps.questions.selectors import playable_questions, search_questions
 from apps.quizzes import selectors, services
 from apps.quizzes.forms import AddQuestionsFilterForm, QuizForm, ShareForm
 from apps.quizzes.models import Quiz
 
-PAGE_SIZE = 50
+PAGE_SIZE = 20
+SEARCHES_PER_TEACHER = RateLimit("question-search", 300, 60 * 60)
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def quiz_list(request: HttpRequest) -> HttpResponse:
     user = current_user(request)
@@ -31,6 +34,7 @@ def quiz_list(request: HttpRequest) -> HttpResponse:
     return render(request, "quizzes/list.html", context)
 
 
+@teacher_required
 @require_safe
 def quiz_detail(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
@@ -48,6 +52,7 @@ def quiz_detail(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "quizzes/detail.html", context)
 
 
+@teacher_required
 @require_POST
 def rename(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -60,6 +65,7 @@ def rename(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return redirect("quizzes:detail", quiz_id)
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def add_questions(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -72,8 +78,13 @@ def add_questions(request: HttpRequest, quiz_id: int) -> HttpResponse:
         else:
             messages.success(request, f"Questions ajoutées : {count}.")
         return redirect(request.get_full_path())
+    if not take_turn(SEARCHES_PER_TEACHER, str(current_user(request).pk)):
+        return render(request, "questions/too_many.html", status=429)
     form = AddQuestionsFilterForm(request.GET)
-    questions = search_questions(form.filters(), among=selectors.addable_questions(quiz))
+    # The answers stay on the server, so the search must not reveal them either.
+    questions = search_questions(
+        form.filters(), selectors.offered_questions(quiz), in_answers=False
+    )
     page = Paginator(questions, PAGE_SIZE).get_page(request.GET.get("page"))
     context = {
         "quiz": quiz,
@@ -85,6 +96,7 @@ def add_questions(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "quizzes/add_questions.html", context)
 
 
+@teacher_required
 @require_POST
 def change_item(request: HttpRequest, quiz_id: int, item_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -95,6 +107,7 @@ def change_item(request: HttpRequest, quiz_id: int, item_id: int) -> HttpRespons
     return redirect(f"{reverse('quizzes:detail', args=[quiz_id])}#questions")
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def share(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -106,15 +119,22 @@ def share(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "quizzes/share.html", {"quiz": quiz, "form": form})
 
 
+@teacher_required
 @require_POST
 def copy(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
     quiz = get_object_or_404(selectors.visible_quizzes(user), pk=quiz_id)
     duplicate = services.copy_quiz(quiz, owner=user)
     messages.success(request, "Voici votre copie. Vous pouvez la modifier librement.")
+    if missing := quiz.items.count() - duplicate.items.count():
+        messages.info(
+            request,
+            f"Questions privées ou de la communauté, non copiées : {missing}.",
+        )
     return redirect("quizzes:detail", duplicate.pk)
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def delete(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -125,7 +145,7 @@ def delete(request: HttpRequest, quiz_id: int) -> HttpResponse:
     context = {
         "title": f"Supprimer « {quiz} » ?",
         "text": "Le quiz est supprimé définitivement. "
-        "Ses questions restent dans la banque et les parties déjà jouées sont conservées.",
+        "Ses questions sont conservées et les parties déjà jouées sont conservées.",
         "action": "Supprimer le quiz",
         "back_url": reverse("quizzes:detail", args=[quiz_id]),
     }

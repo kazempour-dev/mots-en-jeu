@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Codes de secours{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Vos codes de secours</h1>
+<p class="notice"><strong>Gardez ces codes maintenant.</strong> Ils ne seront plus jamais affichés. Chaque code remplace votre téléphone une seule fois.</p>
+<ul class="recovery-codes">
+  {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+</ul>
+<p>Imprimez cette page ou copiez les codes dans un gestionnaire de mots de passe. Ne les laissez pas dans la salle de classe.</p>
+<p><a class="button" href="{% url 'accounts:dashboard' %}">J'ai gardé mes codes</a></p>
+{% endblock %}

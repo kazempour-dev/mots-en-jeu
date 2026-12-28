@@ -1,10 +1,15 @@
 """Helpers for the browser tests."""
 
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from axe_playwright_python.sync_playwright import Axe
+from django.db import connection
 from playwright.sync_api import Locator, Page, expect
 
+from apps.accounts.domain import totp
 from apps.accounts.models import User
 from tests.conftest import PASSWORD
 
@@ -25,7 +30,33 @@ def sign_in(page: Page, user: User) -> None:
     page.get_by_label("Adresse e-mail").fill(user.email)
     page.get_by_label("Mot de passe").fill(PASSWORD)
     page.get_by_role("button", name="Se connecter").click()
-    expect(page.get_by_role("heading", level=1)).to_contain_text("Bonjour")
+    if user.is_admin:
+        page.get_by_label("Code").fill(next_code(user))
+        page.get_by_role("button", name="Continuer").click()
+    welcome = "Bonjour" if user.is_teacher else "Communauté"
+    expect(page.get_by_role("heading", level=1)).to_contain_text(welcome)
+
+
+def next_code(user: User) -> str:
+    """A code that this account has not used yet, for tests that sign in twice."""
+    user.refresh_from_db()
+    if not user.totp_key:
+        raise AssertionError("This account has no two-step login.")
+    period = max(int(time.time()) // totp.PERIOD - 1, user.totp_last_period + 1)
+    return totp.code_at(user.totp_key, period)
+
+
+def off_the_loop[R](action: Callable[[], R]) -> R:
+    """Run a service. Playwright keeps an event loop in this thread, and live messages refuse it."""
+
+    def run() -> R:
+        try:
+            return action()
+        finally:
+            connection.close()
+
+    with ThreadPoolExecutor(1) as pool:
+        return pool.submit(run).result()
 
 
 def check_page(page: Page, name: str) -> None:

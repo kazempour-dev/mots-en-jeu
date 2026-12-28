@@ -36,6 +36,17 @@ class Status(models.TextChoices):
     ARCHIVED = "archived", "Archivée"
 
 
+class Collection(models.TextChoices):
+    """Who a question belongs to, and so who may change it."""
+
+    # Changed by administrators only.
+    OFFICIAL = "official", "Officielle"
+    # Private to the teacher who wrote it.
+    TEACHER = "teacher", "Enseignant"
+    # What a teacher saw when adding a community question to a quiz. It never changes again.
+    COMMUNITY = "community", "Communauté"
+
+
 class Topic(models.Model):
     name = models.CharField("nom", max_length=60)
     image = models.ForeignKey(
@@ -119,17 +130,26 @@ class MediaFile(models.Model):
     licence = models.CharField("licence", max_length=MAX_LICENCE, blank=True)
     source_url = models.URLField("page d'origine", max_length=MAX_URL, blank=True)
     size = models.PositiveIntegerField()
-    content_hash = models.CharField(max_length=64, unique=True)
+    content_hash = models.CharField(max_length=64)
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )
+    # In the library of the site, for everybody. Otherwise only its owner can choose it.
+    is_shared = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = "fichier"
         ordering = ["-created_at", "-pk"]
         constraints = [
-            models.UniqueConstraint(Lower("name"), name="media_unique_name"),
+            models.UniqueConstraint(
+                Lower("name"), "uploaded_by", name="media_unique_name", nulls_distinct=False
+            ),
+            models.UniqueConstraint(
+                fields=["content_hash", "uploaded_by"],
+                name="media_once_per_person",
+                nulls_distinct=False,
+            ),
             models.CheckConstraint(
                 condition=Q(kind="audio") | ~Q(alternative_text=""),
                 name="media_image_has_alternative_text",
@@ -150,6 +170,15 @@ class MediaFile(models.Model):
 
 
 class Question(models.Model):
+    # No default: forgetting to say who owns a question must fail.
+    collection = models.CharField("espace", max_length=9, choices=Collection)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        related_name="questions",
+        verbose_name="enseignant",
+    )
     external_id = models.CharField(max_length=MAX_EXTERNAL_ID, blank=True)
     type = models.CharField("type", max_length=9, choices=QuestionType)
     level = models.CharField("niveau", max_length=2, choices=Level)
@@ -211,9 +240,15 @@ class Question(models.Model):
         indexes = [models.Index(fields=["status", "level", "topic"], name="question_bank_filters")]
         constraints = [
             models.UniqueConstraint(
-                fields=["source", "external_id"],
+                fields=["owner", "source", "external_id"],
                 condition=~Q(external_id=""),
                 name="question_unique_external_id",
+                nulls_distinct=False,
+            ),
+            models.CheckConstraint(
+                condition=Q(collection="official", owner=None)
+                | Q(collection__in=["teacher", "community"], owner__isnull=False),
+                name="question_official_or_owned",
             ),
             models.CheckConstraint(
                 condition=Q(time_limit__range=(drafts.MIN_TIME, drafts.MAX_TIME)),
@@ -233,6 +268,17 @@ class Question(models.Model):
 
     def __str__(self) -> str:
         return self.statement
+
+    @property
+    def is_official(self) -> bool:
+        return self.collection == Collection.OFFICIAL
+
+    @property
+    def status_label(self) -> str:
+        """A private question is never public, so the word « Publiée » would worry its author."""
+        if self.status == Status.PUBLISHED and not self.is_official:
+            return "Prête à jouer"
+        return Status(self.status).label
 
     @property
     def visual(self) -> MediaFile | None:

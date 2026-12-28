@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}S'entraîner avec la communauté{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>S'entraîner avec la communauté</h1>
+<p>Ces questions sont écrites par des membres. Personne ne les a vérifiées : elles peuvent contenir des erreurs.</p>
+<p>Choisis ton niveau :</p>
+<ul class="levels">{% for level in levels %}<li><a class="button button--large" href="?niveau={{ level }}">{{ level }}</a></li>{% endfor %}</ul>
+{% endblock %}

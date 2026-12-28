@@ -60,7 +60,7 @@ def test_preview_saves_nothing(teacher_client: Client, teacher: User) -> None:
     assert "✓ Bonne réponse" in page
     assert not Question.objects.exists()
 
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     teacher_client.post(f"/questions/{question.pk}/modifier/", form)
     question.refresh_from_db()
     assert question.statement == "Question test 1"
@@ -95,7 +95,7 @@ def test_external_source_requires_an_address(teacher_client: Client) -> None:
 
 
 def test_inactive_topic_stays_only_on_its_questions(teacher_client: Client, teacher: User) -> None:
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     Topic.objects.filter(name="Articles").update(is_active=False)
     refused = teacher_client.post("/questions/nouvelle/qcm/", question_form())
     assert "Ce thème est inactif" in refused.text
@@ -104,9 +104,11 @@ def test_inactive_topic_stays_only_on_its_questions(teacher_client: Client, teac
 
 
 def test_filters(teacher_client: Client, teacher: User) -> None:
-    make_question(teacher, statement="Test visible", choices=("Zèbre", "B"))
-    make_question(teacher, statement="Test archivé", status=Status.ARCHIVED)
-    make_question(teacher, statement="Test écrit", kind=Kind.TEXTE, choices=(), answers=("a",))
+    make_question(teacher, private=True, statement="Test visible", choices=("Zèbre", "B"))
+    make_question(teacher, private=True, statement="Test archivé", status=Status.ARCHIVED)
+    make_question(
+        teacher, private=True, statement="Test écrit", kind=Kind.TEXTE, choices=(), answers=("a",)
+    )
 
     def shown(query: str) -> list[str]:
         page = teacher_client.get(f"/questions/?{query}").text
@@ -124,7 +126,7 @@ def test_filters(teacher_client: Client, teacher: User) -> None:
 
 def test_pages_keep_the_filters(teacher_client: Client, teacher: User) -> None:
     for number in range(51):
-        make_question(teacher, statement=f"Question test {number}")
+        make_question(teacher, private=True, statement=f"Question test {number}")
     page = teacher_client.get("/questions/?level=A1").text
     assert "Page 1 sur 2" in page
     assert "level=A1&amp;page=2" in page
@@ -133,8 +135,8 @@ def test_pages_keep_the_filters(teacher_client: Client, teacher: User) -> None:
 def test_group_publication_skips_incomplete_questions(
     teacher_client: Client, teacher: User
 ) -> None:
-    complete = make_question(teacher)
-    broken = make_question(teacher, statement="Question test 2")
+    complete = make_question(teacher, private=True)
+    broken = make_question(teacher, private=True, statement="Question test 2")
     Choice.objects.filter(question=broken).delete()
     response = teacher_client.post(
         "/questions/statut/",
@@ -142,13 +144,13 @@ def test_group_publication_skips_incomplete_questions(
         follow=True,
     )
     assert response.redirect_chain[0][0] == "/questions/?level=A1"
-    assert "Questions publiées : 1." in response.text
-    assert "Questions incomplètes, non publiées : 1." in response.text
+    assert "Questions prêtes à jouer : 1." in response.text
+    assert "Questions incomplètes, laissées « À vérifier » : 1." in response.text
     assert Question.objects.get(status=Status.PUBLISHED) == complete
 
 
 def test_archive_and_restore(teacher_client: Client, teacher: User) -> None:
-    question = make_question(teacher, status=Status.PUBLISHED)
+    question = make_question(teacher, private=True, status=Status.PUBLISHED)
     for action, expected in (("archive", Status.ARCHIVED), ("restore", Status.TO_CHECK)):
         teacher_client.post("/questions/statut/", {"question": question.pk, action: ""})
         question.refresh_from_db()
@@ -165,7 +167,7 @@ def test_status_change_never_redirects_elsewhere(teacher_client: Client) -> None
 def test_error_report_is_closed_in_one_step(
     teacher_client: Client, teacher: User, action: str
 ) -> None:
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     teacher_client.post(f"/questions/{question.pk}/signaler/", {"comment": "Erreur test"})
     report = ErrorReport.objects.get()
     assert "Erreur test" in teacher_client.get("/questions/signalements/").text
@@ -183,7 +185,7 @@ def test_error_report_is_closed_in_one_step(
 
 
 def test_too_long_report_is_refused(teacher_client: Client, teacher: User) -> None:
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     url = f"/questions/{question.pk}/signaler/"
     assert "trop long" in teacher_client.post(url, {"comment": "x" * 501}, follow=True).text
     assert not ErrorReport.objects.exists()
@@ -214,13 +216,13 @@ def test_credits_page(client: Client, teacher: User) -> None:
     ],
 )
 def test_database_refuses_invalid_questions(teacher: User, changes: dict[str, Any]) -> None:
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     with pytest.raises(IntegrityError), transaction.atomic():
         Question.objects.filter(pk=question.pk).update(**changes)
 
 
 def test_database_refuses_two_correct_choices(teacher: User) -> None:
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     with pytest.raises(IntegrityError), transaction.atomic():
         question.choices.update(is_correct=True)
 

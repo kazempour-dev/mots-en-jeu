@@ -16,7 +16,8 @@ from apps.accounts.models import User
 from apps.questions.domain.drafts import Kind
 from apps.questions.models import ImportJob, Status
 from apps.questions.services.questions import report_error
-from tests.browser import check_page, reach_with_keyboard, sign_in
+from tests.browser import check_page, next_code, reach_with_keyboard, sign_in
+from tests.conftest import PASSWORD
 from tests.factories import create_references, make_csv, make_image, make_question, make_row
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
@@ -110,6 +111,32 @@ def test_invitation_journey(
     expect(page.get_by_role("link", name="Utilisateurs")).to_have_count(0)
 
 
+def test_two_step_login_is_set_up_and_used(page: Page, teacher: User) -> None:
+    sign_in(page, teacher)
+    page.goto("/espace/profil/")
+    check_page(page, "profil-sans-deux-etapes")
+    page.get_by_role("link", name="Activer").click()
+    check_page(page, "deux-etapes")
+    code = next_code(teacher)
+    page.get_by_label("Code", exact=True).fill(code)
+    page.get_by_role("button", name="Activer").click()
+    expect(page.locator(".recovery-codes li")).to_have_count(10)
+    check_page(page, "codes-de-secours")
+    recovery = page.locator(".recovery-codes li").first.inner_text()
+    page.goto("/espace/profil/deux-etapes/codes/")
+    check_page(page, "nouveaux-codes")
+    page.get_by_role("button", name="Se déconnecter").click()
+
+    page.goto("/connexion/")
+    page.get_by_label("Adresse e-mail").fill(teacher.email)
+    page.get_by_label("Mot de passe").fill(PASSWORD)
+    page.get_by_role("button", name="Se connecter").click()
+    check_page(page, "deuxieme-etape")
+    page.get_by_label("Code").fill(recovery)
+    page.get_by_role("button", name="Continuer").click()
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Bonjour")
+
+
 def test_keyboard_reaches_the_content_first(page: Page) -> None:
     page.goto("/")
     page.keyboard.press("Tab")
@@ -137,7 +164,7 @@ def test_import_journey(page: Page, admin_user: User) -> None:
     expect(page.get_by_role("heading", level=1)).to_have_text("Import terminé")
     check_page(page, "import-termine")
 
-    page.get_by_role("link", name="Ouvrir la banque").click()
+    page.get_by_role("link", name="Voir les questions").click()
     check_page(page, "banque")
     page.get_by_label("Toute la page").check()
     page.get_by_role("button", name="Archiver la sélection").click()
@@ -240,7 +267,7 @@ def test_practice_with_the_keyboard_only(page: Page, teacher: User) -> None:
 
 def test_teacher_replaces_the_image_of_a_question(page: Page, teacher: User) -> None:
     create_references()
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     sign_in(page, teacher)
     page.goto(f"/questions/{question.pk}/modifier/")
     preview = page.locator(".image-preview:visible")

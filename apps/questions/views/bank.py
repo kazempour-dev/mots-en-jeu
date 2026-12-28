@@ -7,7 +7,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user
+from apps.core.permissions import current_user, teacher_required
+from apps.core.ratelimit import RateLimit, take_turn
+from apps.questions.domain.drafts import Kind
+from apps.questions.domain.guidance import GUIDANCE
 from apps.questions.forms import (
     QUESTION_FORMS,
     ErrorReportForm,
@@ -15,18 +18,31 @@ from apps.questions.forms import (
     QuestionFilterForm,
     QuestionForm,
 )
-from apps.questions.models import ErrorReport, MediaFile, Question, QuestionType, Status
-from apps.questions.selectors import list_open_reports, questions_with_content, search_questions
+from apps.questions.models import MediaFile, Question, QuestionType, Status
+from apps.questions.selectors import (
+    editable_questions,
+    list_open_reports,
+    questions_with_content,
+    search_questions,
+)
 from apps.questions.services import questions as services
 from apps.questions.services.media import add_media, free_name
+from apps.quizzes.selectors import visible_questions
 
 PAGE_SIZE = 50
+# Opening an official question shows its answer. Nobody needs that many in a day.
+ANSWERS_PER_TEACHER = RateLimit("question-answers", 300, 24 * 60 * 60)
 
 
+@teacher_required
 @require_safe
 def question_list(request: HttpRequest) -> HttpResponse:
+    """The questions that the reader may change. Teachers never list the official ones here."""
+    user = current_user(request)
     form = QuestionFilterForm(request.GET)
-    questions = search_questions(form.filters())
+    if not user.is_admin:
+        del form.fields["collection"]
+    questions = search_questions(form.filters(), editable_questions(user))
     page = Paginator(questions, PAGE_SIZE).get_page(request.GET.get("page"))
     context = {
         "form": form,
@@ -36,24 +52,34 @@ def question_list(request: HttpRequest) -> HttpResponse:
     return render(request, "questions/list.html", context)
 
 
+@teacher_required
 @require_safe
 def question_detail(request: HttpRequest, question_id: int) -> HttpResponse:
-    question = get_object_or_404(questions_with_content(), pk=question_id)
+    user = current_user(request)
+    question = get_object_or_404(
+        questions_with_content().filter(pk__in=visible_questions(user)), pk=question_id
+    )
+    can_edit = editable_questions(user).filter(pk=question.pk).exists()
+    if not can_edit and not take_turn(ANSWERS_PER_TEACHER, str(user.pk)):
+        return render(request, "questions/too_many.html", status=429)
     context = {
         "question": question,
+        "can_edit": can_edit,
         "draft": question.to_draft(),
         "pictures": question.pictures,
-        "reports": question.error_reports.filter(closed_at=None),
+        "reports": question.error_reports.filter(closed_at=None) if can_edit else [],
         "report_form": ErrorReportForm(),
     }
     return render(request, "questions/detail.html", context)
 
 
+@teacher_required
 @require_safe
 def choose_type(request: HttpRequest) -> HttpResponse:
     return render(request, "questions/choose_type.html")
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def create_question(request: HttpRequest, question_type: str) -> HttpResponse:
     if question_type not in QUESTION_FORMS:
@@ -61,16 +87,21 @@ def create_question(request: HttpRequest, question_type: str) -> HttpResponse:
     return _edit(request, Question(type=question_type))
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def edit_question(request: HttpRequest, question_id: int) -> HttpResponse:
-    return _edit(request, get_object_or_404(questions_with_content(), pk=question_id))
+    editable = editable_questions(current_user(request))
+    question = get_object_or_404(questions_with_content().filter(pk__in=editable), pk=question_id)
+    return _edit(request, question)
 
 
 def _edit(request: HttpRequest, question: Question) -> HttpResponse:
     is_new = question.pk is None
     data = request.POST.copy() if request.method == "POST" else None
     upload, is_refused = _receive_image(request, data)
-    form: QuestionForm = QUESTION_FORMS[question.type](data, instance=question)
+    form: QuestionForm = QUESTION_FORMS[question.type](
+        data, instance=question, editor=current_user(request)
+    )
     preview = None
     if form.is_valid() and form.draft and not is_refused:
         if "preview" not in request.POST:
@@ -93,6 +124,7 @@ def _edit(request: HttpRequest, question: Question) -> HttpResponse:
         "pictures": form.pictures if preview else [],
         "is_new": is_new,
         "type_label": QuestionType(question.type).label,
+        "guidance": GUIDANCE[Kind(question.type)],
         "reports": [] if is_new else question.error_reports.filter(closed_at=None),
     }
     return render(request, "questions/edit.html", context)
@@ -115,7 +147,7 @@ def _receive_image(request: HttpRequest, data: QueryDict | None) -> tuple[ImageF
         media = add_media(
             file,
             kind=MediaFile.Kind.IMAGE,
-            name=free_name(file.name),
+            name=free_name(file.name, current_user(request)),
             user=current_user(request),
             **upload.cleaned_data,
         )
@@ -126,6 +158,7 @@ def _receive_image(request: HttpRequest, data: QueryDict | None) -> tuple[ImageF
     return ImageForm(prefix=name), False
 
 
+@teacher_required
 @require_POST
 def change_status(request: HttpRequest) -> HttpResponse:
     """Publish, archive or restore one or several questions."""
@@ -136,9 +169,12 @@ def change_status(request: HttpRequest) -> HttpResponse:
     elif "publish" in request.POST:
         result = services.publish_questions(ids, editor=editor)
         if result.published or not result.refused:
-            messages.success(request, f"Questions publiées : {result.published}.")
+            word = "publiées" if editor.is_admin else "prêtes à jouer"
+            messages.success(request, f"Questions {word} : {result.published}.")
         if result.refused:
-            messages.error(request, f"Questions incomplètes, non publiées : {result.refused}.")
+            messages.error(
+                request, f"Questions incomplètes, laissées « À vérifier » : {result.refused}."
+            )
     elif "archive" in request.POST:
         count = services.archive_questions(ids, editor=editor)
         messages.success(request, f"Questions archivées : {count}.")
@@ -148,9 +184,12 @@ def change_status(request: HttpRequest) -> HttpResponse:
     return redirect(_safe_next(request))
 
 
+@teacher_required
 @require_POST
 def report_error(request: HttpRequest, question_id: int) -> HttpResponse:
-    question = get_object_or_404(Question.objects.exclude(status=Status.ARCHIVED), pk=question_id)
+    question = get_object_or_404(
+        visible_questions(current_user(request)).exclude(status=Status.ARCHIVED), pk=question_id
+    )
     form = ErrorReportForm(request.POST)
     if form.is_valid():
         services.report_error(question, form.cleaned_data["comment"])
@@ -160,14 +199,17 @@ def report_error(request: HttpRequest, question_id: int) -> HttpResponse:
     return redirect("questions:detail", question_id)
 
 
+@teacher_required
 @require_safe
 def report_list(request: HttpRequest) -> HttpResponse:
-    return render(request, "questions/reports.html", {"reports": list_open_reports()})
+    reports = list_open_reports(current_user(request))
+    return render(request, "questions/reports.html", {"reports": reports})
 
 
+@teacher_required
 @require_POST
 def dismiss_report(request: HttpRequest, report_id: int) -> HttpResponse:
-    report = get_object_or_404(ErrorReport, pk=report_id)
+    report = get_object_or_404(list_open_reports(current_user(request)), pk=report_id)
     services.dismiss_report(report.pk, editor=current_user(request))
     messages.success(request, "Le signalement est classé.")
     return redirect("questions:reports")
@@ -176,5 +218,7 @@ def dismiss_report(request: HttpRequest, report_id: int) -> HttpResponse:
 def _safe_next(request: HttpRequest) -> str:
     """Return to the list with its filters, but never to another site."""
     target = request.POST.get("next", "")
+    # Without the first slash, Django would look for a page with this name.
+    is_page = target.startswith("/")
     allowed = url_has_allowed_host_and_scheme(target, allowed_hosts=None)
-    return target if allowed else reverse("questions:list")
+    return target if is_page and allowed else reverse("questions:list")

@@ -1,17 +1,23 @@
+from bisect import bisect_right
 from datetime import datetime
+from fractions import Fraction
 from typing import Any
 
-from django.db.models import Count, F, Q, QuerySet, Sum
+from django.db.models import Avg, Count, F, Q, QuerySet, Sum
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.games.domain import feedback
+from apps.games.domain.awards import MIN_STREAK, Award, Record, give_awards, to_percent
 from apps.games.domain.fun import colour_of, streak
 from apps.games.domain.scoring import compute_ranks
 from apps.games.domain.states import State
-from apps.games.models import Answer, Game, GameQuestion, Participation, Player, Team
+from apps.games.models import Answer, AnswerValue, Game, GameQuestion, Participation, Player, Team
 from apps.games.tokens import hash_player_token
 from apps.questions.domain.drafts import Kind
+from apps.questions.domain.word_order import arrange
 from apps.questions.models import MediaFile
+from apps.questions.selectors import practice_questions
 
 LEADERBOARD_SIZE = 5
 PODIUM_SIZE = 3
@@ -58,7 +64,11 @@ def public_state(game_id: int) -> dict[str, Any]:
         "title": game.title,
         "position": game.current_position,
         "question_count": game.questions.count(),
+        "mode": game.mode,
     }
+    if state is State.QUESTION_CLOSED and not game.is_competitive:
+        # An assessment gives no answer before the end: the next question may be close to it.
+        return data
     if state in (State.QUESTION_OPEN, State.QUESTION_CLOSED):
         question = game.questions.select_related("image", "audio").get(
             position=game.current_position
@@ -71,10 +81,12 @@ def public_state(game_id: int) -> dict[str, Any]:
             data["question"] = _describe_question(question)
         if state is State.QUESTION_CLOSED:
             data["solution"] = _describe_solution(question)
-    elif state is State.LEADERBOARD:
-        data["leaderboard"] = _best_players(game, LEADERBOARD_SIZE)
-    elif state is State.FINISHED:
-        data["leaderboard"] = _best_players(game, PODIUM_SIZE)
+    elif state in (State.LEADERBOARD, State.FINISHED) and game.is_competitive:
+        is_over = state is State.FINISHED
+        data["leaderboard"] = _best_players(game, PODIUM_SIZE if is_over else LEADERBOARD_SIZE)
+        data["goal"] = class_goal(game_id)
+        if is_over:
+            data["awards"] = _describe_awards(game)
     if game.team_count and state in (State.LEADERBOARD, State.FINISHED):
         data["teams"] = ranked_teams(game_id)
     return data
@@ -82,20 +94,212 @@ def public_state(game_id: int) -> dict[str, Any]:
 
 def personal_state(player_id: int, state: str, position: int) -> dict[str, Any]:
     """What only this player may see."""
-    player = Player.objects.select_related("team").get(pk=player_id)
-    data: dict[str, Any] = {"nickname": player.nickname, "score": player.score}
-    if player.team:
-        data["team"] = str(player.team)
-    if state != State.LOBBY and state != State.QUESTION_OPEN:
-        better = active_players(player.game_id).filter(score__gt=player.score)
-        data["rank"] = better.count() + 1
-        data["player_count"] = active_players(player.game_id).count()
+    game_id = Player.objects.values_list("game", flat=True).get(pk=player_id)
+    return personal_states(game_id, state, position, only=player_id)[player_id]
+
+
+def personal_states(
+    game_id: int, state: str, position: int, *, only: int | None = None
+) -> dict[int, dict[str, Any]]:
+    """What each player alone may see, by player.
+
+    Computed together: one by one, 200 players needed more than 1000 queries after each question.
+    """
+    game = Game.objects.get(pk=game_id)
+    # A player who has just been removed may still ask for their own state.
+    wanted = Player.objects.filter(pk=only) if only else active_players(game_id)
+    players = list(wanted.select_related("team"))
+    found: dict[int, dict[str, Any]] = {}
+    for player in players:
+        found[player.pk] = {"nickname": player.nickname}
+        if game.is_competitive:
+            found[player.pk]["score"] = player.score
         if player.team:
-            better_teams = Team.objects.filter(game=player.game_id, score__gt=player.team.score)
-            data["team_rank"] = better_teams.count() + 1
+            found[player.pk]["team"] = str(player.team)
+    parts: list[dict[int, dict[str, Any]]] = []
+    if game.is_competitive and state not in (State.LOBBY, State.QUESTION_OPEN):
+        parts.append(_personal_places(game, players))
     if state in (State.QUESTION_OPEN, State.QUESTION_CLOSED):
-        data |= _personal_question(player, state, position)
-    return data
+        parts.append(_personal_questions(game, players, state, position))
+    elif state == State.FINISHED:
+        parts.append(_personal_reviews(game, players))
+    for part in parts:
+        for player_id, data in part.items():
+            found[player_id] |= data
+    return found
+
+
+def class_goal(game_id: int) -> dict[str, Any]:
+    """How far the whole class is from the goal it shares."""
+    average = _expected_answers(game_id).aggregate(average=Avg("quality"))["average"]
+    percent = to_percent(Fraction(average or 0))
+    return {
+        "percent": percent,
+        "target": feedback.CLASS_GOAL,
+        "is_reached": percent >= feedback.CLASS_GOAL,
+    }
+
+
+def awards_of(game: Game) -> list[Award[Player]]:
+    players = {player.pk: player for player in active_players(game.pk).order_by("joined_at", "pk")}
+    qualities: dict[int, dict[int, Fraction]] = {pk: {} for pk in players}
+    rows = _expected_answers(game.pk).values_list("player", "question__position", "quality")
+    for player_id, position, quality in rows:
+        qualities[player_id][position] = Fraction(quality or 0)
+    records = {
+        pk: Record(qualities[pk], team=player.team_id if game.team_count else None)
+        for pk, player in players.items()
+    }
+    # A game ended early is judged on what was played.
+    played = len({position for found in qualities.values() for position in found})
+    awards = give_awards(records, question_count=played)
+    return [Award(item.title, item.reason, [players[pk] for pk in item.winners]) for item in awards]
+
+
+def _expected_answers(game_id: int) -> QuerySet[Participation]:
+    """Graded questions of the players who were there or who answered. See decision D24."""
+    return Participation.objects.filter(
+        Q(was_present=True) | Q(answer__isnull=False),
+        question__game=game_id,
+        quality__isnull=False,
+        player__removed_at=None,
+    )
+
+
+def _describe_awards(game: Game) -> list[dict[str, Any]]:
+    return [
+        {
+            "title": award.title,
+            "reason": award.reason,
+            "winners": [
+                {"nickname": player.nickname, "colour": colour_of(player.pk)}
+                for player in award.winners
+            ],
+        }
+        for award in awards_of(game)
+    ]
+
+
+def _personal_places(game: Game, players: list[Player]) -> dict[int, dict[str, Any]]:
+    """The rank for the top half. For the others, their progress and the next place."""
+    scores = sorted(active_players(game.pk).values_list("score", flat=True))
+    teams = Team.objects.filter(game=game).values_list("score", flat=True)
+    team_scores = sorted(teams) if game.team_count else []
+    done = _expected_answers(game.pk).filter(player__in=players).order_by()
+    counts = {
+        player_id: (right, played)
+        for player_id, right, played in done.values_list("player").annotate(
+            right=Count("pk", filter=Q(quality=1)), played=Count("pk")
+        )
+    }
+    places = {}
+    for player in players:
+        right_count, played_count = counts.get(player.pk, (0, 0))
+        data = {
+            "player_count": len(scores),
+            "right_count": right_count,
+            "played_count": played_count,
+        }
+        not_better = bisect_right(scores, player.score)
+        rank = len(scores) - not_better + 1
+        if feedback.may_see_rank(rank, len(scores)):
+            data["rank"] = rank
+        else:
+            data["points_to_next"] = scores[not_better] - player.score
+        if player.team:
+            better_teams = len(team_scores) - bisect_right(team_scores, player.team.score)
+            data["team_rank"] = better_teams + 1
+        places[player.pk] = data
+    return places
+
+
+def _personal_reviews(game: Game, players: list[Player]) -> dict[int, dict[str, Any]]:
+    rows_of: dict[int, list[Participation]] = {player.pk: [] for player in players}
+    rows = (
+        _expected_answers(game.pk)
+        .filter(player__in=players)
+        .select_related("question__original", "answer")
+        .order_by("question__position")
+    )
+    for row in rows:
+        rows_of[row.player_id].append(row)
+    played_of = {
+        player_id: [_to_played(row) for row in rows_of[player_id]] for player_id in rows_of
+    }
+    weak_of = {player_id: feedback.topics_to_review(played_of[player_id]) for player_id in rows_of}
+    topics = {item.topic_id for weak in weak_of.values() for item in weak}
+    can_practise = set(
+        practice_questions().filter(topic__in=topics).order_by().values_list("level", "topic")
+    )
+    return {
+        player_id: _review(game, rows_of[player_id], played_of[player_id], weak, can_practise)
+        for player_id, weak in weak_of.items()
+    }
+
+
+def _to_played(row: Participation) -> feedback.Played:
+    return feedback.Played(
+        level=row.question.level,
+        topic=row.question.topic_name,
+        topic_id=row.question.original.topic_id if row.question.original else None,
+        quality=Fraction(row.quality or 0),
+        has_answer=hasattr(row, "answer"),
+    )
+
+
+def _review(
+    game: Game,
+    rows: list[Participation],
+    played: list[feedback.Played],
+    weak: list[feedback.Played],
+    can_practise: set[tuple[str, int]],
+) -> dict[str, Any]:
+    review: dict[str, Any] = {
+        "fact": feedback.positive_fact(played),
+        "right_count": sum(item.quality == 1 for item in played),
+        "played_count": len(played),
+        "topics": [
+            {
+                "level": item.level,
+                "name": item.topic,
+                "id": item.topic_id if (item.level, item.topic_id) in can_practise else None,
+            }
+            for item in weak
+        ],
+    }
+    if not game.is_competitive:
+        # The answers were held back until now.
+        review["questions"] = [
+            {
+                "statement": row.question.statement,
+                "quality": float(row.quality or 0),
+                "answer": _answer_text(row),
+                "solution": _solution_text(row.question),
+                "explanation": row.question.explanation,
+            }
+            for row in rows
+        ]
+    return {"review": review}
+
+
+def _answer_text(row: Participation) -> str:
+    answer = getattr(row, "answer", None)
+    return describe_answer(answer.value, row.question.choices) if answer else ""
+
+
+def describe_answer(value: AnswerValue, choices: list[str]) -> str:
+    if isinstance(value, int):
+        return choices[value - 1]
+    if isinstance(value, list):
+        return " ".join(arrange(choices, value) or [])
+    return value
+
+
+def _solution_text(question: GameQuestion) -> str:
+    if Kind(question.type).has_choices:
+        return str(question.choices[(question.correct_choice or 1) - 1])
+    separator = " " if question.type == Kind.ORDRE else " ou "
+    return separator.join(question.accepted_answers)
 
 
 def host_info(game_id: int) -> dict[str, Any]:
@@ -153,49 +357,69 @@ def _describe_image(image: MediaFile | None) -> dict[str, str] | None:
 def _describe_solution(question: GameQuestion) -> dict[str, Any]:
     participations = question.participations.filter(player__removed_at=None)
     if Kind(question.type).has_choices:
-        text = question.choices[(question.correct_choice or 1) - 1]
         answers = Answer.objects.filter(participation__in=participations)
         counts = dict(answers.values_list("value").annotate(count=Count("pk")))
         distribution = [counts.get(n, 0) for n in range(1, len(question.choices) + 1)]
     else:
         is_order = question.type == Kind.ORDRE
-        text = (" " if is_order else " ou ").join(question.accepted_answers)
         answered = participations.filter(answer__isnull=False)
         qualities = ("1", "0") if is_order else ("1", "0.5", "0")
         distribution = [answered.filter(quality=quality).count() for quality in qualities]
     return {
         "correct_choice": question.correct_choice,
-        "text": text,
+        "text": _solution_text(question),
         "explanation": question.explanation,
         "distribution": distribution,
         "can_report": question.original_id is not None,
+        "streak_count": _count_streaks(question),
     }
 
 
-def _personal_question(player: Player, state: str, position: int) -> dict[str, Any]:
-    participation = (
-        Participation.objects.select_related("answer")
-        .filter(player=player, question__position=position)
-        .first()
+def _count_streaks(question: GameQuestion) -> int:
+    """How many players have just given three right answers in a row."""
+    first = question.position - MIN_STREAK + 1
+    if first < 1:
+        return 0
+    right = Participation.objects.filter(
+        question__game=question.game_id,
+        question__position__range=(first, question.position),
+        quality=1,
+        player__removed_at=None,
     )
-    if participation is None:
-        return {"is_playing": False}
-    answer = getattr(participation, "answer", None)
-    data: dict[str, Any] = {"is_playing": True, "answer": answer.value if answer else None}
-    if state == State.QUESTION_CLOSED:
-        data["result"] = {
-            "quality": float(participation.quality or 0),
-            "points": participation.points or 0,
-            "understood": participation.understood,
-            "streak": _streak(player),
-        }
-    return data
+    counts = right.values("player").annotate(count=Count("pk")).filter(count=MIN_STREAK)
+    return counts.count()
 
 
-def _streak(player: Player) -> int:
-    graded = Participation.objects.filter(player=player, quality__isnull=False)
-    qualities = graded.order_by("-question__position").values_list("quality", flat=True)
-    return streak(float(quality or 0) for quality in qualities)
+def _personal_questions(
+    game: Game, players: list[Player], state: str, position: int
+) -> dict[int, dict[str, Any]]:
+    rows = Participation.objects.select_related("answer").filter(
+        player__in=players, question__game=game, question__position=position
+    )
+    shows_result = state == State.QUESTION_CLOSED and game.is_competitive
+    streaks = _streaks(players) if shows_result else {}
+    found: dict[int, dict[str, Any]] = {player.pk: {"is_playing": False} for player in players}
+    for row in rows:
+        answer = getattr(row, "answer", None)
+        data: dict[str, Any] = {"is_playing": True, "answer": answer.value if answer else None}
+        if shows_result:
+            data["result"] = {
+                "quality": float(row.quality or 0),
+                "points": row.points or 0,
+                "understood": row.understood,
+                "streak": streaks.get(row.player_id, 0),
+            }
+        found[row.player_id] = data
+    return found
+
+
+def _streaks(players: list[Player]) -> dict[int, int]:
+    graded = Participation.objects.filter(player__in=players, quality__isnull=False)
+    qualities: dict[int, list[float]] = {}
+    rows = graded.order_by("-question__position").values_list("player", "quality")
+    for player_id, quality in rows:
+        qualities.setdefault(player_id, []).append(float(quality or 0))
+    return {player_id: streak(found) for player_id, found in qualities.items()}
 
 
 def ranked_teams(game_id: int) -> list[dict[str, Any]]:
@@ -230,7 +454,7 @@ def _best_players(game: Game, size: int) -> list[dict[str, Any]]:
             "previous_rank": earlier_ranks[player.pk],
             "previous_score": before[player.pk],
         }
-        for player in players[:size]
+        for player in players[: feedback.shown_rows(len(players), most=size)]
     ]
 
 

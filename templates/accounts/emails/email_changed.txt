@@ -1,0 +1,6 @@
+{% autoescape off %}Bonjour,
+
+L'adresse e-mail de votre compte sur {{ site.site_name }} vient de changer. Les prochains messages iront à la nouvelle adresse.
+
+Ce n'était pas vous ? Écrivez-nous tout de suite{% if site.contact_email %} : {{ site.contact_email }}{% endif %}.
+{% endautoescape %}

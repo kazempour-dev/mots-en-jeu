@@ -16,6 +16,7 @@ QUESTION_COLUMNS = (
     "reussite_pourcent",
     "compris",
     "a_revoir",
+    "erreurs_frequentes",
 )
 PLAYER_COLUMNS = ("rang", "pseudo", "points", "questions", "reponses", "reussite_pourcent")
 
@@ -34,6 +35,7 @@ def export_questions(rates: Iterable[QuestionRate]) -> str:
                 "reussite_pourcent": rate.percent,
                 "compris": rate.understood,
                 "a_revoir": rate.to_review,
+                "erreurs_frequentes": " | ".join(f"{text} ({n})" for text, n in rate.wrong_answers),
             }
             for rate in rates
         ),

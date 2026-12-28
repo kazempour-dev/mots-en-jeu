@@ -79,7 +79,10 @@ def test_administrator_completes_the_site_alone(
     assert "Service Test (Pays C)" in page
     assert "contact@example.test" in page
     assert 'href="https://code.example.test/site"' in page
-    assert "Projet de texte" not in page
+    # Only the new part, about accounts, still waits for its own review.
+    before, _, accounts = page.partition('<section class="legal-part">')
+    assert "Projet de texte" not in before
+    assert "Projet de texte" in accounts
     page = client.get("/mentions-legales/").text
     assert "<p>Rue Test 1, 1200 Ville, Pays A</p>" in page
     assert "À compléter" not in page

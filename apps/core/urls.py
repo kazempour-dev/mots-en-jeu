@@ -8,6 +8,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("confidentialite/", views.privacy, name="privacy"),
     path("mentions-legales/", views.legal_notice, name="legal_notice"),
+    path("communaute/regles/", views.community_rules, name="community_rules"),
     path("aide/", views.help_page, name="help"),
     path("aide/guide/", views.guide, name="guide"),
     path("administration/reglages/", views.site_settings, name="site_settings"),

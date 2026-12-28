@@ -1,8 +1,14 @@
+import time
+
+from django.conf import settings
+
 from apps.core.legal_defaults import LEGAL_NOTICE, PRIVACY_POLICY
 from apps.core.models import SITE_NAME_TO_CHANGE, BlockedWord, SiteSettings
 
 TO_COMPLETE = "[À compléter"
 CONTACT_PLACE = "{contact}"
+# When the settings shown on every page were read, and the settings themselves.
+_displayed: tuple[float, SiteSettings] | None = None
 
 
 def get_site_settings() -> SiteSettings:
@@ -11,6 +17,18 @@ def get_site_settings() -> SiteSettings:
         defaults={"legal_notice": LEGAL_NOTICE, "privacy_policy": PRIVACY_POLICY},
     )
     return site_settings
+
+
+def get_displayed_settings() -> SiteSettings:
+    """For the header and footer of every page: they may be a second old in production.
+
+    A class that joins together opens a hundred pages in a few seconds.
+    """
+    global _displayed
+    now = time.monotonic()
+    if _displayed is None or now - _displayed[0] >= settings.DISPLAYED_SETTINGS_SECONDS:
+        _displayed = (now, get_site_settings())
+    return _displayed[1]
 
 
 def fill_legal_text(text: str, site: SiteSettings) -> str:
@@ -57,6 +75,9 @@ def find_missing_information(site: SiteSettings) -> dict[str, list[str]]:
         missing["textes"].append("passages « [À compléter] » dans les textes")
     if not site.legal_texts_reviewed:
         missing["textes"].append("relecture par une personne compétente")
+    # Nothing prevents a trial with closed registrations, so this is only asked before opening.
+    if site.registration_is_open and not site.community_texts_reviewed:
+        missing["communaute"] = ["relecture des règles et de la confidentialité"]
     return missing
 
 

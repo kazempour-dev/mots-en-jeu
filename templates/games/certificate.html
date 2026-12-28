@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Certificat{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/certificate.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/print.js' %}"></script><script type="module" src="{% static 'js/certificate.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1>Imprimer un certificat</h1>
+  <p>Écrivez le nom de l'élève. Il reste sur cette page : il n'est ni envoyé ni enregistré, et il disparaît quand vous la fermez.</p>
+  <div class="certificate-form">
+    <div class="field"><label for="pupil">Nom de l'élève</label><input id="pupil" maxlength="60" autocomplete="off"></div>
+    <div class="field"><label for="award-title">Prix</label><select id="award-title">{% for title in titles %}<option>{{ title }}</option>{% endfor %}</select></div>
+  </div>
+  <p class="toolbar"><button class="button" type="button" id="print" hidden>Imprimer</button> <a href="{% url 'reports:game' game.public_id %}">Retour au rapport</a></p>
+</div>
+<article class="certificate" aria-label="Certificat">
+  <p class="certificate__site">{{ site_settings.site_name }}</p>
+  <h2>Certificat</h2>
+  <p class="certificate__title" id="shown-title">Participation</p>
+  <p>remis à</p>
+  <p class="certificate__name" id="shown-name">…</p>
+  <p>pour la partie de français « {{ game.title }} »<br>du {{ game.finished_at|date:"j F Y" }}</p>
+  <p class="certificate__sign">Signature</p>
+</article>
+{% endblock %}

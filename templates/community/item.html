@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load french %}
+{% block title %}{{ content.statement|truncatechars:60 }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'community:list' %}">← Communauté</a></p>
+<h1>{% if draft %}{{ content.get_kind_display }}{% else %}{{ content.statement }}{% endif %}</h1>
+{% include "community/_label.html" %}
+<p>{{ content.level }} · {{ content.topic }} · version {{ item.current.number }}</p>
+{% if item.hidden_at %}<p class="notice"><strong>Contenu masqué.</strong> {{ item.get_hidden_because_display }}. Seuls les administrateurs voient cette page.</p>{% endif %}
+{% if is_contested %}<p class="notice"><strong>Réponse contestée.</strong> Plusieurs membres pensent que la réponse est fausse. La question ne sert plus à l'entraînement jusqu'à une correction.</p>{% endif %}
+{% include "community/_content.html" %}
+<div class="toolbar">
+  {% if draft and not is_contested %}<a class="button button--quiet" href="{% url 'community:try' item.pk %}">Essayer</a>{% endif %}
+  <a class="button button--quiet" href="{% url 'community:change' item.pk %}">{% if may_change %}Modifier{% else %}Proposer une correction{% endif %}</a>
+  <a href="{% url 'community:history' item.pk %}">Historique</a>
+  <a href="{% url 'community:report_item' item.pk %}">Signaler un contenu grave</a>
+</div>
+{% if quiz_form %}
+<section aria-labelledby="quiz">
+  <h2 id="quiz">Ajouter à un de mes quiz</h2>
+  <p>Vérifiez d'abord la réponse. Votre quiz garde cette version, même si la question change ensuite.</p>
+  <form method="post" action="{% url 'community:use_in_quiz' item.pk %}" class="form form--inline" novalidate>
+    {% csrf_token %}
+    {{ quiz_form }}
+    <button class="button button--quiet">Ajouter</button>
+  </form>
+</section>
+{% endif %}
+{% if proposals %}
+<section aria-labelledby="proposals">
+  <h2 id="proposals">Corrections proposées</h2>
+  <ul class="rows">
+    {% for row in proposals %}
+      <li class="row row--block">
+        <p><strong>{{ row.proposal.author.community_name }}</strong>, le {{ row.proposal.created_at|date:"j F Y" }} : {{ row.proposal.reason }}</p>
+        {% include "community/_changes.html" with changes=row.changes %}
+        <p>D'accord : {{ row.votes|length }} sur {{ votes_needed }}{% if row.votes %} ({{ row.votes|join:", " }}){% endif %}</p>
+        <form method="post" action="{% url 'community:decide' row.proposal.pk %}" class="toolbar">
+          {% csrf_token %}
+          {% if may_change %}<button class="button" name="accept">Accepter</button>{% elif row.can_vote and may_vote %}<button class="button" name="vote">Je suis d'accord</button>{% elif row.can_vote %}<span>Vous pourrez voter 7 jours après l'ouverture de votre compte.</span>{% endif %}
+          {% if user.is_admin %}<button class="button button--quiet" name="refuse">Refuser</button>{% endif %}
+          {% if row.is_own %}<button class="button button--quiet" name="withdraw">Retirer ma proposition</button>{% endif %}
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section aria-labelledby="comments">
+  <h2 id="comments">Commentaires et objections</h2>
+  {% if comments %}
+  <ul class="rows">
+    {% for comment in comments %}
+      <li class="row" id="commentaire-{{ comment.pk }}">
+        {% if comment.hidden_at and not user.is_admin %}<p class="empty">Commentaire masqué.</p>
+        {% else %}
+        <div>
+          <strong>{{ comment.author.community_name }}</strong>
+          {% if comment.objection %}<span class="tag{% if comment.is_open %} tag--warning{% endif %}">Objection{% if not comment.is_open %} fermée{% endif %} : {{ comment.get_objection_display }}</span>{% endif %}
+          {% if comment.hidden_at %}<span class="tag tag--warning">Masqué</span>{% endif %}
+          <span class="row__detail">{{ comment.created_at|date:"j F Y, H:i" }} · version {{ comment.version.number }}</span>
+          <p>{{ comment.text }}</p>
+        </div>
+        <div class="row__actions">
+          {% if user.is_admin and comment.is_open %}<form method="post" action="{% url 'community:close_objection' comment.pk %}">{% csrf_token %}<button class="button button--quiet">Fermer l'objection</button></form>{% endif %}
+          {% if comment.author_id != user.pk and not comment.hidden_at %}<a href="{% url 'community:report_comment' comment.pk %}">Signaler<span class="visually-hidden"> le commentaire de {{ comment.author.community_name }}</span></a>{% endif %}
+        </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">Aucun commentaire.</p>{% endif %}
+  {% if is_member %}
+  <form method="post" action="{% url 'community:comment' item.pk %}" class="form form--wide" novalidate>
+    {% csrf_token %}
+    {{ comment_form }}
+    <button class="button button--quiet">Publier le commentaire</button>
+  </form>
+  {% else %}<p><a href="{% url 'community:join' %}">Rejoignez la communauté</a> pour commenter, corriger ou publier.</p>{% endif %}
+</section>
+<p class="field__help">Contenu sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener noreferrer license">{{ licence }}</a>.</p>
+{% endblock %}

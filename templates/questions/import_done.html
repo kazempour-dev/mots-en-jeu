@@ -4,14 +4,14 @@
 <h1>Import terminé</h1>
 {% include "questions/_import_steps.html" with current=6 %}
 <ul class="counts">
-  <li><strong>{{ job.imported_count }}</strong> question{{ job.imported_count|pluriel }} ajoutée{{ job.imported_count|pluriel }}, statut « {% if job.published %}Publiée{% else %}À vérifier{% endif %} »</li>
+  <li><strong>{{ job.imported_count }}</strong> question{{ job.imported_count|pluriel }} ajoutée{{ job.imported_count|pluriel }}, statut « {% if not job.published %}À vérifier{% elif user.is_admin %}Publiée{% else %}Prête à jouer{% endif %} »</li>
   <li><strong>{{ rejected_count }}</strong> ligne{{ rejected_count|pluriel }} refusée{{ rejected_count|pluriel }}</li>
 </ul>
 {% if job.imported_count and not job.published %}
-  <p class="notice">Il reste une chose à faire : relisez vos questions, cochez-les et cliquez sur « Publier la sélection ». Seules les questions publiées peuvent être jouées.</p>
-  <p><a class="button" href="{% url 'questions:list' %}?status=to_check">Relire et publier</a></p>
+  <p class="notice">Il reste une chose à faire : relisez vos questions, cochez-les et cliquez sur « {% if user.is_admin %}Publier la sélection{% else %}Rendre prêtes à jouer{% endif %} ».</p>
+  <p><a class="button" href="{% url 'questions:list' %}?status=to_check">Relire mes questions</a></p>
 {% else %}
-  <p><a class="button" href="{% url 'questions:list' %}">Ouvrir la banque</a></p>
+  <p><a class="button" href="{% url 'questions:list' %}">Voir les questions</a></p>
 {% endif %}
 {% if rejected %}
   <h2>Lignes refusées</h2>

@@ -1,15 +1,24 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Lancer une partie{% endblock %}
 {% block main_class %}page page--narrow{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/launch.js' %}"></script>{% endblock %}
 {% block content %}
-<h1>Lancer « {{ quiz.title }} »</h1>
+<h1>Lancer « {{ quiz.title }} »</h1>
 {% if question_count %}
-  <p><strong>{{ question_count }}</strong> question{{ question_count|pluriel }}, environ {{ minutes }} minute{{ minutes|pluriel }} de réponse au maximum.</p>
+  <p><strong>{{ question_count }}</strong> question{{ question_count|pluriel }} dans ce quiz, environ {{ minutes }} minute{{ minutes|pluriel }} de réponse au maximum pour tout jouer.</p>
   {% if skipped_count %}<p class="notice">{{ skipped_count }} question{{ skipped_count|pluriel }} du quiz ne ser{{ skipped_count|pluriel:"a,ont" }} pas jouée{{ skipped_count|pluriel }}, car {{ skipped_count|pluriel:"elle n'est,elles ne sont" }} plus publiée{{ skipped_count|pluriel }}.</p>{% endif %}
   <p>Affichez la page suivante au grand écran. Les élèves entrent avec le code PIN ou le code QR.</p>
   <form method="post" class="form" novalidate>
     {% csrf_token %}
     {{ form }}
+    <dl class="modes">
+      <div data-mode="classique"><dt>Classique</dt><dd>Chacun pour soi. Répondre vite rapporte plus de points.</dd></div>
+      <div data-mode="precision"><dt>Précision</dt><dd>La vitesse ne compte pas. Chacun prend le temps de lire.</dd></div>
+      <div data-mode="equipes"><dt>Équipes</dt><dd>Une équipe marque la moyenne des points de ses membres.</dd></div>
+      <div data-mode="evaluation"><dt>Évaluation</dt><dd>Sans musique, sans classement et sans points de vitesse. Les bonnes réponses restent cachées jusqu'à la fin, puis chaque élève lit son résultat sur son téléphone.</dd></div>
+    </dl>
+    <p><a href="{% url 'games:sounds' %}">Écouter et choisir les musiques</a></p>
     <div class="toolbar"><button class="button button--large">Lancer la partie</button> <a href="{% url 'quizzes:detail' quiz.pk %}">Annuler</a></div>
   </form>
 {% else %}

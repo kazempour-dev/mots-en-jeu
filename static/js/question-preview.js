@@ -4,6 +4,8 @@ const section = document.getElementById("live-preview");
 const phone = document.getElementById("phone");
 const solution = document.getElementById("phone-solution");
 const form = document.querySelector(".with-preview form");
+const bigScreen = document.getElementById("big-screen");
+const checks = document.getElementById("checks");
 const { kind } = section.dataset;
 
 const read = (name) => form.elements[name]?.value.trim() ?? "";
@@ -81,16 +83,70 @@ function describeSolution() {
   return text ? `${letter} – ${text}` : letter;
 }
 
-function draw() {
-  const picture = kind === "qcm_image" ? {} : findPicture();
+// The same words written differently. Two such choices are probably both right.
+const simplify = (text) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const contains = (text, part) => part.length > 2 && ` ${simplify(text)} `.includes(` ${part} `);
+
+function findRightAnswers() {
+  if (kind === "texte") return lines();
+  if (kind === "ordre") return [lines().join(" ")];
+  const number = read("correct_choice");
+  if (!number) return [];
+  return [kind === "qcm" ? read(`choice_${number}`) : (chosen(`picture_${number}`).text ?? "")];
+}
+
+// What the site can notice by itself. Nothing here blocks the teacher.
+function findProblems(picture) {
+  const problems = [];
+  const choices = [1, 2, 3, 4].map((number) =>
+    kind === "qcm" ? read(`choice_${number}`) : (chosen(`picture_${number}`).address ?? ""),
+  );
+  const filled = choices.filter(Boolean);
+  if (new Set(filled).size < filled.length) problems.push("Deux choix sont identiques.");
+  else if (kind === "qcm" && new Set(filled.map(simplify)).size < filled.length) {
+    problems.push("Deux choix ne changent que par un accent, une majuscule ou un signe : les deux seraient-ils justes ?");
+  }
+  const answers = findRightAnswers().map(simplify).filter(Boolean);
+  if (!answers.length) problems.push("La bonne réponse n'est pas encore indiquée.");
+  // « Quelle image montre une casserole ? » has to name what the picture shows.
+  if (kind !== "qcm_image" && answers.some((answer) => contains(read("statement"), answer))) {
+    problems.push("L'énoncé contient la bonne réponse.");
+  }
+  const label = `${picture.text ?? ""} ${picture.name ?? ""}`;
+  if (answers.some((answer) => contains(label, answer))) {
+    problems.push("L'image montre peut-être la réponse : son nom ou sa description contient le même mot.");
+  }
+  if (!read("explanation")) problems.push("L'explication manque. Une phrase aide l'élève à comprendre son erreur.");
+  return problems;
+}
+
+function drawChecks(picture) {
+  const problems = findProblems(picture);
+  const items = problems.length
+    ? problems.map((text) => create("li", "checks__problem", `⚠ ${text}`))
+    : [create("li", "checks__good", "✓ Rien à signaler. Relisez quand même la question à voix haute.")];
+  // The same list again would be read aloud at every key.
+  if (checks.textContent !== items.map((item) => item.textContent).join("")) checks.replaceChildren(...items);
+}
+
+function createStatement() {
   const statement = create("p", "statement");
   (read("statement") || "Votre question").split(/_{2,}/).forEach((part, index) => {
     if (index) statement.append(create("span", "gap"));
     statement.append(part);
   });
-  phone.replaceChildren(statement);
-  if (picture.address) phone.append(createPicture("media__image", picture));
-  phone.append(createAnswers());
+  return statement;
+}
+
+function draw() {
+  const picture = kind === "qcm_image" ? {} : findPicture();
+  for (const screen of [phone, bigScreen]) {
+    screen.replaceChildren(createStatement());
+    if (picture.address) screen.append(createPicture("media__image", picture));
+    screen.append(createAnswers());
+  }
+  drawChecks(picture);
   const answer = describeSolution();
   const label = create("strong", "", "Bonne réponse : ");
   solution.replaceChildren(label, answer || "pas encore choisie");

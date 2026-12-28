@@ -1,0 +1,2 @@
+{# Needs `item`. Always beside a contribution. #}
+<p class="community-label"><span class="tag tag--community">Communauté – non vérifiée</span> par <strong>{{ item.author.community_name }}</strong>, le {{ item.created_at|date:"j F Y" }}{% if item.hidden_at %} <span class="tag tag--warning">Masqué</span>{% endif %}</p>

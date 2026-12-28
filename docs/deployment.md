@@ -1,6 +1,6 @@
 # Deployment guide
 
-For one Ubuntu server, which may already host other websites. First followed on a real server on 2026-12-28 (`docs/launch-review.md`).
+For one Ubuntu server, which may already host other websites.
 
 **Rules.** Look first, change later. Nothing on the server is changed before the owner approves the plan written in step 2. Existing sites are never stopped or modified.
 
@@ -8,9 +8,9 @@ For one Ubuntu server, which may already host other websites. First followed on 
 
 | Item | Detail |
 |---|---|
-| Server | Ubuntu LTS, 4 cores, 8 GB RAM, 20 GB free disk. The original site: Hetzner Cloud in Germany, plan CX23 with 2 cores and 4 GB (A42). It is comfortable for 3 classes at the same time; for a whole school, take 4 cores and 8 GB, such as CX33 |
+| Server | Ubuntu LTS, 4 cores, 8 GB RAM, 20 GB free disk. 2 cores and 4 GB are comfortable for 4 classes at the same time, or one game of 200 players |
 | Domain | An `A` record (and `AAAA` only if IPv6 works) to the server |
-| Email | SMTP host, port 587, user, password, and the SPF and DKIM records given by the provider. Hetzner Cloud blocks ports 25 and 465, not 587 |
+| Email | SMTP host, port 587, user, password, and the SPF and DKIM records given by the provider. Many hosts block ports 25 and 465, not 587 |
 | Address | One mailbox is enough, for example `contact@` the domain: it sends invitations and new passwords, and a person reads the answers |
 | Legal texts | Read by a competent person: privacy page and legal notice |
 
@@ -26,11 +26,11 @@ ls /etc/nginx/sites-enabled /etc/apache2/sites-enabled /etc/caddy 2>/dev/null
 sudo ufw status; crontab -l
 ```
 
-### A new, empty server at Hetzner
+### A new, empty server
 
-1. In the Hetzner console, accept the data processing agreement (DPA): the server holds personal data.
-2. Create the server in Germany (Falkenstein or Nuremberg) with Ubuntu LTS and an SSH key, never a password.
-3. Add a Hetzner firewall that lets in only TCP 22, 80 and 443, and UDP 443.
+1. In the console of the host, accept the data processing agreement (DPA): the server holds personal data.
+2. Create the server in Switzerland or the European Union with Ubuntu LTS and an SSH key, never a password.
+3. Add a firewall that lets in only TCP 22, 80 and 443, and UDP 443.
 4. Update it, create a user for the site and install Docker from its official repository:
 
 ```bash
@@ -58,9 +58,9 @@ If 8080 or 8443 is taken, choose other local ports. If Docker is missing, instal
 On the server, in an account that may use Docker:
 
 ```bash
-sudo mkdir -p /srv/quiz && sudo chown "$USER" /srv/quiz
-git clone https://github.com/kazempour-dev/mots-en-jeu.git /srv/quiz      # or your own version
-cd /srv/quiz
+sudo mkdir -p /srv/mots-en-jeu && sudo chown "$USER" /srv/mots-en-jeu
+git clone https://github.com/kazempour-dev/mots-en-jeu.git /srv/mots-en-jeu      # or your own version
+cd /srv/mots-en-jeu
 cp .env.prod.example .env && chmod 600 .env
 openssl rand -hex 32                     # twice: SECRET_KEY, then POSTGRES_PASSWORD
 nano .env                                # fill in everything, keep one block
@@ -148,7 +148,7 @@ scripts/backup.sh                        # backups/2026-12-26T145838Z
 Every night, as the same user (`crontab -e`):
 
 ```
-15 3 * * * cd /srv/quiz && scripts/backup.sh >> backups/backup.log 2>&1
+30 2 * * * cd /srv/mots-en-jeu && scripts/backup.sh >> backups/backup.log 2>&1
 ```
 
 - A backup is checked as soon as it is made. Old ones are deleted after `BACKUP_DAYS` (14), and only when a new one succeeds. If this number changes, correct the privacy page, which announces 14 days.
@@ -166,14 +166,14 @@ The script checks the files, asks for confirmation, and prepares the data next t
 
 On a new server: do step 3 with the saved `.env`, then restore.
 
-Rehearse a restore every three months, on the laptop and never on the real site: copy a backup there, start a stack as in `docs/launch-review.md`, restore, look at a report, then delete everything with `docker compose down -v`.
+Rehearse a restore every three months, on the laptop and never on the real site: copy a backup there, start a separate stack with its own `.env`, restore, look at a report, then delete everything with `docker compose down -v`.
 
 ## 7. Update
 
 Never during a lesson: the site is unavailable for about ten seconds. Visitors see `Le site revient dans un instant`; games continue afterwards.
 
 ```bash
-cd /srv/quiz                             # server, once the checks on GitHub are green
+cd /srv/mots-en-jeu                             # server, once the checks on GitHub are green
 docker compose exec -T web python manage.py shell -c \
   "from apps.games.models import Game; print(Game.objects.exclude(state='FINISHED').count())"   # 0
 scripts/backup.sh
@@ -201,12 +201,22 @@ docker compose build && docker compose up -d --wait
 
 If the update changed the database (new files in a `migrations` folder), also restore the backup made just before. Return to normal with `git switch main` and `git pull` once a correction is on GitHub.
 
+### Somebody lost the phone and the recovery codes
+
+An administrator removes the second step of a teacher in `Utilisateurs`, and the owner that of an administrator. For the owner, on the server:
+
+```bash
+docker compose exec web python manage.py reset_two_steps ADDRESS
+```
+
+The password is then enough once, and the site asks at once for a new setup.
+
 ## 8. Maintenance
 
 | When | What |
 |---|---|
 | Every week | `docker compose ps`, `backups/backup.log`, `df -h` |
-| Every month | On the laptop: `scripts/audit.sh` in the tools container, then an update (step 7), with `docker compose pull postgres redis` before the build |
+| Every month | On the laptop: `scripts/audit.sh` in the tools container, then an update (step 7), with the new versions and digests of the images |
 | After a month without problems | `SECURE_HSTS_SECONDS=31536000` |
 | Every three months | Rehearse a restore |
 | Before April 2028 | Django 5.2 is no longer supported: move to 6.2 LTS |

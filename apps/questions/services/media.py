@@ -1,5 +1,7 @@
 import hashlib
 import io
+import subprocess
+import sys
 import uuid
 import warnings
 
@@ -11,9 +13,12 @@ from PIL import Image, ImageOps
 
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
+from apps.questions import audio_worker
 from apps.questions.domain.media_type import detect_audio
 from apps.questions.models import MediaFile
+from apps.questions.selectors import deletable_media, visible_media
 
+AUDIO_TIMEOUT = 25
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
 # What the site keeps, so that a phone on a slow network can show a question at once.
@@ -51,10 +56,11 @@ def add_media(
         size=len(content),
         content_hash=hashlib.sha256(content).hexdigest(),
         uploaded_by=user,
+        is_shared=user.is_admin,
     )
-    if same := MediaFile.objects.filter(content_hash=media.content_hash).first():
+    if same := visible_media(user).filter(content_hash=media.content_hash).first():
         raise BusinessError(f"Ce fichier est déjà dans la médiathèque : « {same.name} ».")
-    if MediaFile.objects.filter(name__iexact=name).exists():
+    if visible_media(user).filter(name__iexact=name).exists():
         raise BusinessError("Un autre fichier porte déjà ce nom.")
 
     media.file.save(f"{uuid.uuid4().hex}.{extension}", ContentFile(content), save=False)
@@ -63,22 +69,24 @@ def add_media(
             media.save()
     except IntegrityError:
         media.file.delete(save=False)
-        raise BusinessError("Ce fichier vient d'être ajouté par une autre personne.") from None
+        raise BusinessError("Ce fichier vient d'être ajouté.") from None
     return media
 
 
-def free_name(name: str) -> str:
+def free_name(name: str, user: User) -> str:
     """Phones give the same names again and again, so add a number when a name is taken."""
     stem, dot, extension = name.rpartition(".")
     candidate, number = name, 1
-    while MediaFile.objects.filter(name__iexact=candidate).exists():
+    while visible_media(user).filter(name__iexact=candidate).exists():
         number += 1
         candidate = f"{stem} {number}{dot}{extension}" if dot else f"{name} {number}"
     return candidate
 
 
 @transaction.atomic
-def delete_media(media: MediaFile) -> None:
+def delete_media(media: MediaFile, *, user: User) -> None:
+    if not deletable_media(user).filter(pk=media.pk).exists():
+        raise BusinessError("Vous pouvez supprimer seulement vos propres fichiers.")
     uses = (media.image_questions, media.audio_questions, media.choices, media.topics)
     if any(use.exists() for use in uses):
         raise BusinessError("Ce fichier est utilisé par une question ou un thème.")
@@ -125,4 +133,19 @@ def _prepare_audio(data: bytes) -> tuple[bytes, str]:
     extension = detect_audio(data)
     if extension is None:
         raise BusinessError("Ce fichier n'est pas un fichier audio MP3, OGG ou M4A.")
-    return data, extension
+    try:
+        # -I: the process imports nothing from the folder where it starts.
+        result = subprocess.run(  # noqa: S603 - fixed program, and the file goes through a pipe
+            [sys.executable, "-I", audio_worker.__file__, extension],
+            input=data,
+            capture_output=True,
+            timeout=AUDIO_TIMEOUT,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise BusinessError("Ce fichier audio ne peut pas être lu.") from None
+    if result.returncode == audio_worker.TOO_LONG:
+        raise BusinessError(f"Le son dépasse {audio_worker.MAX_SECONDS // 60} minutes.")
+    if result.returncode or not result.stdout:
+        raise BusinessError("Ce fichier audio ne peut pas être lu.")
+    return result.stdout, "mp3"

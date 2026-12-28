@@ -1,0 +1,5 @@
+{% if report.teach_again %}
+  <h2>À reprendre en classe</h2>
+  <ul class="teach-again">{% for topic in report.teach_again %}<li><strong>{{ topic.label }}</strong> : {{ topic.percent }} % de réussite</li>{% endfor %}</ul>
+{% endif %}
+<form method="post" action="{{ review_url }}">{% csrf_token %}<button class="button">Créer un quiz de révision</button> <span class="field__help">Avec les questions mal réussies, complétées par d'autres sur les mêmes thèmes.</span></form>

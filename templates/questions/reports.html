@@ -2,7 +2,7 @@
 {% block title %}Erreurs signalées{% endblock %}
 {% block panel %}
 <h1>Erreurs signalées</h1>
-<p>Corrigez la question, archivez-la, ou classez le signalement si tout est juste.</p>
+<p>{% if not user.is_admin %}Ici, vous voyez les erreurs signalées dans vos propres questions. {% endif %}Corrigez la question, archivez-la, ou classez le signalement si tout est juste.</p>
 {% if reports %}
   <ul class="rows">
     {% for report in reports %}

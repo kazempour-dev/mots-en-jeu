@@ -3,8 +3,10 @@ from dataclasses import dataclass
 from django.contrib.postgres.aggregates import StringAgg
 from django.db.models import Count, Q, QuerySet
 
+from apps.accounts.models import User
 from apps.questions.domain.drafts import clean_sentence
 from apps.questions.models import (
+    Collection,
     ErrorReport,
     MediaFile,
     Question,
@@ -24,22 +26,46 @@ class QuestionFilters:
     topic: Topic | None = None
     source: Source | None = None
     status: str = ""
+    collection: str = ""
+
+
+def official_questions() -> QuerySet[Question]:
+    return Question.objects.filter(collection=Collection.OFFICIAL)
+
+
+def editable_questions(user: User) -> QuerySet[Question]:
+    """The questions that the user may list, change and archive."""
+    own = Q(collection=Collection.TEACHER, owner=user)
+    return Question.objects.filter(
+        own | Q(collection=Collection.OFFICIAL) if user.is_admin else own
+    )
+
+
+def visible_media(user: User) -> QuerySet[MediaFile]:
+    return MediaFile.objects.filter(Q(is_shared=True) | Q(uploaded_by=user))
+
+
+def deletable_media(user: User) -> QuerySet[MediaFile]:
+    """Files of the site are for administrators. Everybody else deletes only their own."""
+    own = Q(uploaded_by=user, is_shared=False)
+    return MediaFile.objects.filter(own | Q(is_shared=True) if user.is_admin else own)
 
 
 def search_questions(
-    filters: QuestionFilters, among: QuerySet[Question] | None = None
+    filters: QuestionFilters, among: QuerySet[Question], *, in_answers: bool = True
 ) -> QuerySet[Question]:
-    questions = Question.objects.all() if among is None else among
-    questions = questions.select_related("topic")
-    # The lists show the answer: many questions share a statement such as « Remets les mots… ».
+    """`in_answers` must be False where the reader does not see the answers yet."""
+    questions = among.select_related("topic")
     questions = questions.prefetch_related("choices__image", "accepted_answers")
     if text := clean_sentence(filters.text):
-        questions = questions.filter(
-            Q(statement__icontains=text)
-            | Q(external_id__iexact=text)
-            | Q(choices__text__icontains=text)
-            | Q(accepted_answers__text__icontains=text)
-        ).distinct()
+        found = Q(statement__icontains=text)
+        if in_answers:
+            found |= (
+                Q(external_id__iexact=text)
+                | Q(choices__text__icontains=text)
+                | Q(accepted_answers__text__icontains=text)
+            )
+        questions = questions.filter(found).distinct()
     if filters.type:
         questions = questions.filter(type=filters.type)
     if filters.level:
@@ -48,14 +74,21 @@ def search_questions(
         questions = questions.filter(topic=filters.topic)
     if filters.source:
         questions = questions.filter(source=filters.source)
+    if filters.collection:
+        questions = questions.filter(collection=filters.collection)
     if filters.status:
         return questions.filter(status=filters.status)
     return questions.exclude(status=Status.ARCHIVED)
 
 
 def playable_questions() -> QuerySet[Question]:
-    """Questions that games and practice may use."""
+    """Questions that a game may use, if they are in the quiz."""
     return Question.objects.filter(status=Status.PUBLISHED)
+
+
+def practice_questions() -> QuerySet[Question]:
+    """Free practice is public, so it never shows what a teacher wrote for a class."""
+    return playable_questions().filter(collection=Collection.OFFICIAL)
 
 
 def questions_with_content() -> QuerySet[Question]:
@@ -64,8 +97,10 @@ def questions_with_content() -> QuerySet[Question]:
     ).prefetch_related("choices__image", "accepted_answers")
 
 
-def list_open_reports() -> QuerySet[ErrorReport]:
-    return ErrorReport.objects.filter(closed_at=None).select_related("question__topic")
+def list_open_reports(user: User) -> QuerySet[ErrorReport]:
+    """The reports that this user can act on."""
+    reports = ErrorReport.objects.filter(closed_at=None, question__in=editable_questions(user))
+    return reports.select_related("question__topic")
 
 
 # Django ignores the default order of a model as soon as rows are grouped, hence the order_by.
@@ -79,18 +114,22 @@ def list_sources() -> QuerySet[Source]:
     return Source.objects.annotate(question_count=Count("question")).order_by("name")
 
 
-def list_media(text: str = "") -> QuerySet[MediaFile]:
-    files = MediaFile.objects.annotate(
-        question_count=Count("image_questions", distinct=True)
-        + Count("audio_questions", distinct=True)
-        + Count("choices__question", distinct=True)
-    ).order_by("-created_at", "-pk")
+def list_media(user: User, text: str = "") -> QuerySet[MediaFile]:
+    files = (
+        visible_media(user)
+        .annotate(
+            question_count=Count("image_questions", distinct=True)
+            + Count("audio_questions", distinct=True)
+            + Count("choices__question", distinct=True)
+        )
+        .order_by("-created_at", "-pk")
+    )
     return files.filter(name__icontains=text) if text else files
 
 
 def list_published_sources() -> QuerySet[Source]:
     """Sources to credit publicly, with the number and the licences of their published questions."""
-    published = Q(question__status=Status.PUBLISHED)
+    published = Q(question__status=Status.PUBLISHED, question__collection=Collection.OFFICIAL)
     sources = Source.objects.annotate(
         published_count=Count("question", filter=published),
         licences=StringAgg("question__licence", ", ", distinct=True, filter=published),
@@ -100,14 +139,17 @@ def list_published_sources() -> QuerySet[Source]:
 
 def list_credited_photos() -> QuerySet[MediaFile]:
     """Images made by somebody else. OpenMoji and its compositions are credited together."""
-    photos = MediaFile.objects.filter(kind=MediaFile.Kind.IMAGE).exclude(source_url="")
+    photos = MediaFile.objects.filter(kind=MediaFile.Kind.IMAGE, is_shared=True).exclude(
+        source_url=""
+    )
     return photos.exclude(author__startswith=OPENMOJI).order_by("name")
 
 
 def list_external_credits() -> QuerySet[Question, tuple[str, str, str, str, bool]]:
     """One credit line for each external work used in a published question."""
     return (
-        Question.objects.filter(status=Status.PUBLISHED, source__is_original=False)
+        practice_questions()
+        .filter(source__is_original=False)
         .values_list("source__name", "attribution", "licence", "source_url", "modified", named=True)
         .order_by("source__name", "source_url", "attribution")
         .distinct()

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/answers.css' %}">{% endblock %}
+{% block scripts %}{% if guidance %}<script type="module" src="{% static 'js/image-preview.js' %}"></script><script type="module" src="{% static 'js/question-preview.js' %}"></script>{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% if item %}{% url 'community:item' item.pk %}{% else %}{% url 'community:choose_type' %}{% endif %}">← Retour</a></p>
+<h1>{{ title }} <span class="tag">{{ type_label }}</span></h1>
+{% if item and not is_direct %}<p class="notice">Votre correction sera appliquée quand l'auteur l'accepte, ou quand {{ votes_needed }} autres membres sont d'accord.</p>{% endif %}
+{% if guidance %}{% include "questions/_guidance.html" %}{% endif %}
+<div{% if guidance %} class="with-preview"{% endif %}>
+<form method="post" class="form form--wide" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <div class="toolbar">
+    <button class="button">{% if is_new %}Publier{% elif is_direct %}Publier cette version{% else %}Proposer{% endif %}</button>
+  </div>
+</form>
+{% if guidance %}{% include "questions/_live_preview.html" %}{% endif %}
+</div>
+{% endblock %}

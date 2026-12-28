@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour {{ user.name }},
+
+Quelqu'un vient de se connecter à votre compte sur {{ site_name }} avec un navigateur que le site ne connaît pas encore.
+Date : {{ moment|date:"j F Y à H:i" }}.
+
+C'était vous ? Vous n'avez rien à faire.
+
+Ce n'était pas vous ? Changez tout de suite votre mot de passe :
+{{ link }}
+{% endautoescape %}

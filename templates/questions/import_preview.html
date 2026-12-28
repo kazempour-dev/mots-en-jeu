@@ -14,10 +14,8 @@
 {% if analysis.valid %}
   <form method="post" action="{% url 'questions:import_confirm' job.pk %}" class="form">
     {% csrf_token %}
-    {% if user.is_admin %}
-      <div class="field"><div class="field__check"><input type="checkbox" name="publish" id="publish" aria-describedby="publish-help"> <label for="publish">Publier directement</label></div>
-      <div class="field__help" id="publish-help">Sinon, elles attendent une relecture, avec le statut « À vérifier ».</div></div>
-    {% endif %}
+      <div class="field"><div class="field__check"><input type="checkbox" name="publish" id="publish" aria-describedby="publish-help"> <label for="publish">{% if user.is_admin %}Publier directement{% else %}Prêtes à jouer tout de suite{% endif %}</label></div>
+      <div class="field__help" id="publish-help">Sinon, elles attendent une relecture, avec le statut « À vérifier ».</div></div>
     <div class="toolbar">
       <button class="button">Importer {{ analysis.valid|length }} question{{ analysis.valid|length|pluriel }}</button>
       <a href="{% url 'questions:import' %}">Choisir un autre fichier</a>

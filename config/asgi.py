@@ -1,10 +1,10 @@
 import os
 
-from django.core.asgi import get_asgi_application
+from apps.core.handlers import get_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.prod")
 # Must run before the imports below, which need the Django applications.
-django_application = get_asgi_application()
+django_application = get_application()
 
 from channels.auth import AuthMiddlewareStack  # noqa: E402
 from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
@@ -12,6 +12,7 @@ from channels.security.websocket import AllowedHostsOriginValidator  # noqa: E40
 from django.conf import settings  # noqa: E402
 from django.contrib.staticfiles.handlers import ASGIStaticFilesHandler  # noqa: E402
 
+from apps.core.websockets import close_undeclared  # noqa: E402
 from apps.games.routing import websocket_urlpatterns  # noqa: E402
 
 application = ProtocolTypeRouter(
@@ -21,7 +22,7 @@ application = ProtocolTypeRouter(
         if settings.DEBUG
         else django_application,
         "websocket": AllowedHostsOriginValidator(
-            AuthMiddlewareStack(URLRouter(websocket_urlpatterns))  # type: ignore[arg-type]
+            AuthMiddlewareStack(URLRouter(close_undeclared(websocket_urlpatterns)))  # type: ignore[arg-type]
         ),
     }
 )

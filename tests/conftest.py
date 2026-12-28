@@ -9,10 +9,11 @@ from django.contrib.staticfiles.handlers import ASGIStaticFilesHandler
 from django.core.cache import cache
 from django.db import connection
 from django.test import Client
+from django.utils import timezone
 from playwright.sync_api import Browser, sync_playwright
 from pytest_django import Settings
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import TWO_STEPS_PASSED, Role, User
 from apps.games import clock
 from config.asgi import application, django_application
 
@@ -27,21 +28,74 @@ def _empty_cache() -> Iterator[None]:
     cache.clear()
 
 
+# Shared with a pretended authenticator app.
+TOTP_KEY = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+
+
+def skip_tour(user: User) -> None:
+    """The guided tour would cover the dashboard in every browser test."""
+    user.tour_seen_at = timezone.now()
+    user.save()
+
+
+def create_account(role: Role, *, two_steps: bool = False) -> User:
+    user = User.objects.create_user(f"{role}@example.test", f"{role.label} Test", PASSWORD, role)
+    skip_tour(user)
+    if two_steps:
+        user.totp_key, user.two_steps_since = TOTP_KEY, timezone.now()
+        user.save()
+    return user
+
+
+def sign_in(user: User) -> Client:
+    """A client that already gave the password and, when needed, the code."""
+    client = Client()
+    client.force_login(user)
+    session = client.session
+    session[TWO_STEPS_PASSED] = True
+    session.save()
+    return client
+
+
+@pytest.fixture
+def owner(db: None) -> User:
+    return create_account(Role.OWNER, two_steps=True)
+
+
+@pytest.fixture
+def owner_client(owner: User) -> Client:
+    return sign_in(owner)
+
+
+@pytest.fixture
+def contributor(db: None) -> User:
+    return create_account(Role.CONTRIBUTOR)
+
+
+@pytest.fixture
+def contributor_client(contributor: User) -> Client:
+    return sign_in(contributor)
+
+
 @pytest.fixture
 def admin_user(db: None) -> User:
-    return User.objects.create_user("admin@example.test", "Admin Test", PASSWORD, role=Role.ADMIN)
+    user = User.objects.create_user("admin@example.test", "Admin Test", PASSWORD, role=Role.ADMIN)
+    skip_tour(user)
+    user.totp_key, user.two_steps_since = TOTP_KEY, timezone.now()
+    user.save()
+    return user
 
 
 @pytest.fixture
 def teacher(db: None) -> User:
-    return User.objects.create_user("prof@example.test", "Prof Test", PASSWORD)
+    user = User.objects.create_user("prof@example.test", "Prof Test", PASSWORD)
+    skip_tour(user)
+    return user
 
 
 @pytest.fixture
 def admin_client(admin_user: User) -> Client:
-    client = Client()
-    client.force_login(admin_user)
-    return client
+    return sign_in(admin_user)
 
 
 @pytest.fixture

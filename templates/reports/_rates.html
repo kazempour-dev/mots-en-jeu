@@ -6,7 +6,7 @@
     <tbody>
       {% for rate in rates %}
         <tr>
-          <th scope="row">{{ rate.label }}{% if with_topic %}<span class="row__detail">{{ rate.level }} · {{ rate.topic }}{% if rate.understood or rate.to_review %} · compris : {{ rate.understood }}, à revoir : {{ rate.to_review }}{% endif %}</span>{% endif %}</th>
+          <th scope="row">{{ rate.label }}{% if with_topic %}<span class="row__detail">{{ rate.level }} · {{ rate.topic }}{% if rate.understood or rate.to_review %} · compris : {{ rate.understood }}, à revoir : {{ rate.to_review }}{% endif %}</span>{% if rate.wrong_answers %}<span class="row__detail">Erreurs fréquentes : {% for text, count in rate.wrong_answers %}« {{ text }} » ({{ count }}){% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}{% endif %}</th>
           <td class="rate"><meter min="0" max="100" value="{{ rate.percent }}" aria-hidden="true"></meter> {{ rate.percent }} %</td>
           <td>{{ rate.answered }} / {{ rate.expected }}</td>
         </tr>

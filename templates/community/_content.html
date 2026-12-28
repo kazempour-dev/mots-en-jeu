@@ -1,0 +1,7 @@
+{# Needs `content` and `draft`. Everything is escaped: no HTML from a member. #}
+{% if draft %}
+  {% include "questions/_content.html" with image=content.image pictures=content.picture_choices audio=None %}
+{% else %}
+  <div class="resource">{{ content.text|linebreaks }}</div>
+  {% if content.link %}<p>Lien vers <strong>{{ content.link_host }}</strong> : <a href="{{ content.link }}" rel="nofollow noopener noreferrer ugc" target="_blank">{{ content.link }}<span class="visually-hidden"> (nouvel onglet)</span></a></p>{% endif %}
+{% endif %}

@@ -1,0 +1,16 @@
+{# Needs `draft`, `pictures`, `words` and `error`. #}
+    {% if draft.kind == "qcm" %}
+      <div class="answers">{% for choice in draft.choices %}<button class="answer" name="answer" value="{{ forloop.counter }}"><span class="answer__letter">{% cycle "A" "B" "C" "D" %}</span><span>{{ choice }}</span></button>{% endfor %}</div>
+    {% elif draft.kind == "qcm_image" %}
+      <div class="answers answers--pictures">{% for picture in pictures %}<button class="answer" name="answer" value="{{ forloop.counter }}"><span class="answer__letter">{% cycle "A" "B" "C" "D" %}</span><img class="answer__picture" src="{{ picture.file.url }}" alt="{{ picture.alternative_text }}"></button>{% endfor %}</div>
+    {% elif draft.kind == "texte" %}
+      <label for="text-answer">Ta réponse</label>
+      <input id="text-answer" name="answer" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"{% if error %} aria-invalid="true" aria-describedby="answer-error"{% endif %}>
+      {% include "components/accents.html" %}
+      <button class="button button--large">Vérifier</button>
+    {% else %}
+      <input type="hidden" name="answer">
+      {% include "components/word_order.html" with words=words %}
+      <noscript><p class="notice">Cette question a besoin de JavaScript.</p></noscript>
+      <button class="button button--large">Vérifier</button>
+    {% endif %}

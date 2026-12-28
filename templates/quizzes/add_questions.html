@@ -25,15 +25,16 @@
         <li class="row row--question">
           <input type="checkbox" name="question" value="{{ question.pk }}" id="question-{{ question.pk }}">
           <div><label for="question-{{ question.pk }}">{{ question.statement }}</label>
-          <span class="row__detail">{{ question.level }} · {{ question.topic }} · {{ question.get_type_display }} · réponse : {{ question.to_draft.readable_solution }}</span></div>
+          <span class="row__detail">{{ question.level }} · {{ question.topic }} · {{ question.get_type_display }}{% if question.type == "ordre" %} · mots : {{ question.to_draft.sorted_words }}{% endif %}{% if not question.is_official %} · <strong>Ma question</strong>{% endif %}</span></div>
+          <a href="{% url 'questions:detail' question.pk %}" target="_blank" rel="noopener">Voir la réponse<span class="visually-hidden"> de « {{ question.statement|truncatechars:60 }} » (nouvel onglet)</span></a>
         </li>
       {% endfor %}
     </ul>
   </form>
   {% include "components/pagination.html" %}
 {% elif is_filtered %}
-  <p class="empty">Aucune question publiée ne correspond à ces filtres.</p>
+  <p class="empty">Aucune question ne correspond à ces filtres.</p>
 {% else %}
-  <p class="empty">Aucune autre question publiée n'est disponible.</p>
+  <p class="empty">Aucune autre question n'est disponible.</p>
 {% endif %}
 {% endblock %}

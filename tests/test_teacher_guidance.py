@@ -187,8 +187,10 @@ def test_questions_with_the_same_statement_can_be_told_apart(
     }
     question = make_question(teacher, **order)
     quiz = make_quiz(teacher)
-    for url in ("/questions/", f"/quiz/{quiz.pk}/ajouter/"):
-        assert "réponse : Je suis ici." in teacher_client.get(url).text
+    page = teacher_client.get(f"/quiz/{quiz.pk}/ajouter/").text
+    assert "mots : ici. / Je / suis" in page
+    assert "Je suis ici." not in page
+    assert "Je suis ici." in teacher_client.get(f"/questions/{question.pk}/").text
 
     quiz.items.create(question=question, position=1)
     game = hosting.create_game(quiz, teacher=teacher)

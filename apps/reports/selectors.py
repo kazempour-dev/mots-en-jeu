@@ -1,3 +1,4 @@
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Any
 
@@ -7,9 +8,20 @@ from apps.accounts.models import User
 from apps.games.domain.scoring import compute_ranks
 from apps.games.domain.states import State
 from apps.games.models import Game, Participation, Player
-from apps.games.selectors import active_players, real_games_of
+from apps.games.selectors import active_players, describe_answer, real_games_of
 from apps.questions.domain.drafts import Kind
-from apps.reports.domain.rates import QuestionRate, Rate, hardest, to_percent
+from apps.reports.domain.rates import (
+    REVIEW_BELOW,
+    Change,
+    QuestionRate,
+    Rate,
+    compare,
+    hardest,
+    to_percent,
+    to_teach_again,
+)
+
+COMMON_MISTAKES = 3
 
 
 @dataclass(frozen=True)
@@ -21,6 +33,7 @@ class Report:
     hardest: list[QuestionRate]
     topics: list[Rate]
     levels: list[Rate]
+    teach_again: list[Rate]
 
 
 @dataclass(frozen=True)
@@ -42,12 +55,14 @@ def finished_games(user: User) -> QuerySet[Game]:
 def build_report(games: QuerySet[Game]) -> Report:
     counted = _counted(games)
     questions = _question_rates(counted)
+    topics = sorted(_group_rates(counted, "question__topic_name"), key=lambda r: r.percent)
     totals = counted.aggregate(**_MEASURES)
     return Report(
         total=_rate("Toutes les questions", totals) if totals["expected"] else None,
         questions=questions,
         hardest=hardest(questions),
-        topics=sorted(_group_rates(counted, "question__topic_name"), key=lambda r: r.percent),
+        topics=topics,
+        teach_again=to_teach_again(topics),
         levels=sorted(_group_rates(counted, "question__level"), key=lambda r: r.label),
     )
 
@@ -69,6 +84,34 @@ def player_results(game: Game) -> list[PlayerResult]:
     measures = {row["player"]: row for row in _measure(counted, "player")}
     results = [_player_result(player, ranks[player.pk], measures) for player in players]
     return sorted(results, key=lambda result: result.rank)
+
+
+@dataclass(frozen=True)
+class Comparison:
+    before: Game
+    after: Game
+    total: Change
+    topics: list[Change]
+
+
+def compare_games(before: Game, after: Game) -> Comparison | None:
+    """What the class did better, or less well, in the later of two games."""
+    first, second = (build_report(Game.objects.filter(pk=game.pk)) for game in (before, after))
+    if first.total is None or second.total is None:
+        return None
+    return Comparison(
+        before,
+        after,
+        total=Change(first.total.label, first.total, second.total),
+        topics=compare(first.topics, second.topics),
+    )
+
+
+def questions_to_review(report: Report) -> list[int]:
+    """The questions of the bank that the class missed most, the hardest first."""
+    missed = [rate for rate in report.questions if rate.percent < REVIEW_BELOW]
+    missed.sort(key=lambda rate: rate.percent)
+    return list(dict.fromkeys(rate.original_id for rate in missed if rate.original_id))
 
 
 _MEASURES: dict[str, Any] = {
@@ -105,6 +148,7 @@ def _question_rates(counted: QuerySet[Participation]) -> list[QuestionRate]:
         first_position=Min("question__position"),
     )
     rows.sort(key=lambda row: (row["first_position"], _name(row)))
+    wrong = _wrong_answers(counted)
     return [
         QuestionRate(
             **_common(_name(row), row),
@@ -113,9 +157,36 @@ def _question_rates(counted: QuerySet[Participation]) -> list[QuestionRate]:
             topic=row["question__topic_name"],
             understood=row["understood_count"],
             to_review=row["to_review_count"],
+            original_id=row["question__original"],
+            wrong_answers=wrong.get(_name(row), ()),
         )
         for row in rows
     ]
+
+
+def _wrong_answers(
+    counted: QuerySet[Participation],
+) -> dict[str, tuple[tuple[str, int], ...]]:
+    """The mistakes that several players made, for each question."""
+    counts: dict[str, Counter[str]] = defaultdict(Counter)
+    rows = counted.filter(quality=0, answer__isnull=False).values(
+        "question__statement",
+        "question__type",
+        "question__accepted_answers",
+        "question__choices",
+        "answer__value",
+    )
+    for row in rows:
+        text = describe_answer(row["answer__value"], row["question__choices"])
+        if row["question__type"] == Kind.TEXTE:
+            text = text.strip().lower()
+        # Typed answers are erased together with the names.
+        if text:
+            counts[_name(dict(row))][text] += 1
+    return {
+        name: tuple((text, n) for text, n in found.most_common(COMMON_MISTAKES) if n > 1)
+        for name, found in counts.items()
+    }
 
 
 def _name(row: dict[str, Any]) -> str:

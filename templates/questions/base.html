@@ -3,7 +3,7 @@
 {% with view=request.resolver_match.url_name %}
 <nav class="subnav" aria-label="Questions">
   <ul>
-    <li><a href="{% url 'questions:list' %}"{% if view == "list" %} aria-current="page"{% endif %}>Banque</a></li>
+    <li><a href="{% url 'questions:list' %}"{% if view == "list" %} aria-current="page"{% endif %}>{% if user.is_admin %}Banque{% else %}Mes questions{% endif %}</a></li>
     <li><a href="{% url 'questions:import' %}"{% if view == "import" %} aria-current="page"{% endif %}>Importer</a></li>
     <li><a href="{% url 'questions:media' %}"{% if view == "media" %} aria-current="page"{% endif %}>Médiathèque</a></li>
     <li><a href="{% url 'questions:reports' %}"{% if view == "reports" %} aria-current="page"{% endif %}>Erreurs signalées</a></li>

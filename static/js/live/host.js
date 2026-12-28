@@ -17,7 +17,10 @@ import {
   Timer,
 } from "./screen.js";
 import {
+  addTension,
   listenForPermission,
+  prepareEffects,
+  save,
   setVolume,
   settings,
   sounds,
@@ -29,6 +32,10 @@ import {
 const LETTERS = "ABCD";
 // Third, second, then first: the same times as in live.css.
 const PODIUM_DELAYS = [4200, 2400, 800];
+const AWARDS_DELAY = 6200;
+const GOAL_DELAY = 8600;
+// Beyond this number, equal winners become « et 4 autres ».
+const MAX_WINNERS = 3;
 // Labels of the distribution, for questions without choices.
 const RESULTS = { texte: ["Juste", "Accents à revoir", "Faux"], ordre: ["Juste", "Faux"] };
 const HINTS = {
@@ -73,12 +80,23 @@ const connection = new Connection(`/ws/pilotage/${game}/`, {
 const timer = new Timer(
   () => connection.now(),
   // An audio question needs silence.
-  () => state.question?.audio || sounds.hurry(),
+  (left) => isQuiet(state) || addTension(left),
 );
 const countdown = new Countdown(() => connection.now(), {
-  onCount: (left) => sounds.count(left),
+  onCount: () => sounds.count(),
   askAgain: () => connection.send("state.request"),
 });
+
+// During an assessment nothing distracts.
+const isAssessment = ({ mode }) => mode === "evaluation";
+const isQuiet = (data) => isAssessment(data) || Boolean(data.question?.audio);
+
+// An assessment has its own screens after a question and at the end.
+function screenOf(data) {
+  if (data.countdown) return "countdown";
+  const own = { QUESTION_CLOSED: "ANSWERS_SAVED", FINISHED: "ASSESSMENT_OVER" };
+  return (isAssessment(data) && own[data.state]) || data.state;
+}
 
 function render(data) {
   const isNew = state?.version !== data.version;
@@ -97,11 +115,15 @@ function render(data) {
   else timer.stop();
   if (data.solution) renderSolution(data);
   renderMedia(data.question);
-  setField("next-label", data.position < data.question_count ? "Question suivante" : "Voir le podium");
+  const end = isAssessment(data) ? "Terminer l'évaluation" : "Voir le podium";
+  setField("next-label", data.position < data.question_count ? "Question suivante" : end);
   if (data.countdown) countdown.start(data.countdown.opens_at);
-  const isShown = showScreen(data.countdown ? "countdown" : data.state);
+  const isShown = showScreen(screenOf(data));
   if (data.leaderboard && isShown) renderRankings(data, isResumed);
-  if (data.state === "LOBBY") startMusic();
+  if (data.goal && isShown) renderGoal(data);
+  if (data.awards) renderAwards(data.awards);
+  if (data.state === "LOBBY" && !isQuiet(data)) startMusic("attente");
+  else if (data.state === "QUESTION_OPEN" && data.question && !isQuiet(data)) startMusic("question");
   else stopMusic();
   if (isShown) announce(data, isResumed);
 }
@@ -113,10 +135,11 @@ function findFilling({ question, solution }) {
 }
 
 // The sounds and the confetti of each new screen.
-function announce({ state: name, question, solution }, isResumed) {
+function announce(data, isResumed) {
+  const { state: name, question, solution, goal, awards } = data;
   planned.forEach(clearTimeout);
   planned = [];
-  if (isResumed) return;
+  if (isResumed || isAssessment(data)) return;
   const plan = (action, delay) => planned.push(setTimeout(action, delay));
   if (name === "QUESTION_OPEN") {
     if (question && !question.audio) sounds.go();
@@ -126,6 +149,7 @@ function announce({ state: name, question, solution }, isResumed) {
     const isGood = answers > 0 && right * 2 >= answers;
     sounds.suspense();
     plan(sounds[isGood ? "right" : "wrong"], 1250);
+    if (solution.streak_count) plan(sounds.streak, 2500);
   } else if (name === "LEADERBOARD") {
     plan(sounds.move, 900);
   } else if (name === "FINISHED") {
@@ -134,6 +158,11 @@ function announce({ state: name, question, solution }, isResumed) {
     if (places) {
       plan(sounds.fanfare, PODIUM_DELAYS[0] + 350);
       throwConfetti(40, PODIUM_DELAYS[0] + 200);
+    }
+    if (awards.length) plan(sounds.streak, AWARDS_DELAY);
+    if (goal.is_reached && places) {
+      plan(sounds.goal, GOAL_DELAY + 700);
+      throwConfetti(40, GOAL_DELAY + 700);
     }
   }
 }
@@ -167,6 +196,9 @@ function renderSolution({ question, solution }) {
   line.classList.toggle("visually-hidden", hasChoices(question));
   setField("solution", solution.text);
   setField("explanation", solution.explanation);
+  const count = solution.streak_count;
+  setField("streaks", count ? `${plural(count, "joueur")} en série : au moins 3 bonnes réponses de suite` : "");
+  document.querySelector("#streaks").hidden = !count;
   const isChoice = hasChoices(question);
   const isPicture = question.type === "qcm_image";
   const labels =
@@ -244,6 +276,42 @@ function renderPodium(rows) {
         create("span", { className: "step", text: rank }),
       ]),
     ),
+  );
+}
+
+// The goal belongs to the whole class: it does not depend on the ranking.
+function renderGoal({ goal: { percent, target, is_reached: isReached } }) {
+  const text = isReached
+    ? `Objectif de la classe atteint : ${percent} % de réussite !`
+    : `Réussite de la classe : ${percent} %. Objectif : ${target} %.`;
+  setField("goal", text);
+  for (const box of document.querySelectorAll(".goal")) {
+    box.classList.toggle("is-reached", isReached);
+    box.querySelector(".goal__fill").style.transform = `scaleX(${percent / 100})`;
+    box.querySelector(".goal__target").style.left = `${target}%`;
+  }
+}
+
+function renderAwards(awards) {
+  const list = document.querySelector("#awards");
+  list.hidden = awards.length === 0;
+  list.replaceChildren(
+    ...awards.map(({ title, reason, winners }, index) => {
+      const others = winners.length - MAX_WINNERS;
+      const card = create("li", { className: "award" }, [
+        create("h2", { text: title }),
+        ...winners.slice(0, MAX_WINNERS).map(({ nickname, colour }) =>
+          create("p", { className: "award__winner" }, [
+            createTile(nickname, colour),
+            create("strong", { text: nickname }),
+          ]),
+        ),
+        ...(others > 0 ? [create("p", { text: `et ${plural(others, "autre")}` })] : []),
+        create("p", { className: "award__reason", text: reason }),
+      ]);
+      card.style.setProperty("--at", `${AWARDS_DELAY + index * 500}ms`);
+      return card;
+    }),
   );
 }
 
@@ -351,7 +419,7 @@ function renderPlayers(list) {
 }
 
 async function removePlayer(id, nickname) {
-  if (await confirm(`Retirer « ${nickname} » de la partie ?`, "Retirer")) {
+  if (await confirm(`Retirer « ${nickname} » de la partie ?`, "Retirer")) {
     connection.send("player.remove", { player: id });
   }
 }
@@ -385,21 +453,46 @@ document.querySelector("#end").addEventListener("click", async () => {
   }
 });
 
+document.querySelector("#enlarge").addEventListener("click", () => {
+  document.querySelector("#qr-dialog").showModal();
+});
+document.querySelector("#copy-link").addEventListener("click", async ({ currentTarget: button }) => {
+  try {
+    await navigator.clipboard.writeText(button.dataset.link);
+    button.textContent = "Lien copié";
+  } catch {
+    message.textContent = `Le lien à copier : ${button.dataset.link}`;
+  }
+});
+
 const mute = document.querySelector("#mute");
-const volume = document.querySelector("#volume");
 
 function showMute() {
   mute.setAttribute("aria-pressed", String(settings.isMuted));
   mute.textContent = settings.isMuted ? "Remettre le son" : "Couper le son";
 }
 
-volume.value = settings.volume;
 showMute();
-volume.addEventListener("input", () => setVolume(volume.valueAsNumber));
 mute.addEventListener("click", () => {
   toggleMute();
   showMute();
 });
+for (const kind of ["music", "effects"]) {
+  const slider = document.querySelector(`#volume-${kind}`);
+  slider.value = settings[kind];
+  slider.addEventListener("input", () => setVolume(kind, slider.valueAsNumber));
+}
+for (const kind of ["attente", "question"]) {
+  const choice = document.querySelector(`#track-${kind}`);
+  choice.value = settings[kind];
+  choice.addEventListener("change", () => {
+    settings[kind] = choice.value;
+    save(kind, choice.value);
+    const isPlaying = state && !isQuiet(state) && (kind === "attente") === (state.state === "LOBBY");
+    if (isPlaying && (kind === "attente" || state.question)) startMusic(kind);
+  });
+}
 listenForPermission((isAllowed) => {
   document.querySelector("#sound-hint").hidden = isAllowed;
 });
+prepareEffects();

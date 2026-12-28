@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
 from django.views.static import serve
 
-from apps.accounts.views import technical_admin_login
+from apps.accounts.views.login import technical_admin_login
 
 urlpatterns = [
     path("", include("apps.core.urls")),
@@ -16,6 +16,7 @@ urlpatterns = [
     path("", include("apps.games.urls")),
     path("", include("apps.practice.urls")),
     path("", include("apps.reports.urls")),
+    path("", include("apps.community.urls")),
     # Replaces Django's own admin login, which has no limit on failed attempts.
     path("technique/login/", technical_admin_login),
     path("technique/", admin.site.urls),

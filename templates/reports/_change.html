@@ -1,0 +1,1 @@
+<tr><th scope="row">{{ change.label }}</th><td>{{ change.before.percent }} %</td><td>{{ change.after.percent }} %</td><td>{% if change.difference > 0 %}▲ + {{ change.difference }}{% elif change.difference < 0 %}▼ {{ change.difference }}{% else %}= 0{% endif %}</td></tr>

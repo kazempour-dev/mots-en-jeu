@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour,
+
+Un contenu de la communauté de {{ site_name }} est signalé comme grave.
+Motif : {{ report.get_reason_display }}.
+{% if is_hidden %}Il est déjà masqué, parce que deux personnes l'ont signalé.{% else %}Il est encore visible.{% endif %}
+
+Lisez-le, puis décidez ici :
+{{ link }}
+{% endautoescape %}

@@ -15,7 +15,7 @@ from django.contrib.auth import BACKEND_SESSION_KEY
 from django.test import Client
 
 from apps.accounts.models import User
-from apps.games import presence
+from apps.games import clock, presence
 from apps.games.consumers import PLAYER_COOKIE, Close, HostConsumer
 from apps.games.models import Game
 from config.asgi import application
@@ -139,7 +139,9 @@ async def test_question_from_start_to_ranking(game: Game, session: str, tokens: 
 
         await bob.next("state", state="QUESTION_OPEN")
         await bob.send("answer.submit", question=1, value=1)
-        # Everybody answered, so the question closes without waiting.
+        await bob.next("answer.accepted", question=1)
+        # Everybody answered, so the clock closes the question without waiting.
+        await sync_to_async(clock.close_completed_questions)()
         closed = await alice.next("state", state="QUESTION_CLOSED")
         assert closed["me"]["result"]["quality"] == 1
         assert closed["solution"]["explanation"] == "Explication secrète"

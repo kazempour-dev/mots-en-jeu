@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Les sons{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/sounds.js' %}"></script>{% endblock %}
+{% block content %}
+<h1>Les sons du grand écran</h1>
+<p>Écoutez les musiques, puis choisissez les vôtres. Votre choix reste dans ce navigateur. Vous pouvez aussi le changer pendant la partie, avec « Réglages du son ».</p>
+<p>Une question à écouter se joue toujours sans musique, comme le mode Évaluation.</p>
+{% for kind, title, tracks in groups %}
+  <fieldset class="tracks" data-kind="{{ kind }}">
+    <legend>{{ title }}</legend>
+    {% for track in tracks %}
+      <div class="track">
+        <label><input type="radio" name="{{ kind }}" value="{{ track.file }}"> <span><strong>{{ track.name }}</strong><br>{{ track.mood }}</span></label>
+        {% with "sounds/"|add:track.file|add:".mp3" as path %}<audio controls preload="none" src="{% static path %}" aria-label="Écouter {{ track.name }}"></audio>{% endwith %}
+      </div>
+    {% endfor %}
+    <div class="track"><label><input type="radio" name="{{ kind }}" value=""> <span><strong>Aucune musique</strong></span></label></div>
+  </fieldset>
+{% endfor %}
+<h2>Les effets</h2>
+<ul class="effects">
+  {% for effect in effects %}{% with "sounds/"|add:effect.file|add:".mp3" as path %}<li><button class="button button--quiet" type="button" data-effect="{% static path %}">{{ effect.name }}</button></li>{% endwith %}{% endfor %}
+</ul>
+<p>Ces musiques et ces sons sont composés pour ce site, note par note. Licence : <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr" rel="noopener noreferrer">CC0 1.0</a>.</p>
+{% endblock %}

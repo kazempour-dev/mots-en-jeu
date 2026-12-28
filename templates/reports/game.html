@@ -3,15 +3,17 @@
 {% block content %}
 <div class="page-title">
   <h1>{{ game.title }}</h1>
-  <a href="{% url 'games:host' game.public_id %}">Voir le podium</a>
+  {% if game.is_competitive %}<a href="{% url 'games:host' game.public_id %}">Voir le podium</a>{% endif %}
 </div>
-<p>Partie du {{ game.finished_at|date:"j F Y, H:i" }} · {{ players|length }} joueur{{ players|length|pluriel }} · {{ report.questions|length }} question{{ report.questions|length|pluriel }} jouée{{ report.questions|length|pluriel }} sur {{ question_count }}{% if game.teacher_id != user.pk %} · {{ game.teacher }}{% endif %}</p>
+<p>Partie du {{ game.finished_at|date:"j F Y, H:i" }} · mode {{ game.get_mode_display }} · {{ players|length }} joueur{{ players|length|pluriel }} · {{ report.questions|length }} question{{ report.questions|length|pluriel }} jouée{{ report.questions|length|pluriel }} sur {{ question_count }}{% if game.teacher_id != user.pk %} · {{ game.teacher }}{% endif %}</p>
 <form method="post" action="{% url 'reports:change_classroom' game.public_id %}" class="form form--inline" novalidate>
   {% csrf_token %}
   {{ form }}
   <button class="button button--quiet">Enregistrer la classe</button>
 </form>
 {% if report.total %}
+  {% include "reports/_not_a_grade.html" %}
+  {% url "reports:review_game" game.public_id as review_url %}
   {% include "reports/_summary.html" %}
   <h2>Toutes les questions</h2>
   {% include "reports/_rates.html" with rates=report.questions caption="Réussite par question, dans l'ordre de la partie" heading="Question" with_topic=True %}
@@ -32,16 +34,16 @@
 {% if players %}
   <h2>Joueurs</h2>
   {% if game.anonymised_at %}<p class="notice">Les noms de joueur ont été remplacés le {{ game.anonymised_at|date:"j F Y" }}, à la fin du délai de conservation.</p>
-  {% else %}<p>Les noms de joueur seront remplacés par « Joueur 1 », « Joueur 2 », etc. {{ site_settings.nickname_retention_days }} jour{{ site_settings.nickname_retention_days|pluriel }} après la partie.</p>{% endif %}
+  {% else %}<p>Les noms de joueur seront remplacés par « Joueur 1 », « Joueur 2 », etc. {{ site_settings.nickname_retention_days }} jour{{ site_settings.nickname_retention_days|pluriel }} après la partie.</p>{% endif %}
   <div class="table">
     <table>
-      <caption>Classement complet, jamais montré aux élèves</caption>
-      <thead><tr><th scope="col">Joueur</th><th scope="col">Rang</th><th scope="col">Points</th><th scope="col">Réussite</th></tr></thead>
+      <caption>{% if game.is_competitive %}Classement complet, jamais montré aux élèves{% else %}Chaque élève a lu son propre résultat{% endif %}</caption>
+      <thead><tr><th scope="col">Joueur</th>{% if game.is_competitive %}<th scope="col">Rang</th><th scope="col">Points</th>{% endif %}<th scope="col">Réussite</th></tr></thead>
       <tbody>{% for player in players %}
-        <tr><th scope="row">{{ player.label }}</th><td>{{ player.rank }}</td><td>{{ player.score }}</td><td>{% if player.expected %}{{ player.percent }} %{% else %}–{% endif %}</td></tr>
+        <tr><th scope="row">{{ player.label }}</th>{% if game.is_competitive %}<td>{{ player.rank }}</td><td>{{ player.score }}</td>{% endif %}<td>{% if player.expected %}{{ player.percent }} %{% else %}–{% endif %}</td></tr>
       {% endfor %}</tbody>
     </table>
   </div>
-  <p><a class="button button--quiet" href="{% url 'reports:game_players' game.public_id %}">Exporter les joueurs (CSV)</a></p>
+  <p><a class="button button--quiet" href="{% url 'reports:game_players' game.public_id %}">Exporter les joueurs (CSV)</a> <a class="button button--quiet" href="{% url 'games:certificate' game.public_id %}">Imprimer un certificat</a></p>
 {% endif %}
 {% endblock %}

@@ -3,12 +3,27 @@
 {% block main_class %}page page--narrow{% endblock %}
 {% block content %}
 <h1>Mon profil</h1>
-<p>Adresse e-mail : <strong>{{ user.email }}</strong><br>Rôle : {{ user.get_role_display }}</p>
-<form method="post" class="form" novalidate>
+<p>Adresse e-mail : <strong>{{ user.email }}</strong><br>Rôle : {{ user.get_role_display }}</p>
+{% if user.is_teacher %}<form method="post" class="form" novalidate>
   {% csrf_token %}
   {{ form }}
   <button class="button">Enregistrer</button>
 </form>
-<h2>Mot de passe</h2>
-<p><a href="{% url 'accounts:password_change' %}">Changer le mot de passe</a></p>
+{% endif %}
+{% if user.community_since %}<h2>Communauté</h2>
+<p>Nom public : <strong>{{ user.public_name }}</strong> · <a href="{% url 'community:join' %}">Changer</a></p>
+{% endif %}<h2>Adresse et mot de passe</h2>
+<p><a href="{% url 'accounts:change_email' %}">Changer d'adresse e-mail</a> · <a href="{% url 'accounts:password_change' %}">Changer le mot de passe</a></p>
+<h2>Connexion en deux étapes</h2>
+{% if user.two_steps_since %}
+<p>Active depuis le {{ user.two_steps_since|date:"j F Y" }}. Codes de secours restants : {{ codes_left }}.</p>
+<p><a href="{% url 'accounts:recovery_codes' %}">Créer de nouveaux codes de secours</a>{% if not user.is_admin %} · <a href="{% url 'accounts:two_step_disable' %}">Désactiver</a>{% endif %}</p>
+{% else %}
+<p>Avec un code de votre téléphone en plus du mot de passe, un mot de passe volé ne suffit plus.</p>
+<p><a class="button button--quiet" href="{% url 'accounts:two_step_setup' %}">Activer</a></p>
+{% endif %}
+<h2>Supprimer le compte</h2>
+{% if user.role == "contributor" %}<p>Votre nom et votre adresse sont effacés. Vos contributions restent, sans votre nom.</p>
+<p><a href="{% url 'accounts:close_account' %}">Supprimer mon compte</a></p>
+{% else %}<p>Écrivez à un administrateur{% if site_settings.contact_email %} : <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>{% endif %}.</p>{% endif %}
 {% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Connexion en deux étapes{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Connexion en deux étapes</h1>
+{% if user.is_admin %}<p class="notice">Votre rôle permet de gérer tout le site. Cette protection est donc obligatoire pour continuer.</p>{% endif %}
+<p>À chaque connexion, vous entrerez votre mot de passe, puis un code affiché sur votre téléphone.</p>
+<ol>
+  <li>Installez une application d'authentification, par exemple <strong>Aegis</strong> (Android), <strong>2FAS</strong> ou l'application Mots de passe de l'iPhone.</li>
+  <li>Dans l'application, scannez ce code.</li>
+</ol>
+<p><img class="qr-setup" src="{{ qr_code }}" alt="Code QR à scanner avec l'application" width="225" height="225"></p>
+<details>
+  <summary>Vous ne pouvez pas scanner ?</summary>
+  <p>Recopiez cette clé dans l'application : <br><code>{{ key }}</code></p>
+</details>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Activer</button>
+  {% if not user.is_admin %}<a href="{% url 'accounts:profile' %}">Plus tard</a>{% endif %}
+</form>
+{% endblock %}

@@ -1,5 +1,6 @@
 import io
 from pathlib import Path
+from typing import Any
 
 import pytest
 from django.test import Client
@@ -7,9 +8,12 @@ from PIL import Image
 from pytest_django import Settings
 
 from apps.accounts.models import User
+from apps.core.errors import BusinessError
+from apps.questions.domain.media_type import detect_audio
 from apps.questions.models import MediaFile, Question
+from apps.questions.services import media as media_services
 from apps.questions.services.media import shrink_image
-from tests.factories import MP3, make_image, make_question, make_upload
+from tests.factories import MP3, add_file, make_image, make_question, make_sound, make_upload
 
 pytestmark = pytest.mark.django_db
 
@@ -62,6 +66,49 @@ def test_stored_image_is_light() -> None:
         assert saved.mode == "RGBA"
 
 
+@pytest.mark.parametrize(
+    ("container", "codec"), [("mp3", "libmp3lame"), ("ogg", "libopus"), ("ipod", "aac")]
+)
+def test_sound_is_written_again_without_its_comments(
+    teacher: User, container: str, codec: str
+) -> None:
+    sound = make_sound(container, codec, title="Salle 12 de Test")
+    assert b"Salle 12 de Test" in sound
+    media = add_file(teacher, "audio", sound)
+    kept = media.file.read()
+    assert media.file.name.endswith(".mp3")
+    assert detect_audio(kept) == "mp3"
+    assert b"Salle 12" not in kept
+
+
+def test_sound_that_cannot_be_read_is_refused(teacher: User, monkeypatch: Any) -> None:
+    for broken in (b"ID3" + b"x" * 5000, b"OggS" + b"\0" * 500, make_sound()[:60]):
+        with pytest.raises(BusinessError, match="ne peut pas être lu"):
+            add_file(teacher, "audio", broken)
+    monkeypatch.setattr(media_services, "AUDIO_TIMEOUT", 0.001)
+    with pytest.raises(BusinessError, match="ne peut pas être lu"):
+        add_file(teacher, "audio", make_sound())
+    assert not MediaFile.objects.exists()
+
+
+def test_teachers_only_see_and_delete_their_own_files(
+    teacher_client: Client, teacher: User, admin_user: User
+) -> None:
+    colleague = User.objects.create_user("c@example.test", "C")
+    shared = add_file(admin_user, "image", make_image(), name="Commune")
+    private = add_file(colleague, "image", make_image(size=(50, 50)), name="Privée")
+    own = add_file(teacher, "image", make_image(size=(60, 60)), name="À moi")
+    page = teacher_client.get("/questions/medias/").text
+    assert "Commune" in page and "À moi" in page and "Privée" not in page
+    codes = [
+        teacher_client.post(f"/questions/medias/{file.pk}/supprimer/").status_code
+        for file in (shared, private, own)
+    ]
+    assert codes == [404, 404, 302]
+    # The same file as a colleague is accepted, and nothing says that it exists.
+    add_file(teacher, "image", make_image(size=(50, 50)), name="Privée")
+
+
 def test_audio_is_accepted_by_content(teacher_client: Client) -> None:
     assert "est ajouté" in send(teacher_client, "son.txt", MP3, kind="audio", text="")
     assert MediaFile.objects.get().file.name.endswith(".mp3")
@@ -112,7 +159,7 @@ def test_only_unused_files_can_be_deleted(
 ) -> None:
     send(teacher_client, "a.png", make_image())
     media = MediaFile.objects.get()
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     Question.objects.filter(pk=question.pk).update(image=media)
     assert media.file.url in teacher_client.get(f"/questions/{question.pk}/").text
 
@@ -132,7 +179,7 @@ UPLOAD = {
 
 @pytest.fixture
 def question_data(teacher: User) -> dict[str, str]:
-    question = make_question(teacher)
+    question = make_question(teacher, private=True)
     return {
         "level": "A1",
         "topic": str(question.topic_id),
@@ -192,14 +239,15 @@ def test_refused_image_does_not_save_the_question(
 
 
 def test_photo_from_elsewhere_keeps_its_credit(
-    teacher_client: Client, question_data: dict[str, str]
+    admin_client: Client, question_data: dict[str, str]
 ) -> None:
     credit = {
         "nouvelle-licence": "CC0",
         "nouvelle-author": "Auteur test",
         "nouvelle-source_url": "https://example.test/photo",
     }
-    post_image(teacher_client, question_data, credit)
-    page = teacher_client.get("/sources-et-licences/").text
+    Question.objects.update(collection="official", owner=None)
+    post_image(admin_client, question_data, credit)
+    page = admin_client.get("/sources-et-licences/").text
     assert "Auteur test" in page
     assert "https://example.test/photo" in page

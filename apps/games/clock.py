@@ -12,6 +12,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 from redis.exceptions import RedisError
 
+from apps.accounts.registration import forget_unconfirmed
 from apps.games.models import GameQuestion
 from apps.games.services.hosting import (
     NETWORK_GRACE,
@@ -26,7 +27,7 @@ from apps.questions.services.imports import erase_expired_previews
 logger = logging.getLogger(__name__)
 
 TICK_SECONDS = 0.1
-EARLY_CLOSING_SECONDS = 0.5
+EARLY_CLOSING_SECONDS = 0.2
 IDLE_CHECK_SECONDS = 60.0
 CLEANING_SECONDS = 60.0 * 60.0
 RECOVERY_SECONDS = 2.0
@@ -47,7 +48,7 @@ def close_due_questions() -> None:
 
 
 def close_completed_questions() -> None:
-    """Needed when the last missing player has left for good instead of answering."""
+    """Close as soon as nobody is missing: everyone has answered, or has left for good."""
     for game_id, position in _open_questions().values_list("game_id", "position"):
         close_if_everyone_answered(game_id, position)
 
@@ -55,6 +56,7 @@ def close_completed_questions() -> None:
 def forget_old_data() -> None:
     anonymise_old_games(now=timezone.now())
     erase_expired_previews()
+    forget_unconfirmed()
     call_command("clearsessions")
 
 

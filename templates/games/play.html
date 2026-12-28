@@ -7,8 +7,9 @@
 {% block screens %}
 <section data-screen="lobby" hidden>
   <div class="lobby-hello"><span class="tile lobby-tile" data-colour="{{ colour }}" data-letter="{{ player.nickname|first|upper }}"></span>{% include "components/mascot.html" with mood="waiting" %}</div>
-  <h1 tabindex="-1">C'est bon, tu es dans la partie !</h1>
+  <h1 tabindex="-1">C'est bon, tu es dans la partie !</h1>
   {% if player.team %}<p>Tu joues dans l'<strong>{{ player.team|lower }}</strong>.</p>{% endif %}
+  {% include "games/_mode.html" %}
   <p>Regarde le grand écran. La partie commence bientôt.</p>
   <h2 id="reactions-title">Fais signe à la classe</h2>
   <div class="reactions" role="group" aria-labelledby="reactions-title">
@@ -44,13 +45,13 @@
     <b class="clock" aria-hidden="true" data-timer-clock></b><span class="visually-hidden" data-timer-text></span>
   </div>
   <h1 tabindex="-1">Réponse envoyée</h1>
-  <p>Ta réponse : <strong data-field="own-answer"></strong></p>
+  <p>Ta réponse : <strong data-field="own-answer"></strong></p>
   <div id="own-picture"></div>
   <p>On attend les autres…</p>
 </section>
 
 <section data-screen="late" hidden>
-  <h1 tabindex="-1">Bienvenue !</h1>
+  <h1 tabindex="-1">Bienvenue !</h1>
   <p>Une question est déjà en cours. Tu joueras à partir de la prochaine.</p>
 </section>
 
@@ -61,7 +62,7 @@
   <p class="streak" id="streak" hidden><img src="{% static 'img/reactions/feu.svg' %}" alt=""> <span data-field="streak"></span></p>
   <div class="solution">
     <p data-field="statement"></p>
-    <p>Bonne réponse : <strong class="solution__answer" data-field="solution"></strong></p>
+    <p>Bonne réponse : <strong class="solution__answer" data-field="solution"></strong></p>
     <div id="solution-picture"></div>
     <p data-field="explanation"></p>
   </div>
@@ -73,7 +74,7 @@
     <summary>Signaler une erreur</summary>
     <form id="report-form" action="{% url 'games:report' game.public_id %}" novalidate>
       {% csrf_token %}
-      <label for="report-comment">Quel est le problème ? (facultatif)</label>
+      <label for="report-comment">Quel est le problème ? (facultatif)</label>
       <textarea id="report-comment" name="comment" rows="2" maxlength="500"></textarea>
       <button class="button button--quiet">Envoyer le signalement</button>
     </form>
@@ -81,23 +82,41 @@
   </details>
 </section>
 
+<section data-screen="saved" hidden>
+  <h1 tabindex="-1">C'est enregistré</h1>
+  <p>Tu liras ton résultat et les corrections à la fin de l'évaluation.</p>
+</section>
+
 <section data-screen="leaderboard" hidden>
   <h1 tabindex="-1">Classement</h1>
   <p class="big-rank" data-rank-text></p>
   <p class="move" id="move" data-field="move"></p>
   <p class="total" data-field="score"></p>
+  <p data-field="next-place"></p>
   <p data-field="team-rank"></p>
   <p>Le classement est au grand écran. La suite arrive.</p>
 </section>
 
 <section data-screen="finished" hidden>
-  <div class="suspense suspense--long" aria-hidden="true"><b>Regarde le grand écran !</b></div>
-  <div class="lobby-hello"><h1 tabindex="-1">Partie terminée</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
-  <p class="big-rank" data-rank-text></p>
+  <div class="suspense suspense--long" id="end-suspense" aria-hidden="true"><b>Regarde le grand écran !</b></div>
+  <div class="lobby-hello"><h1 tabindex="-1">{% if game.is_competitive %}Partie{% else %}Évaluation{% endif %} terminée</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
+  {% if game.is_competitive %}<p class="big-rank" data-rank-text></p>
   <p class="total" data-field="score"></p>
+  <p data-field="next-place"></p>
   <p data-field="team-rank"></p>
-  <p data-field="farewell"></p>
-  {% if not game.is_test %}<p><a class="button" href="{% url 'core:home' %}">Retour à l'accueil</a></p>{% endif %}
+  {% else %}<p class="total" data-field="result-count"></p>{% endif %}
+  <p class="streak" id="award" hidden><span data-field="award"></span></p>
+  <p class="fact" data-field="fact"></p>
+  <div id="topics-box" hidden>
+    <h2>À revoir</h2>
+    <ul class="topics" id="topics"{% if not game.is_test %} data-practice="{% url 'practice:choose' %}"{% endif %}></ul>
+  </div>
+  <div id="review-box" hidden>
+    <h2>Les corrections</h2>
+    <ol class="review" id="review"></ol>
+  </div>
+  {% if game.is_competitive %}<p data-field="farewell"></p>{% endif %}
+  {% if not game.is_test %}<p><a class="button button--quiet" href="{% url 'core:home' %}">Retour à l'accueil</a></p>{% endif %}
 </section>
 
 <section data-screen="removed" hidden>

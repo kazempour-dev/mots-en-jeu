@@ -23,6 +23,7 @@
             {% url 'accounts:users' as users_url %}
             {% url 'core:site_settings' as settings_url %}
             {% url 'accounts:profile' as profile_url %}
+            {% if user.is_teacher %}
             <li><a href="{{ dashboard_url }}"{% if request.path == dashboard_url %} aria-current="page"{% endif %}>Tableau de bord</a></li>
             <li><a href="{% url 'quizzes:list' %}"{% if request.resolver_match.app_name == "quizzes" %} aria-current="true"{% endif %}>Quiz</a></li>
             <li><a href="{% url 'games:list' %}"{% if request.resolver_match.app_name == "games" or request.resolver_match.view_name == "reports:game" %} aria-current="true"{% endif %}>Parties</a></li>
@@ -33,6 +34,8 @@
               <li><a href="{{ settings_url }}"{% if request.path == settings_url %} aria-current="page"{% elif request.resolver_match.view_name == "core:site_settings_section" %} aria-current="true"{% endif %}>Réglages</a></li>
             {% endif %}
             <li><a href="{% url 'core:help' %}"{% if request.resolver_match.view_name == "core:help" or request.resolver_match.view_name == "core:guide" %} aria-current="page"{% endif %}>Aide</a></li>
+            {% endif %}
+            <li><a href="{% url 'community:list' %}"{% if request.resolver_match.app_name == "community" %} aria-current="true"{% endif %}>Communauté</a></li>
             <li><a href="{{ profile_url }}"{% if request.path == profile_url %} aria-current="page"{% endif %}>Profil</a></li>
             <li>
               <form method="post" action="{% url 'accounts:logout' %}">
@@ -42,7 +45,7 @@
             </li>
           {% else %}
             <li><a href="{% url 'practice:choose' %}"{% if request.resolver_match.app_name == "practice" %} aria-current="true"{% endif %}>S'entraîner</a></li>
-            <li><a href="{% url 'accounts:login' %}">Espace enseignant</a></li>
+            <li><a href="{% url 'accounts:login' %}">Se connecter</a></li>
           {% endif %}
         </ul>
       </nav>

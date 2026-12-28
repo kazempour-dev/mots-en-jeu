@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+Quelqu'un a demandé à utiliser cette adresse e-mail pour son compte sur {{ site_name }}.
+
+C'était vous ? Connectez-vous, puis ouvrez ce lien :
+{{ link }}
+
+Ce lien fonctionne une seule fois, pendant 2 jours.
+Ce n'était pas vous ? Ne faites rien : rien ne change.
+{% endautoescape %}

@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
 HARDEST_SIZE = 5
+# Under this rate, a topic deserves another lesson.
+TEACH_AGAIN_BELOW = 60
+REVIEW_BELOW = 70
 # Below this number of answers expected, one pupil changes the rate a lot.
 MIN_RELIABLE = 10
 
@@ -28,6 +31,34 @@ class QuestionRate(Rate):
     topic: str
     understood: int
     to_review: int
+    original_id: int | None = None
+    wrong_answers: tuple[tuple[str, int], ...] = ()
+
+
+@dataclass(frozen=True)
+class Change:
+    """The same topic, or the whole class, in an earlier and a later game."""
+
+    label: str
+    before: Rate
+    after: Rate
+
+    @property
+    def difference(self) -> int:
+        return self.after.percent - self.before.percent
+
+
+def compare(before: list[Rate], after: list[Rate]) -> list[Change]:
+    """Only what both games asked can be compared."""
+    later = {rate.label: rate for rate in after}
+    changes = [Change(r.label, r, later[r.label]) for r in before if r.label in later]
+    return sorted(changes, key=lambda change: change.difference)
+
+
+def to_teach_again(topics: list[Rate]) -> list[Rate]:
+    """Weak topics, the weakest first. One answer says nothing about a topic."""
+    weak = [rate for rate in topics if rate.percent < TEACH_AGAIN_BELOW and rate.expected > 1]
+    return sorted(weak, key=lambda rate: rate.percent)
 
 
 def to_percent(average: Decimal) -> int:

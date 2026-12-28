@@ -4,7 +4,7 @@ import pytest
 from django.core import mail
 from django.test import Client
 
-from apps.accounts.forms import reset_mail_sender
+from apps.accounts.emails import background_sender
 from apps.accounts.models import User
 from tests.conftest import PASSWORD
 
@@ -18,7 +18,7 @@ def attempt(client: Client, email: str, password: str, address: str = "192.0.2.1
 
 def wait_for_reset_mails() -> None:
     # A single worker sends them in order, so this one runs after all the others.
-    reset_mail_sender.submit(lambda: None).result(timeout=10)
+    background_sender.submit(lambda: None).result(timeout=10)
 
 
 def test_login_ignores_email_case(client: Client, teacher: User) -> None:

@@ -19,4 +19,11 @@ Only the latest version of the branch `main` is corrected.
 - Use `compose.prod.yaml` with HTTPS, as in [docs/deployment.md](docs/deployment.md). Never open the development version to the internet.
 - Update every month and run `scripts/audit.sh`.
 
-What was checked, and the risks that remain: [docs/launch-review.md](docs/launch-review.md).
+## What protects the site
+
+- A page or a WebSocket that does not declare a role is closed to everybody. `tests/test_access.py` opens every address with every role.
+- Administrators sign in with a password and a code from an app. Teachers can choose to.
+- Pictures and sounds are written again before they are stored, and lose their metadata.
+- The images and the actions of GitHub are pinned by digest. An audit of the dependencies runs every week.
+
+What was decided, and the risks that remain: [docs/decisions.md](docs/decisions.md).

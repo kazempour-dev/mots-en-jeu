@@ -1,18 +1,18 @@
 from django.db.models import Count, Q, QuerySet
 
-from apps.accounts.models import User
-from apps.questions.models import Question
-from apps.questions.selectors import playable_questions
+from apps.accounts.models import TEACHING_ROLES, User
+from apps.questions.models import Collection, Question, Status
+from apps.questions.selectors import editable_questions, playable_questions
 from apps.quizzes.models import Quiz, QuizQuestion
 
 
 def editable_quizzes(user: User) -> QuerySet[Quiz]:
-    """Quizzes that the user may change, share, delete and play."""
+    """Quizzes that the user may change, share and delete."""
     return Quiz.objects.all() if user.is_admin else Quiz.objects.filter(owner=user)
 
 
 def visible_quizzes(user: User) -> QuerySet[Quiz]:
-    """Quizzes that the user may open and copy."""
+    """Quizzes that the user may open, play and copy."""
     if user.is_admin:
         return Quiz.objects.all()
     return Quiz.objects.filter(Q(owner=user) | Q(quizshare__teacher=user)).distinct()
@@ -36,8 +36,34 @@ def playable_items(quiz: Quiz) -> QuerySet[QuizQuestion]:
 
 
 def addable_questions(quiz: Quiz) -> QuerySet[Question]:
-    return playable_questions().exclude(quiz_items__quiz=quiz)
+    """Official questions, and those of the teacher who owns the quiz.
+
+    That includes the copies of community questions that this teacher already accepted.
+    """
+    allowed = Q(collection=Collection.OFFICIAL) | Q(owner=quiz.owner_id)
+    return playable_questions().filter(allowed).exclude(quiz_items__quiz=quiz)
+
+
+def offered_questions(quiz: Quiz) -> QuerySet[Question]:
+    """The list where a teacher picks questions. The community has its own space."""
+    return addable_questions(quiz).exclude(collection=Collection.COMMUNITY)
+
+
+def copyable_items(quiz: Quiz, user: User) -> QuerySet[QuizQuestion]:
+    """A colleague may play a private question of a shared quiz, but not take it away."""
+    is_own = Q(question__owner=user)
+    return quiz.items.filter(Q(question__collection=Collection.OFFICIAL) | is_own)
+
+
+def visible_questions(user: User) -> QuerySet[Question]:
+    """Questions that the user may open, one at a time, with their answer."""
+    return Question.objects.filter(
+        Q(pk__in=editable_questions(user))
+        | Q(collection=Collection.OFFICIAL, status=Status.PUBLISHED)
+        | Q(quiz_items__quiz__in=visible_quizzes(user))
+    ).distinct()
 
 
 def possible_recipients(quiz: Quiz) -> QuerySet[User]:
-    return User.objects.filter(is_active=True).exclude(pk=quiz.owner_id)
+    teachers = User.objects.filter(is_active=True, role__in=TEACHING_ROLES)
+    return teachers.exclude(pk=quiz.owner_id)

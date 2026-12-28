@@ -13,6 +13,7 @@ from django.utils import timezone
 from pydantic import TypeAdapter, ValidationError
 
 from apps.accounts.models import User
+from apps.core.permissions import Access
 from apps.games import broadcast, presence, protocol, selectors
 from apps.games.domain.states import Action, InvalidTransition
 from apps.games.models import Game, Player
@@ -107,9 +108,7 @@ class GameConsumer(AsyncWebsocketConsumer):
                 await self.handle(message, received_at)
 
     async def pong(self, client_time: float) -> None:
-        version = await run_in_thread(
-            Game.objects.values_list("state_version", flat=True).get, pk=self.game_id
-        )
+        version = await run_in_thread(self.beat)
         await self.send_message(
             "pong",
             {
@@ -118,6 +117,11 @@ class GameConsumer(AsyncWebsocketConsumer):
                 "version": version,
             },
         )
+
+    def beat(self) -> int:
+        """Return the version of the game, so that the browser notices a lost message."""
+        version: int = Game.objects.values_list("state_version", flat=True).get(pk=self.game_id)
+        return version
 
     async def send_message(self, kind: str, data: dict[str, Any]) -> None:
         await self.send(json.dumps({"v": 1, "type": kind, "data": data}, ensure_ascii=False))
@@ -144,29 +148,32 @@ class GameConsumer(AsyncWebsocketConsumer):
 
 
 class PlayerConsumer(GameConsumer):
+    # Players have no account: their cookie proves who they are.
+    access = Access.PUBLIC
     messages = protocol.player_messages
     player: Player
 
     async def identify(self) -> str | None:
         token = self.scope["cookies"].get(PLAYER_COOKIE)
-        player = await run_in_thread(selectors.find_player, token)
-        if player is None or player.game.public_id != self.scope["url_route"]["kwargs"]["game_id"]:
+        player = await run_in_thread(self._enter, token)
+        if player is None:
             await self.close(Close.NOT_AUTHENTICATED)
             return None
         self.player = player
         self.last_reaction = 0.0
         self.game_id = player.game_id
-        await self._mark(presence.mark_connected)
         return broadcast.players_group(player.game_id)
 
     async def disconnect(self, code: int) -> None:
         await super().disconnect(code)
         if self.group:
-            await self._mark(presence.mark_disconnected)
+            await run_in_thread(
+                presence.mark_disconnected, self.game_id, self.player.pk, self.channel_name
+            )
 
-    async def pong(self, client_time: float) -> None:
-        await self._mark(presence.mark_connected)
-        await super().pong(client_time)
+    def beat(self) -> int:
+        presence.mark_connected(self.game_id, self.player.pk, self.channel_name)
+        return super().beat()
 
     async def handle(self, message: Any, received_at: Any) -> None:
         match message:
@@ -183,11 +190,15 @@ class PlayerConsumer(GameConsumer):
                 await self._react(message.data)
 
     async def send_state(self, public: dict[str, Any] | None = None) -> None:
-        public = public or await run_in_thread(selectors.public_state, self.game_id)
-        personal = await run_in_thread(
-            selectors.personal_state, self.player.pk, public["state"], public["position"]
-        )
-        await self.send_message("state", public | {"me": personal})
+        await self.send_message("state", await run_in_thread(self._whole_state, public))
+
+    async def game_state(self, event: dict[str, Any]) -> None:
+        personal = event["players"].get(str(self.player.pk))
+        if personal is None:
+            # This player joined while the message was prepared.
+            await self.send_state(event["public"])
+            return
+        await self.send_message("state", event["public"] | {"me": personal})
 
     async def player_removed(self, event: dict[str, Any]) -> None:
         if event["player_id"] == self.player.pk:
@@ -213,14 +224,25 @@ class PlayerConsumer(GameConsumer):
         except AnswerRefused as refusal:
             await self.send_error(refusal.code)
             return
+        # The clock closes the question when everyone has answered. A check after each answer
+        # would read every player again: with 8 classes, it slowed down all the answers.
         await self.send_message("answer.accepted", {"question": data.question})
-        await run_in_thread(hosting.close_if_everyone_answered, self.game_id, data.question)
 
-    async def _mark(self, change: Callable[[int, int, str], None]) -> None:
-        await run_in_thread(change, self.game_id, self.player.pk, self.channel_name)
+    def _enter(self, token: str | None) -> Player | None:
+        player = selectors.find_player(token)
+        if player is None or player.game.public_id != self.scope["url_route"]["kwargs"]["game_id"]:
+            return None
+        presence.mark_connected(player.game_id, player.pk, self.channel_name)
+        return player
+
+    def _whole_state(self, public: dict[str, Any] | None) -> dict[str, Any]:
+        public = public or selectors.public_state(self.game_id)
+        personal = selectors.personal_state(self.player.pk, public["state"], public["position"])
+        return public | {"me": personal}
 
 
 class HostConsumer(GameConsumer):
+    access = Access.TEACHER
     messages = protocol.host_messages
 
     async def connect(self) -> None:
@@ -259,8 +281,6 @@ class HostConsumer(GameConsumer):
                 )
             case protocol.PlayerRemove():
                 await run_in_thread(hosting.remove_player, self.game_id, message.data.player)
-                # The question may have been waiting for this player only.
-                await run_in_thread(self._close_if_complete)
 
     async def send_state(self, public: dict[str, Any] | None = None) -> None:
         public = public or await run_in_thread(selectors.public_state, self.game_id)
@@ -314,11 +334,7 @@ class HostConsumer(GameConsumer):
 
     def _find_game(self) -> Game | None:
         user = User.objects.filter(pk=self.user_id, is_active=True).first()
-        if user is None:
+        if user is None or not user.is_teacher:
             return None
         public_id = self.scope["url_route"]["kwargs"]["game_id"]
         return selectors.games_of(user).filter(public_id=public_id).first()
-
-    def _close_if_complete(self) -> None:
-        position = Game.objects.values_list("current_position", flat=True).get(pk=self.game_id)
-        hosting.close_if_everyone_answered(self.game_id, position)

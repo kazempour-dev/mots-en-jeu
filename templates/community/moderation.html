@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Modération{% endblock %}
+{% block content %}
+<p><a href="{% url 'community:list' %}">← Communauté</a></p>
+<h1>Modération</h1>
+<p>« Rendre visible » refuse aussi les signalements en attente. Pour tout arrêter d'un coup, ouvrez les <a href="{% url 'core:site_settings_section' 'communaute' %}">réglages de la communauté</a>.</p>
+<section aria-labelledby="items">
+  <h2 id="items">Contributions signalées ou masquées</h2>
+  {% if items %}<ul class="rows">
+    {% for item in items %}
+    <li class="row">
+      <div>
+        <strong><a href="{% url 'community:item' item.pk %}">{{ item.content.statement }}</a></strong>
+        {% include "community/_label.html" %}
+        {% if item.hidden_at %}<span class="row__detail">{{ item.get_hidden_because_display }}</span>{% endif %}
+        {% include "community/_reports.html" with reports=item.serious_reports.all %}
+      </div>
+      <form method="post" action="{% url 'community:decide_item' item.pk %}" class="row__actions">
+        {% csrf_token %}
+        {% if item.is_reported or not item.hidden_at %}<button class="button button--danger" name="hide">{% if item.hidden_at %}Garder masqué{% else %}Masquer{% endif %}</button>{% endif %}
+        <button class="button button--quiet" name="show">Rendre visible</button>
+        <a href="{% url 'community:hide_account' item.author_id %}">Tout masquer de {{ item.author.community_name }}</a>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>{% else %}<p class="empty">Rien à décider.</p>{% endif %}
+</section>
+<section aria-labelledby="comments">
+  <h2 id="comments">Commentaires signalés ou masqués</h2>
+  {% if comments %}<ul class="rows">
+    {% for comment in comments %}
+    <li class="row">
+      <div>
+        <strong>{{ comment.author.community_name }}</strong>{% if comment.hidden_at %} <span class="tag tag--warning">Masqué</span>{% endif %}
+        <p>{{ comment.text }}</p>
+        <a href="{% url 'community:item' comment.item_id %}#commentaire-{{ comment.pk }}">Voir la contribution</a>
+        {% include "community/_reports.html" with reports=comment.serious_reports.all %}
+      </div>
+      <form method="post" action="{% url 'community:decide_comment' comment.pk %}" class="row__actions">
+        {% csrf_token %}
+        {% if comment.is_reported or not comment.hidden_at %}<button class="button button--danger" name="hide">{% if comment.hidden_at %}Garder masqué{% else %}Masquer{% endif %}</button>{% endif %}
+        <button class="button button--quiet" name="show">Rendre visible</button>
+        <a href="{% url 'community:hide_account' comment.author_id %}">Tout masquer de {{ comment.author.community_name }}</a>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>{% else %}<p class="empty">Rien à décider.</p>{% endif %}
+</section>
+<section aria-labelledby="rights">
+  <h2 id="rights">Objections sur les droits</h2>
+  {% if objections %}<ul class="rows">{% for comment in objections %}<li class="row"><div><strong>{{ comment.author.community_name }}</strong><p>{{ comment.text }}</p><a href="{% url 'community:item' comment.item_id %}#commentaire-{{ comment.pk }}">{{ comment.item }}</a></div></li>{% endfor %}</ul>
+  {% else %}<p class="empty">Aucune objection ouverte.</p>{% endif %}
+</section>
+{% endblock %}

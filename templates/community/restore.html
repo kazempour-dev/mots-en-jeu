@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Restaurer une version{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Restaurer la version {{ version.number }} ?</h1>
+<p>Elle devient une nouvelle version. Les autres restent dans l'historique.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Restaurer</button>
+  <a href="{% url 'community:history' item.pk %}">Non, revenir en arrière</a>
+</form>
+{% endblock %}

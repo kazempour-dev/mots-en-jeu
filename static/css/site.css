@@ -108,7 +108,7 @@ main:focus { outline: none; }
 .field__help ul { margin: 0; padding-left: 1.2rem; }
 .field__check { display: flex; align-items: center; gap: var(--space-2); }
 
-input:not([type="checkbox"], [type="hidden"]), select, textarea {
+input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea {
   width: 100%;
   min-height: 2.9rem;
   padding: var(--space-1) var(--space-2);
@@ -173,7 +173,7 @@ textarea { line-height: 1.5; }
 .tag--to_check { border-color: var(--ink); background: var(--yellow-soft); font-weight: 600; }
 
 [hidden] { display: none !important; }
-input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex: none; margin: 0; accent-color: var(--petrol); }
+input:is([type="checkbox"], [type="radio"]) { width: 1.5rem; height: 1.5rem; flex: none; margin: 0; accent-color: var(--petrol); }
 h3 { margin: var(--space-3) 0 var(--space-1); font-size: 1.1rem; }
 
 .subnav { margin: calc(-1 * var(--space-2)) 0 var(--space-4); border-bottom: 1px solid var(--rule); }
@@ -289,6 +289,22 @@ td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .live-preview { width: 100%; max-width: 22rem; margin-bottom: var(--space-4); }
 .live-preview h2 { margin-top: 0; }
 .phone { display: grid; gap: var(--space-2); min-height: 24rem; align-content: start; margin-bottom: var(--space-2); padding: var(--space-4) var(--space-3); border: 8px solid var(--ink); border-radius: 1.5rem; background: var(--petrol); color: #fff; overflow-wrap: anywhere; }
+.big-screen { display: grid; gap: var(--space-2); margin-bottom: var(--space-2); padding: var(--space-3); border-radius: var(--radius-s); background: var(--petrol); color: #fff; font-size: 0.8rem; overflow-wrap: anywhere; }
+.big-screen .statement { margin: 0; font-size: 1.1rem; }
+.big-screen .media__image { justify-self: end; max-height: 6rem; width: auto; }
+.big-screen .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.big-screen .answer { min-height: 2.2rem; font-size: 0.85rem; }
+.checks { margin: 0; padding: 0; list-style: none; }
+.checks li { margin-bottom: var(--space-1); padding: 0.4rem 0.7rem; border-radius: var(--radius-s); }
+.checks__problem { background: var(--yellow-soft); }
+.checks__good { background: var(--good-soft); }
+.guidance { margin-bottom: var(--space-4); }
+.guidance__examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); }
+.guidance__examples > div { padding: var(--space-3); border-radius: var(--radius); }
+.guidance__examples :is(h2, p) { margin: 0 0 0.4rem; }
+.guidance__examples h2 { font-size: 1.05rem; }
+.guidance__good { background: var(--good-soft); }
+.guidance__bad { background: var(--bad-soft); }
 .phone p { margin: 0; }
 .phone .answer { cursor: default; }
 .phone__field { padding: 0.7rem 1rem; border-radius: var(--radius-s); background: var(--paper); color: var(--ink-soft); }
@@ -308,3 +324,46 @@ td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* A page without the menu and the footer, so that only the question remains */
 .focus-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; max-width: 46rem; margin: 0 auto; padding: var(--space-3) var(--space-3) 0; }
 .focus-header .site-name { padding: 0; }
+
+/* The two-step login. */
+.qr-setup { background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); }
+.recovery-codes { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); list-style: none; padding: 0; }
+.recovery-codes code { font-size: 1.05rem; letter-spacing: 0.04em; }
+
+/* Choice of the mode and of the music */
+.modes { margin: 0; }
+.modes div { margin-bottom: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-s); background: var(--petrol-soft); }
+.modes dt { font-weight: 700; }
+.modes dd { margin: 0; }
+.tracks { margin: 0 0 var(--space-4); padding: 0; border: 0; }
+.tracks legend { font-size: 1.3rem; font-weight: 700; }
+.track { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); }
+.track label { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; }
+.track audio { max-width: 100%; }
+.effects { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
+
+/* The guided tour of a new teacher */
+.tour { width: min(40rem, 94vw); max-height: 92vh; padding: var(--space-4); overflow: auto; border: 0; border-radius: var(--radius); background: var(--card); }
+.tour::backdrop { background: rgb(4 32 37 / 70%); }
+.tour h2 { margin-top: 0; }
+.tour h2:focus { outline: none; }
+.tour img { display: block; width: 100%; height: auto; margin-bottom: var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius-s); }
+
+/* Community. The label is always there: nobody checked the content. */
+.tag--community { border-color: var(--ink); background: var(--yellow-soft); font-weight: 600; }
+.community-label { color: var(--ink-soft); }
+.row--block { display: block; }
+.row--block h2 { margin: 0 0 var(--space-1); font-size: 1.15rem; }
+.row p, .resource { overflow-wrap: anywhere; }
+.resource { max-width: 42rem; margin-bottom: var(--space-3); padding: var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); }
+.resource > :last-child { margin-bottom: 0; }
+.changes { display: grid; gap: var(--space-1) var(--space-3); margin: var(--space-2) 0; }
+.changes dt { font-weight: 700; }
+.changes dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.changes del { padding: 0 0.2em; background: var(--bad-soft); color: var(--bad); }
+.changes ins { padding: 0 0.2em; background: var(--good-soft); color: var(--good); font-weight: 600; }
+@media (min-width: 40rem) { .changes { grid-template-columns: 11rem minmax(0, 1fr); } }
+.legal-part { margin-top: var(--space-5, 2.5rem); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+
+/* The hidden field that only programs fill. Not « display: none », which they look for. */
+.trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }

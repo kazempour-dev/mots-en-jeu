@@ -14,19 +14,21 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.core.errors import BusinessError
 from apps.core.middleware import allow_own_frame
-from apps.core.permissions import current_user
+from apps.core.permissions import current_user, teacher_required
+from apps.games.domain import sounds
 from apps.games.domain.fun import Reaction
 from apps.games.domain.states import State
 from apps.games.forms import LaunchForm
-from apps.games.selectors import games_of, real_games_of, with_player_count
+from apps.games.selectors import awards_of, games_of, real_games_of, with_player_count
 from apps.games.services.hosting import create_game
 from apps.games.services.playing import start_test_game
 from apps.games.views.student import current_player, remember_player
-from apps.quizzes.selectors import editable_quizzes, playable_items
+from apps.quizzes.selectors import playable_items, visible_quizzes
 
 HISTORY_PAGE_SIZE = 50
 
 
+@teacher_required
 @require_safe
 def game_list(request: HttpRequest) -> HttpResponse:
     games = with_player_count(real_games_of(current_user(request)))
@@ -38,10 +40,11 @@ def game_list(request: HttpRequest) -> HttpResponse:
     return render(request, "games/list.html", context)
 
 
+@teacher_required
 @require_http_methods(["GET", "POST"])
 def launch(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
-    quiz = get_object_or_404(editable_quizzes(user), pk=quiz_id)
+    quiz = get_object_or_404(visible_quizzes(user), pk=quiz_id)
     form = LaunchForm(request.POST if request.method == "POST" else None, teacher=user)
     if form.is_valid():
         try:
@@ -62,11 +65,12 @@ def launch(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "games/launch.html", context)
 
 
+@teacher_required
 @require_POST
 def try_quiz(request: HttpRequest, quiz_id: int) -> HttpResponse:
     """Start a game that the teacher plays alone."""
     user = current_user(request)
-    quiz = get_object_or_404(editable_quizzes(user), pk=quiz_id)
+    quiz = get_object_or_404(visible_quizzes(user), pk=quiz_id)
     try:
         game, token = start_test_game(quiz, teacher=user)
     except BusinessError as error:
@@ -75,6 +79,7 @@ def try_quiz(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return remember_player(redirect("games:test", game.public_id), token)
 
 
+@teacher_required
 @require_safe
 def test_screens(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     """The big screen and the phone of a test game, side by side."""
@@ -88,6 +93,7 @@ def test_screens(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return render(request, "games/test.html", {"game": game})
 
 
+@teacher_required
 @require_safe
 def host(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = get_object_or_404(games_of(current_user(request)), public_id=game_id)
@@ -96,15 +102,62 @@ def host(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
         "pin": f"{game.pin[:3]} {game.pin[3:]}",
         "reactions": list(Reaction),
         "join_address": settings.PUBLIC_BASE_URL.partition("://")[2],
+        "join_link": settings.PUBLIC_BASE_URL + reverse("games:join", args=[game.pin]),
+        "lobby_tracks": sounds.LOBBY_TRACKS,
+        "question_tracks": sounds.QUESTION_TRACKS,
+        "sound_files": sounds.FILES,
     }
     response = render(request, "games/host.html", context)
     return allow_own_frame(response) if game.is_test else response
 
 
+@teacher_required
+@require_safe
+def listen(request: HttpRequest) -> HttpResponse:
+    """Every sound of the big screen, to choose the music before a lesson."""
+    context = {
+        "groups": [
+            ("attente", "Musique d'attente", sounds.LOBBY_TRACKS),
+            ("question", "Musique des questions", sounds.QUESTION_TRACKS),
+        ],
+        "effects": sounds.EFFECTS,
+    }
+    return render(request, "games/sounds.html", context)
+
+
+@teacher_required
+@require_safe
+def certificate(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
+    """A page to print. The name is typed in the browser and never sent to the server."""
+    games = real_games_of(current_user(request)).filter(state=State.FINISHED)
+    game = get_object_or_404(games, public_id=game_id)
+    titles = ["Participation", *(award.title for award in awards_of(game))]
+    return render(request, "games/certificate.html", {"game": game, "titles": titles})
+
+
+@teacher_required
 @require_safe
 def qr_code(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = get_object_or_404(games_of(current_user(request)), public_id=game_id)
-    address = settings.PUBLIC_BASE_URL + reverse("games:join", args=[game.pin])
+    return _qr_image(reverse("games:join", args=[game.pin]))
+
+
+@teacher_required
+@require_safe
+def poster(request: HttpRequest) -> HttpResponse:
+    """A page to print once: a game has a new code each time, so it opens the entry page only."""
+    address = settings.PUBLIC_BASE_URL.partition("://")[2] + reverse("games:enter_pin")
+    return render(request, "games/poster.html", {"address": address})
+
+
+@teacher_required
+@require_safe
+def poster_qr_code(request: HttpRequest) -> HttpResponse:
+    return _qr_image(reverse("games:enter_pin"))
+
+
+def _qr_image(path: str) -> HttpResponse:
+    address = settings.PUBLIC_BASE_URL + path
     output = io.BytesIO()
     segno.make(address, micro=False).save(output, kind="svg", scale=10, border=2, light="white")
     return HttpResponse(output.getvalue(), content_type="image/svg+xml")

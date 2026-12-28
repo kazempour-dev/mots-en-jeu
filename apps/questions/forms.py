@@ -4,6 +4,7 @@ from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import QuerySet, TextChoices
 
+from apps.accounts.models import User
 from apps.questions.domain.csv_example import EXAMPLES
 from apps.questions.domain.drafts import (
     MAX_CHOICES,
@@ -15,6 +16,7 @@ from apps.questions.domain.drafts import (
     validate_draft,
 )
 from apps.questions.models import (
+    Collection,
     ErrorReport,
     Level,
     MediaFile,
@@ -24,14 +26,14 @@ from apps.questions.models import (
     Status,
     Topic,
 )
-from apps.questions.selectors import QuestionFilters
+from apps.questions.selectors import QuestionFilters, visible_media
 from apps.questions.services.imports import check_source_url
 
 TEACHER_ATTRIBUTION = EXAMPLES[0]["attribution"]
 
 
-def _library_pictures() -> QuerySet[MediaFile]:
-    return MediaFile.objects.filter(kind=MediaFile.Kind.IMAGE).order_by("name")
+def _library_pictures(user: User) -> QuerySet[MediaFile]:
+    return visible_media(user).filter(kind=MediaFile.Kind.IMAGE).order_by("name")
 
 
 class PictureSelect(forms.Select):
@@ -51,6 +53,7 @@ class PictureSelect(forms.Select):
             option["attrs"] |= {
                 "data-address": picture.file.url,
                 "data-text": picture.alternative_text,
+                "data-name": picture.name,
             }
         return option
 
@@ -135,10 +138,16 @@ class QuestionForm(forms.ModelForm):
             f"questions : « {TEACHER_ATTRIBUTION} ».",
         }
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, editor: User, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        if "image" in self.fields:
-            self.fields["image"].queryset = _library_pictures()  # type: ignore[attr-defined]
+        for field in self.fields.values():
+            if isinstance(field.widget, PictureSelect) and not isinstance(
+                field.widget, TopicSelect
+            ):
+                field.queryset = _library_pictures(editor)  # type: ignore[attr-defined]
+        self.fields["audio"].queryset = visible_media(editor).filter(  # type: ignore[attr-defined]
+            kind=MediaFile.Kind.AUDIO
+        )
         if self.kind is not Kind.TEXTE:
             del self.fields["strict_accents"]
         if self.instance.pk:
@@ -212,7 +221,7 @@ class QuestionForm(forms.ModelForm):
 
 def _picture_field(number: int) -> forms.ModelChoiceField:
     return forms.ModelChoiceField(
-        label=f"Image {number}", queryset=_library_pictures(), widget=PictureSelect
+        label=f"Image {number}", queryset=MediaFile.objects.none(), widget=PictureSelect
     )
 
 
@@ -376,6 +385,15 @@ class QuestionFilterForm(forms.Form):
     source = forms.ModelChoiceField(
         label="Source", required=False, queryset=Source.objects.all(), empty_label="Toutes"
     )
+    collection = forms.ChoiceField(
+        label="Espace",
+        required=False,
+        choices=[
+            ("", "Tous"),
+            (Collection.OFFICIAL.value, "Questions officielles"),
+            (Collection.TEACHER.value, "Mes questions"),
+        ],
+    )
 
     def filters(self) -> QuestionFilters:
         """An invalid value in the address is ignored."""
@@ -390,6 +408,12 @@ class TopicForm(forms.ModelForm):
         model = Topic
         fields = ["name", "is_active", "image"]
         widgets = {"image": PictureSelect}
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Every visitor sees the illustration of a topic.
+        shared = MediaFile.objects.filter(is_shared=True, kind=MediaFile.Kind.IMAGE)
+        self.fields["image"].queryset = shared.order_by("name")  # type: ignore[attr-defined]
 
     def clean_name(self) -> str:
         return clean_text(self.cleaned_data["name"])

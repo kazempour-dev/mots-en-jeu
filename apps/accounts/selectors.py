@@ -6,7 +6,7 @@ from apps.accounts.tokens import hash_token
 
 
 def list_users() -> QuerySet[User]:
-    return User.objects.order_by("-is_active", "name", "email")
+    return User.objects.filter(erased_at=None).order_by("-is_active", "name", "email")
 
 
 def list_pending_invitations() -> QuerySet[Invitation]:

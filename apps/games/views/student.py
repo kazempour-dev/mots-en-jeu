@@ -93,7 +93,7 @@ def report(request: HttpRequest, game_id: uuid.UUID) -> JsonResponse:
     if is_exceeded(REPORTS_PER_PLAYER, str(player.pk)):
         return JsonResponse({"message": "Tu as déjà envoyé plusieurs signalements."}, status=429)
     position = request.POST.get("question", "")
-    comment = request.POST.get("comment", "").replace("\0", "").strip()[:500]
+    comment = request.POST.get("comment", "").strip()[:500]
     try:
         report_game_question(
             player, position=int(position) if position.isdecimal() else 0, comment=comment

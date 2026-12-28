@@ -10,7 +10,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt
+from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt, take_turn
 from apps.practice.domain.run import Run, read_answer
 from apps.practice.forms import StartForm
 from apps.practice.selectors import draw_questions, find_question
@@ -22,6 +22,10 @@ from apps.questions.services.questions import report_error
 
 SESSION_KEY = "practice"
 # A whole school may share one address.
+# Each answer shows a solution. These limits are far above what a class does, and slow down
+# somebody who copies the whole bank.
+ANSWERS_PER_BROWSER = RateLimit("practice-answers", 150, 60 * 60)
+ANSWERS_PER_ADDRESS = RateLimit("practice-answers-address", 2000, 60 * 60)
 REPORTS_PER_ADDRESS = RateLimit("practice-report", 100, 10 * 60)
 
 
@@ -32,7 +36,8 @@ def choose(request: HttpRequest) -> HttpResponse:
     level = data.get("niveau", "")
     if level not in Level.values:
         return render(request, "practice/choose_level.html", {"levels": Level.values})
-    form = StartForm(request.POST or None, level=level)
+    # A link such as the one at the end of a game may name a topic.
+    form = StartForm(request.POST or None, level=level, initial={"topic": data.get("theme")})
     if form.is_valid():
         count = form.cleaned_data["count"]
         questions = draw_questions(level, form.cleaned_data["topic"], count)
@@ -63,6 +68,11 @@ def question(request: HttpRequest) -> HttpResponse:
     if request.method == "POST" and _is_for(request, run) and not run.is_answered:
         given = read_answer(request.POST.get("answer", ""), draft, run.words)
         if given:
+            browser = request.session.session_key or ""
+            address = client_address(request)
+            within = take_turn(ANSWERS_PER_BROWSER, browser)
+            if not take_turn(ANSWERS_PER_ADDRESS, address) or not within:
+                return render(request, "practice/pause.html", status=429)
             run.save_answer(given)
         else:
             error = "Place tous les mots." if draft.kind is Kind.ORDRE else "Donne une réponse."

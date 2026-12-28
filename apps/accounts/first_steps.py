@@ -10,6 +10,46 @@ from apps.quizzes.selectors import playable_items
 
 
 @dataclass(frozen=True)
+class TourStep:
+    title: str
+    text: str
+    # A picture of the help page, in `static/img/aide/`.
+    picture: str
+
+
+TOUR = (
+    TourStep(
+        "Préparez un quiz",
+        "Donnez un titre, choisissez un niveau et un thème, puis cochez les questions. "
+        "Vous pouvez aussi écrire les vôtres.",
+        "quiz-questions",
+    ),
+    TourStep(
+        "Testez-le sans élèves",
+        "Vous voyez le grand écran et le téléphone d'un élève, côte à côte. "
+        "Rien n'apparaît dans les rapports.",
+        "essai",
+    ),
+    TourStep(
+        "Lancez la partie",
+        "Choisissez un mode, puis affichez le code au grand écran. Les élèves entrent avec leur "
+        "téléphone, sans compte et sans nom de famille.",
+        "salon",
+    ),
+    TourStep(
+        "Lisez le rapport",
+        "Il montre ce qu'il faut reprendre en classe et prépare un quiz de révision en un clic.",
+        "rapport",
+    ),
+    TourStep(
+        "Ajoutez vos questions",
+        "Un exemple et un aperçu vous guident. Vos questions restent privées.",
+        "question",
+    ),
+)
+
+
+@dataclass(frozen=True)
 class FirstSteps:
     has_classroom: bool
     # The latest quiz that can be played.

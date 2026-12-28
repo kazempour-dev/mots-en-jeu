@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Confirmer mon compte{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Confirmer mon compte</h1>
+<p>Adresse e-mail : <strong>{{ asked.email }}</strong><br>Nom public : <strong>{{ asked.public_name }}</strong></p>
+<p>Écrivez le mot de passe que vous avez choisi à l'inscription. Si vous n'avez rien demandé, fermez cette page.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Confirmer mon compte</button>
+</form>
+{% endblock %}

@@ -37,12 +37,16 @@ def reaction_sent(game_id: int, reaction: str) -> None:
 
 
 def _send_state(game_id: int) -> None:
-    from apps.games.selectors import public_state
+    from apps.games.selectors import personal_states, public_state
 
     # Computed once here, instead of once per connected player.
-    event = {"type": "game.state", "public": public_state(game_id)}
-    _send(players_group(game_id), event)
+    public = public_state(game_id)
+    event = {"type": "game.state", "public": public}
     _send(hosts_group(game_id), event)
+    personal = personal_states(game_id, public["state"], public["position"])
+    # The messages between processes only accept text as keys.
+    event["players"] = {str(player_id): state for player_id, state in personal.items()}
+    _send(players_group(game_id), event)
 
 
 def _send(group: str, event: Mapping[str, Any]) -> None:

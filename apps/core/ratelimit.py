@@ -1,4 +1,4 @@
-"""Count failed attempts in Redis, without storing the identity in clear."""
+"""Count attempts in Redis, without storing the identity in clear."""
 
 from dataclasses import dataclass
 
@@ -21,14 +21,24 @@ def is_exceeded(limit: RateLimit, identity: str) -> bool:
 
 
 def record_attempt(limit: RateLimit, identity: str) -> None:
+    _count(limit, identity)
+
+
+def take_turn(limit: RateLimit, identity: str) -> bool:
+    """Count this request and say whether it is within the limit, in one step."""
+    return _count(limit, identity) <= limit.max_attempts
+
+
+def _count(limit: RateLimit, identity: str) -> int:
     key = _key(limit, identity)
     if cache.add(key, 1, limit.window_seconds):
-        return
+        return 1
     try:
-        cache.incr(key)
+        return int(cache.incr(key))
     except ValueError:
         # The window ended between the two commands, so a new one starts.
         cache.set(key, 1, limit.window_seconds)
+        return 1
 
 
 def client_address(request: HttpRequest) -> str:

@@ -1,0 +1,19 @@
+.certificate-form { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.certificate { max-width: 60rem; margin: var(--space-4) auto; padding: clamp(1.5rem, 5vw, 4rem); border: 6px solid var(--petrol); border-radius: var(--radius); background: #fff; text-align: center; }
+.certificate p { margin: 0 0 var(--space-3); }
+.certificate h2 { margin: 0; font-size: clamp(2.2rem, 7vw, 4rem); }
+.certificate__site { color: var(--petrol); font-weight: 700; }
+.certificate__title { font-size: 1.5rem; font-weight: 600; }
+.certificate__name { padding-bottom: 0.2em; border-bottom: 3px solid var(--yellow); font-size: clamp(1.6rem, 5vw, 2.8rem); font-weight: 800; overflow-wrap: anywhere; }
+.certificate__sign { width: 16rem; max-width: 100%; margin: 4rem 0 0 auto !important; border-top: 1px solid var(--ink); }
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: none; }
+  .site-header, .site-footer, .skip-link, .no-print, .messages { display: none; }
+  .page { max-width: none; padding: 0; }
+  .certificate { margin: 0; }
+}
+
+.poster img { width: min(100%, 21rem); height: auto; }
+.poster p:not(.certificate__site) { font-size: 1.4rem; }

@@ -1,0 +1,2 @@
+{# Needs `reports`. #}
+<ul>{% for report in reports %}<li>{{ report.get_reason_display }}{% if report.text %} : {{ report.text }}{% endif %} – {{ report.reporter.community_name }}, le {{ report.created_at|date:"j F Y" }}{% if report.outcome %} ({{ report.get_outcome_display|lower }}){% endif %}</li>{% endfor %}</ul>

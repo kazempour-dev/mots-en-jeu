@@ -1,0 +1,33 @@
+{% extends "play_base.html" %}
+{% load static french %}
+{% block title %}Question de la communauté{% endblock %}
+{% block main_class %}page page--question{% endblock %}
+{% block scripts %}{% if not given %}<script type="module" src="{% static 'js/practice.js' %}"></script>{% endif %}{% endblock %}
+{% block content %}
+{% include "community/_label.html" %}
+<p class="topic">{{ content.level }} · {{ content.topic.name }}</p>
+{% if given %}
+  <div class="verdict" data-kind="{% if quality == 1 %}right{% elif quality %}almost{% else %}wrong{% endif %}">
+    <span class="verdict__icon" aria-hidden="true">{% if quality == 1 %}✓{% elif quality %}≈{% else %}✕{% endif %}</span>
+    <div><h1>{% if quality == 1 %}Juste{% elif quality %}Presque juste{% else %}Faux{% endif %}</h1>{% if quality == 0.5 %}<p>Attention aux accents</p>{% endif %}</div>
+  </div>
+  <div class="solution">
+    <p>{{ draft.statement|trous }}</p>
+    <p>Ta réponse : <strong>{{ given.text }}</strong></p>
+    {% if quality != 1 %}<p>Bonne réponse : <strong class="solution__answer">{{ draft.readable_solution }}</strong></p>{% endif %}
+    {% if draft.explanation %}<p>{{ draft.explanation }}</p>{% endif %}
+  </div>
+  <div class="toolbar">
+    <a class="button button--large" href="{% url 'community:practice' %}?niveau={{ content.level }}&amp;apres={{ item.pk }}">Autre question</a>
+    <a href="{% url 'community:item' item.pk %}">Une erreur ? Commenter ou corriger</a>
+  </div>
+{% else %}
+  <h1 class="statement">{{ draft.statement|trous }}</h1>
+  {% if content.image %}<img class="media__image" src="{{ content.image.file.url }}" alt="{{ content.image.alternative_text }}">{% endif %}
+  <form method="post" class="answer-form" novalidate>
+    {% csrf_token %}
+    {% if error %}<p class="answer-form__error" id="answer-error" role="alert">{{ error }}</p>{% endif %}
+    {% include "practice/_answer.html" %}
+  </form>
+{% endif %}
+{% endblock %}

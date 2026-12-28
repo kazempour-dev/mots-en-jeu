@@ -125,10 +125,10 @@ def test_sample_has_one_question_for_each_topic() -> None:
 @pytest.mark.django_db
 def test_pictures_are_loaded_once(teacher: User) -> None:
     first, second = read_catalogue()[:2]
-    # The name is taken by a teacher: their file stays as it is.
+    # A teacher has a private file with the same name: both stay.
     add_file(teacher, "image", make_image(), name=first.name)
     call_command("load_pictures")
-    assert MediaFile.objects.count() == len(read_catalogue())
+    assert MediaFile.objects.filter(is_shared=True).count() == len(read_catalogue())
     MediaFile.objects.filter(name=second.name).update(alternative_text="Ancien texte")
     assert load_pictures() == 0
 
@@ -136,11 +136,11 @@ def test_pictures_are_loaded_once(teacher: User) -> None:
     assert picture.alternative_text == second.description
     assert re.fullmatch(r"[0-9a-f]{32}\.svg", picture.file.name)
     assert picture.author == "OpenMoji"
-    assert MediaFile.objects.get(name=first.name).alternative_text == "Image test"
+    assert MediaFile.objects.get(uploaded_by=teacher).alternative_text == "Image test"
 
 
 @pytest.mark.django_db
-def test_a_question_without_image_shows_its_topic(teacher: User) -> None:
+def test_a_question_without_image_shows_its_topic(teacher: User, admin_user: User) -> None:
     load_pictures()
     topic = Topic.objects.get(name="Négation")
     question = make_question(teacher)
@@ -151,7 +151,7 @@ def test_a_question_without_image_shows_its_topic(teacher: User) -> None:
     question.image = chosen
     assert question.visual == chosen
     with pytest.raises(BusinessError, match="un thème"):
-        delete_media(MediaFile.objects.get(name="thème : Négation"))
+        delete_media(MediaFile.objects.get(name="thème : Négation"), user=admin_user)
     # A choice made by a person is kept.
     Topic.objects.filter(pk=topic.pk).update(image=chosen)
     load_pictures()
@@ -188,7 +188,7 @@ def test_import_finds_the_pictures(admin_user: User) -> None:
     content = make_csv(row, unknown, missing)
     reasons = [
         [reason.description for reason in item.reasons]
-        for item in analyse(csv_file.decode(content)).rejected
+        for item in analyse(csv_file.decode(content), admin_user).rejected
     ]
     assert reasons == [
         ["image : « absente » n'est pas dans la médiathèque."],
@@ -214,7 +214,7 @@ def test_teacher_creates_and_edits_a_picture_question(
         "source": "1",
         "correct_choice": "3",
     } | {f"picture_{n}": str(picture.pk) for n, picture in enumerate(pictures, start=1)}
-    ids = make_question(teacher)
+    ids = make_question(teacher, private=True)
     data |= {"topic": str(ids.topic_id), "source": str(ids.source_id)}
     url = "/questions/nouvelle/qcm_image/"
     assert "Il faut 4 images." in teacher_client.post(url, data | {"picture_4": ""}).text
@@ -227,7 +227,7 @@ def test_teacher_creates_and_edits_a_picture_question(
     edit = teacher_client.get(f"/questions/{question.pk}/modifier/").text
     assert f'<option value="{pictures[3].pk}" selected' in edit
     with pytest.raises(BusinessError, match="utilisé par une question"):
-        delete_media(pictures[0])
+        delete_media(pictures[0], user=teacher)
 
 
 # The live game and practice
@@ -264,7 +264,7 @@ def test_game_keeps_its_pictures(teacher: User) -> None:
     game.quiz.delete()
     Question.objects.all().delete()
     with pytest.raises(BusinessError, match="servi dans une partie"):
-        delete_media(picture)
+        delete_media(picture, user=teacher)
 
 
 @pytest.mark.django_db
@@ -299,5 +299,5 @@ def test_sample_is_credited_with_its_own_licence(client: Client, admin_user: Use
     confirm_import(job.pk, user=admin_user, publish=True)
     page = client.get("/sources-et-licences/").text
     assert "30 questions publiées." in page
-    assert "Licence : CC BY-SA 4.0." in page
+    assert "Licence\u00a0: CC BY-SA 4.0." in page
     assert "Contenu original du site" not in page

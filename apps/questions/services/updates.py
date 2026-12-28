@@ -10,7 +10,8 @@ from django.db import transaction
 
 from apps.questions.domain import csv_file
 from apps.questions.domain.csv_question import ParsedQuestion, parse_question
-from apps.questions.models import MediaFile, Question
+from apps.questions.models import MediaFile
+from apps.questions.selectors import official_questions
 
 
 @dataclass
@@ -36,11 +37,15 @@ def read_questions(data: bytes) -> dict[str, ParsedQuestion]:
 def update_questions(before: bytes, after: bytes) -> UpdateResult:
     """Change the statement, the explanation and the image. Safe to run again."""
     former, result = read_questions(before), UpdateResult()
-    images = {media.name.lower(): media for media in MediaFile.objects.filter(kind="image")}
+    images = {
+        media.name.lower(): media
+        for media in MediaFile.objects.filter(kind="image", is_shared=True)
+    }
     for external_id, new in read_questions(after).items():
         old = former[external_id]
         question = (
-            Question.objects.select_related("image", "source")
+            official_questions()
+            .select_related("image", "source")
             .filter(external_id=external_id, source__name__iexact=new.source)
             .first()
         )
