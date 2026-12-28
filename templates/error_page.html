@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>{% block heading %}{% endblock %}</h1>
+<p>{% block text %}{% endblock %}</p>
+<p><a class="button" href="{% url 'core:home' %}">Retour à l'accueil</a></p>
+{% endblock %}

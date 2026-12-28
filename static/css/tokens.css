@@ -1,30 +1,36 @@
-/* Visual idea: cut paper. Warm paper, plum ink, flat offset shadows, one colour family per topic. */
-@font-face { font-family: Fredoka; src: url("../fonts/fredoka.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Petrol, ink and light paper. Yellow is only an accent. The live game is dark, everything else is light. */
+@font-face { font-family: Outfit; src: url("../fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --ink: #2b1d3a;
-  --ink-soft: #5b4d6b;
-  --blue: #0b6470;
-  --blue-dark: #07464f;
-  --paper: #fffaf0;
-  --surface: #ffffff;
-  --rule: #eadfcb;
-  --border: #857893;
-  --accent: #f2554a;
-  --sun: #ffc83a;
-  --danger: #a3213f;
-  --danger-soft: #fdecef;
-  --success: #17643f;
-  --success-soft: #e0f5e5;
-  --highlight: #ffd34d;
-  --cut: 4px 5px 0 rgb(43 29 58 / 24%);
+  --petrol: #0b5c68;
+  --petrol-deep: #07434c;
+  --petrol-line: #8fbcc2;
+  --petrol-soft: #e3eeee;
+  --ink: #1f1b2e;
+  --ink-soft: #554f66;
+  --paper: #f8f6f1;
+  --card: #ffffff;
+  --rule: #d8d3c7;
+  --border: #77718a;
+  --yellow: #ffc83a;
+  --yellow-soft: #fff3cf;
+  --good: #17643f;
+  --good-soft: #dff2e6;
+  --bad: #a3213f;
+  --bad-soft: #fbe6ea;
 
-  --font: Fredoka, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  /* The letters of the answers, always the same. White text on them passes WCAG AA. */
+  --choice-a: #1f5fa8;
+  --choice-b: #7a3e9d;
+  --choice-c: #a84b00;
+  --choice-d: #1f1b2e;
+
+  --font: Outfit, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --text-s: 0.95rem;
   --text-m: 1.0625rem;
   --text-l: 1.35rem;
   --text-xl: clamp(1.7rem, 1.3rem + 2vw, 2.4rem);
-  --text-xxl: clamp(2rem, 1.3rem + 4vw, 3.6rem);
+  --text-xxl: clamp(2.3rem, 1.4rem + 3.6vw, 4rem);
 
   --space-1: 0.35rem;
   --space-2: 0.7rem;
@@ -32,6 +38,7 @@
   --space-4: 1.6rem;
   --space-5: 2.6rem;
 
-  --radius: 0.9rem;
+  --radius: 12px;
+  --radius-s: 10px;
   --motion: 120ms ease-out;
 }

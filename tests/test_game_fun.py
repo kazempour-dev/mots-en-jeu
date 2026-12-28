@@ -1,4 +1,4 @@
-"""Countdown, avatars, reactions, streaks and moves on the leaderboard."""
+"""Countdown, first letters, reactions, streaks and moves on the leaderboard."""
 
 import asyncio
 import json
@@ -13,26 +13,24 @@ from pytest_django import Settings
 
 from apps.accounts.models import User
 from apps.games import clock
-from apps.games.domain.fun import Avatar, Reaction, least_used, streak
+from apps.games.domain.fun import TILE_COLOURS, Reaction, colour_of, streak
 from apps.games.domain.states import Action, InvalidTransition
 from apps.games.models import Game, GameQuestion, Player
 from apps.games.selectors import host_info, personal_state, public_state
-from apps.games.services import hosting, playing
-from apps.questions.domain.themes import THEME_COUNT, theme_of
+from apps.games.services import hosting
 from tests.factories import add_player, create_references, make_game
 from tests.test_game_live import as_host, as_player, session_of
 from tests.test_game_services import answer, command, refusal
 
 
-def test_avatars_are_shared_out() -> None:
-    assert len(Avatar) == 24
-    assert len(least_used([])) == 24
-    assert least_used([avatar for avatar in Avatar if avatar != "loup"]) == [Avatar.LOUP]
+def test_neighbours_have_different_colours() -> None:
+    assert len({colour_of(player) for player in range(100, 100 + TILE_COLOURS)}) == TILE_COLOURS
+    css = Path("static/css/live.css").read_text()
+    # The first colour is the default one.
+    assert css.count(".tile[data-colour=") == TILE_COLOURS - 1
 
 
 def test_every_drawing_exists() -> None:
-    for name in Avatar:
-        assert Path(f"static/img/avatars/{name}.svg").read_text().startswith("<svg")
     for reaction in Reaction:
         assert Path(f"static/img/reactions/{reaction}.svg").read_text().startswith("<svg")
 
@@ -42,11 +40,6 @@ def test_every_drawing_exists() -> None:
 )
 def test_streak(qualities: list[float], expected: int) -> None:
     assert streak(qualities) == expected
-
-
-def test_a_topic_keeps_its_colours() -> None:
-    assert theme_of("Passé composé") == theme_of("Passé composé")
-    assert {theme_of(f"Thème {n}") for n in range(200)} == set(range(THEME_COUNT))
 
 
 @pytest.fixture
@@ -64,6 +57,7 @@ def test_nothing_of_the_question_leaves_during_the_countdown(
     state = public_state(game.pk)
     assert state["question"] is None
     assert "secret" not in json.dumps(state, ensure_ascii=False)
+    assert list(state["countdown"]) == ["opens_at"]
     assert state["countdown"]["opens_at"] - state["server_time"] <= 3000
     # A guess, sent before the question is visible, does not count.
     assert refusal(lambda: answer(player, 2)) == "answer_too_early"
@@ -110,7 +104,7 @@ def test_leaderboard_shows_who_moved(teacher: User) -> None:
     assert (rows["Bob"]["previous_rank"], rows["Bob"]["rank"]) == (2, 1)
     assert (rows["Alice"]["previous_rank"], rows["Alice"]["rank"]) == (1, 2)
     assert rows["Bob"]["previous_score"] == 0
-    assert rows["Bob"]["avatar"].endswith(".svg")
+    assert rows["Bob"]["colour"] == colour_of(bob.pk)
 
 
 @pytest.mark.django_db
@@ -128,15 +122,13 @@ def test_streak_is_shown_but_gives_no_points(teacher: User) -> None:
 
 
 @pytest.mark.django_db
-def test_avatar_only_changes_in_the_lobby(teacher: User) -> None:
+def test_the_label_of_a_question_names_its_level_and_topic(teacher: User) -> None:
     game = make_game(teacher)
     player, _ = add_player(game, "Alice")
-    playing.choose_avatar(player, Avatar.CACTUS)
-    assert "cactus" in host_info(game.pk)["players"][0]["avatar"]
+    assert host_info(game.pk)["players"][0]["colour"] == colour_of(player.pk)
     command(game, Action.START)
-    playing.choose_avatar(player, Avatar.LION)
-    player.refresh_from_db()
-    assert player.avatar == Avatar.CACTUS
+    question = public_state(game.pk)["question"]
+    assert (question["level"], question["topic"]) == ("A1", "Articles")
 
 
 @pytest.fixture
@@ -161,17 +153,6 @@ async def test_reactions_reach_the_big_screen_only(lobby: tuple[Game, str, str])
         await alice.send("reaction.send", reaction="<b>insulte</b>")
         await alice.next("error", code="invalid_message")
         assert "reaction" not in [message["type"] for message in alice.received]
-
-
-@pytest.mark.asyncio
-async def test_avatar_choice_is_confirmed(lobby: tuple[Game, str, str]) -> None:
-    game, session, token = lobby
-    async with as_host(game, session) as host, as_player(game, token) as alice:
-        await host.next("host")
-        await alice.next("state")
-        await alice.send("avatar.choose", avatar="robot")
-        assert (await alice.next("state"))["me"]["avatar"] == "robot"
-        assert "robot" in (await host.next("host"))["players"][0]["avatar"]
 
 
 @pytest.mark.asyncio

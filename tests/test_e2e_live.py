@@ -218,13 +218,12 @@ def test_full_game(contexts: list[BrowserContext], teacher: User, quiz: Quiz) ->
 
 
 def transferred_bytes(page: Page) -> int:
-    """Uncompressed weight of the page, without the avatars, which the specification excludes."""
+    """Uncompressed weight of the page."""
     page.reload()
     page.wait_for_load_state("networkidle")
     script = """performance.getEntriesByType('resource')
-        .map((item) => [new URL(item.name).pathname, item.decodedBodySize])"""
-    sizes = {path: size for path, size in page.evaluate(script) if "/avatars/" not in path}
-    return int(sum(sizes.values()))
+        .reduce((sum, item) => sum + item.decodedBodySize, 0)"""
+    return int(page.evaluate(script))
 
 
 def test_teacher_removes_a_player_and_ends(
@@ -275,6 +274,8 @@ def test_quiz_pages(contexts: list[BrowserContext], teacher: User, quiz: Quiz) -
     expect(page.get_by_text("Partagé avec : Collegue Test.")).to_be_visible()
 
     page.goto("/rejoindre/")
+    page.get_by_role("button", name="Rejoindre").click()
+    expect(page.get_by_role("alert")).to_have_text("Entre le code à 6 chiffres.")
     page.get_by_label("Code PIN de la partie").fill("12")
     page.get_by_role("button", name="Rejoindre").click()
     expect(page.get_by_role("alert")).to_contain_text("Aucune partie n'a ce code.")
@@ -283,7 +284,7 @@ def test_quiz_pages(contexts: list[BrowserContext], teacher: User, quiz: Quiz) -
     game = create_game(quiz, teacher=teacher)
     page.goto(f"/rejoindre/{game.pin}/")
     expect(page.get_by_label("Ton nom de joueur")).to_have_accessible_description(
-        re.compile("Prénom ou pseudonyme. N'écrivez pas votre nom de famille.")
+        re.compile("Prénom ou pseudonyme. N'écris pas ton nom de famille.")
     )
     check_page(page, "rejoindre")
 
@@ -495,7 +496,7 @@ def launch(host: Page, teacher: User, quiz: Quiz) -> str:
 
 
 def test_the_show(contexts: list[BrowserContext], teacher: User, transactional_db: None) -> None:
-    """Avatars, reactions, countdown, sounds, moves on the leaderboard and podium."""
+    """First letters, reactions, countdown, sounds, moves on the leaderboard and podium."""
     create_references()
     questions = [
         make_question(teacher, status=Status.PUBLISHED, statement=f"Question {n}", time_limit=60)
@@ -506,9 +507,8 @@ def test_the_show(contexts: list[BrowserContext], teacher: User, transactional_d
     join(alice, pin, "Alice")
     join(bob, pin, "Bob")
 
-    alice.get_by_role("button", name="cactus").click()
-    expect(alice.get_by_role("button", name="cactus")).to_have_attribute("aria-pressed", "true")
-    expect(host.locator('#players img[src*="cactus"]')).to_be_visible()
+    expect(host.locator('#players .tile[data-letter="B"]')).to_be_visible()
+    expect(alice.locator('.live-header .tile[data-letter="A"]')).to_be_visible()
     # Sent again until one is seen: the big screen shows an emoji for a short time.
     alice.get_by_role("button", name="Bravo").click()
     expect(host.locator("#flying img")).to_be_attached()

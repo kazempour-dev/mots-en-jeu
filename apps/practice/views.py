@@ -15,7 +15,6 @@ from apps.practice.domain.run import Run, read_answer
 from apps.practice.forms import StartForm
 from apps.practice.selectors import draw_questions, find_question
 from apps.questions.domain.drafts import Kind
-from apps.questions.domain.themes import theme_of
 from apps.questions.domain.word_order import shuffle_words
 from apps.questions.forms import ErrorReportForm
 from apps.questions.models import Level, Question
@@ -75,7 +74,6 @@ def question(request: HttpRequest) -> HttpResponse:
         "question": current,
         "draft": draft,
         "error": error,
-        "theme": theme_of(current.topic.name),
         "quality": run.qualities[run.current] if run.is_answered else None,
         "form": ErrorReportForm(),
     }

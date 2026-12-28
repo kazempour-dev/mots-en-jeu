@@ -171,7 +171,7 @@ def test_guide_shows_the_address_of_the_site(teacher_client: Client, settings: S
 
 def test_order_question_starts_with_its_instruction(teacher_client: Client) -> None:
     page = teacher_client.get("/questions/nouvelle/ordre/").text
-    assert "Remettez les mots dans le bon ordre.</textarea>" in page
+    assert "Remets les mots dans le bon ordre.</textarea>" in page
 
 
 def test_questions_with_the_same_statement_can_be_told_apart(
@@ -179,7 +179,7 @@ def test_questions_with_the_same_statement_can_be_told_apart(
 ) -> None:
     order: dict[str, Any] = {
         "kind": Kind.ORDRE,
-        "statement": "Remettez les mots dans le bon ordre.",
+        "statement": "Remets les mots dans le bon ordre.",
         "choices": (),
         "correct_choice": None,
         "answers": ("Je", "suis", "ici."),
@@ -197,4 +197,4 @@ def test_questions_with_the_same_statement_can_be_told_apart(
     game.refresh_from_db()
     hosting.run_command(game.pk, Action.CLOSE, seen_version=game.state_version)
     label = build_report(Game.objects.all()).questions[0].label
-    assert label == "Remettez les mots dans le bon ordre\u00a0: Je suis ici."
+    assert label == "Remets les mots dans le bon ordre\u00a0: Je suis ici."

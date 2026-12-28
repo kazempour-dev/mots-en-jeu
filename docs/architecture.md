@@ -118,7 +118,7 @@ erDiagram
 | GameQuestion | position, full copy of the question (words already shuffled for `ordre`), image, audio, original question (nullable), opened at (end of the countdown), announced at, deadline, closed at, closing reason |
 | ChoicePicture | game question, position, image: the choices of a `qcm_image` |
 | Team | game, position, score |
-| Player | game, team, nickname, normalised nickname, avatar, token hash, score, removed date, joined at |
+| Player | game, team, nickname, normalised nickname, avatar (unused), token hash, score, removed date, joined at |
 | Participation | game question, player, connected at opening, quality, points, feedback. Ranks are computed from scores |
 | Answer | participation, submitted value, received at, elapsed milliseconds |
 | SiteSettings | site name, person in charge, contact, address of the source code, host, email service, legal texts, three weights, retention days |

@@ -3,16 +3,17 @@ import { countUp, fly, isCalm, throwConfetti } from "./effects.js";
 import {
   Countdown,
   create,
+  createTile,
   drawChoice,
   drawImage,
   drawPicture,
   hasChoices,
   plural,
   setField,
-  setMood,
-  setTheme,
+  setStatement,
   showScreen,
   showStatus,
+  showTopic,
   Timer,
 } from "./screen.js";
 import {
@@ -85,13 +86,13 @@ function render(data) {
   if (isNew) root.classList.toggle("is-resumed", isResumed);
   state = data;
   document.body.dataset.state = data.state;
-  setTheme(data.question?.theme ?? data.countdown?.theme);
+  showTopic(data.question);
   countdown.stop();
   if (isNew) message.textContent = "";
   setField("progress", `Question ${data.position} sur ${data.question_count}`);
   document.querySelector("#end").hidden = data.state === "FINISHED";
   document.querySelector("#header-pin").hidden = ["LOBBY", "FINISHED"].includes(data.state);
-  if (data.question) setField("statement", data.question.statement);
+  if (data.question) setStatement(data.question.statement, findFilling(data));
   if (data.state === "QUESTION_OPEN" && data.question) renderQuestion(data.question);
   else timer.stop();
   if (data.solution) renderSolution(data);
@@ -105,37 +106,36 @@ function render(data) {
   if (isShown) announce(data, isResumed);
 }
 
-// The mood of the mascot and the sounds of each new screen.
+// The word that completes the sentence, once the question is closed.
+function findFilling({ question, solution }) {
+  if (!solution || question.type === "qcm_image" || question.type === "ordre") return "";
+  return question.type === "texte" ? solution.text.split(" ou ")[0] : solution.text;
+}
+
+// The sounds and the confetti of each new screen.
 function announce({ state: name, question, solution }, isResumed) {
   planned.forEach(clearTimeout);
   planned = [];
-  const plan = (action, delay) => planned.push(setTimeout(action, isResumed ? 0 : delay));
+  if (isResumed) return;
+  const plan = (action, delay) => planned.push(setTimeout(action, delay));
   if (name === "QUESTION_OPEN") {
-    setMood(question ? "thinking" : "waiting");
     if (question && !question.audio) sounds.go();
   } else if (name === "QUESTION_CLOSED") {
     const answers = solution.distribution.reduce((sum, count) => sum + count, 0);
     const right = solution.distribution[hasChoices(question) ? solution.correct_choice - 1 : 0];
     const isGood = answers > 0 && right * 2 >= answers;
-    if (!isResumed) sounds.suspense();
-    plan(() => {
-      setMood(isGood ? "happy" : "sad");
-      if (!isResumed) sounds[isGood ? "right" : "wrong"]();
-    }, 1250);
+    sounds.suspense();
+    plan(sounds[isGood ? "right" : "wrong"], 1250);
   } else if (name === "LEADERBOARD") {
-    setMood("happy");
-    if (!isResumed) plan(sounds.move, 900);
+    plan(sounds.move, 900);
   } else if (name === "FINISHED") {
-    setMood("celebrating");
-    setTheme(2);
-    if (isResumed) return;
     const places = document.querySelector("#podium").children.length;
     PODIUM_DELAYS.slice(0, places).forEach((delay, place) => plan(() => sounds.step(place), delay));
     if (places) {
       plan(sounds.fanfare, PODIUM_DELAYS[0] + 350);
       throwConfetti(40, PODIUM_DELAYS[0] + 200);
     }
-  } else setMood("waiting");
+  }
 }
 
 function showReaction(name) {
@@ -162,6 +162,9 @@ function renderQuestion(question) {
 }
 
 function renderSolution({ question, solution }) {
+  // With choices, the right row says it already.
+  const line = document.querySelector("#host-solution");
+  line.classList.toggle("visually-hidden", hasChoices(question));
   setField("solution", solution.text);
   setField("explanation", solution.explanation);
   const isChoice = hasChoices(question);
@@ -174,18 +177,18 @@ function renderSolution({ question, solution }) {
   const bars = document.querySelector("#bars");
   if (bars.dataset.version === String(state.version)) return;
   bars.dataset.version = state.version;
-  bars.style.setProperty("--bars", labels.length);
+  bars.classList.toggle("bars--plain", !isChoice);
   bars.replaceChildren(
     ...labels.map((label, index) => {
       const count = solution.distribution[index];
       const bar = create("span", { className: "bar__fill" });
-      const height = `scaleY(${Math.max(0.02, count / most)})`;
-      bar.style.transform = height;
+      const width = `scaleX(${count / most})`;
+      bar.style.transform = width;
       if (!isCalm() && !root.classList.contains("is-resumed")) {
-        bar.animate([{ transform: "scaleY(0.02)" }, { transform: height }], {
-          duration: 600,
-          delay: 1400,
-          easing: "cubic-bezier(0.2, 0.9, 0.3, 1.1)",
+        bar.animate([{ transform: "scaleX(0)" }, { transform: width }], {
+          duration: 700,
+          delay: 1350,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
           fill: "backwards",
         });
       }
@@ -193,16 +196,17 @@ function renderSolution({ question, solution }) {
       const letter = isChoice
         ? [create("span", { text: LETTERS[index], className: "answer__letter" })]
         : [];
-      const mark = isCorrect ? "✓ " : "";
       const picture = isPicture ? [drawPicture(question.choices[index], "bar__picture")] : [];
+      const tick = isCorrect ? [create("span", { text: "✓", className: "bar__tick" })] : [];
       return create("li", { className: isCorrect ? "bar bar--correct" : "bar" }, [
-        create("strong", { text: count }),
-        create("span", { className: "bar__track" }, [bar]),
+        ...letter,
         create("span", { className: "bar__label" }, [
-          ...letter,
-          create("span", { text: mark + label }),
+          ...(label ? [create("span", { text: label })] : []),
           ...picture,
+          ...tick,
         ]),
+        create("span", { className: "bar__track" }, [bar]),
+        create("strong", { text: count }),
       ]);
     }),
   );
@@ -230,10 +234,10 @@ function renderRankings({ state: name, leaderboard, teams, position }, isResumed
 
 function renderPodium(rows) {
   document.querySelector("#podium").replaceChildren(
-    ...rows.map(({ rank, nickname, name, avatar, score }) =>
+    ...rows.map(({ rank, nickname, name, colour, score }) =>
       create("li", { className: "place", "data-rank": rank }, [
         create("div", { className: "hero" }, [
-          ...(avatar ? [create("img", { src: avatar, alt: "" })] : []),
+          ...(nickname ? [createTile(nickname, colour)] : []),
           create("strong", { text: nickname ?? name }),
           create("span", { text: plural(score, "point") }),
         ]),
@@ -252,7 +256,7 @@ function fillRanking(kind, rows, canMove) {
 }
 
 function createRow(row, canMove) {
-  const { rank, nickname, name, avatar, score } = row;
+  const { rank, nickname, name, colour, score } = row;
   const points = create("strong", { className: "ranking__score", text: plural(score, "point") });
   if (canMove) {
     const write = (value) => plural(value, "point");
@@ -261,7 +265,7 @@ function createRow(row, canMove) {
   const won = canMove ? row.previous_rank - rank : 0;
   return create("li", { "data-rank": rank }, [
     create("span", { text: rank, className: "ranking__rank" }),
-    ...(avatar ? [create("img", { className: "ranking__avatar", src: avatar, alt: "" })] : []),
+    ...(nickname ? [createTile(nickname, colour)] : []),
     create("span", { text: nickname ?? name, className: "ranking__name" }),
     ...(won ? [createMove(won)] : []),
     points,
@@ -331,18 +335,13 @@ function renderPlayers(list) {
   const known = new Map([...players.children].map((item) => [item.dataset.player, item]));
   // Keep existing elements, so that only newcomers are animated.
   players.replaceChildren(
-    ...list.map(({ id, nickname, avatar, team_position: team }) => {
-      if (known.has(String(id))) {
-        const item = known.get(String(id));
-        const image = item.querySelector("img");
-        if (image.getAttribute("src") !== avatar) image.src = avatar;
-        return item;
-      }
+    ...list.map(({ id, nickname, colour, team_position: team }) => {
+      if (known.has(String(id))) return known.get(String(id));
       const button = create("button", {
         type: "button",
         "aria-label": `${nickname}${team ? ` Équipe ${team}` : ""} – retirer de la partie`,
       });
-      button.append(create("img", { src: avatar, alt: "" }), create("span", { text: nickname }));
+      button.append(createTile(nickname, colour), create("span", { text: nickname, className: "players__name" }));
       // The space keeps both words apart for screen readers.
       if (team) button.append(" ", create("small", { text: `Équipe ${team}` }));
       button.addEventListener("click", () => removePlayer(id, nickname));

@@ -348,7 +348,7 @@ class OrdreForm(LinesForm):
             "answers"
         ].help_text = "Un mot par ligne, avec la ponctuation. Un seul ordre doit être possible."
         if not self.initial.get("statement"):
-            self.initial["statement"] = "Remettez les mots dans le bon ordre."
+            self.initial["statement"] = "Remets les mots dans le bon ordre."
 
 
 QUESTION_FORMS: dict[str, type[QuestionForm]] = {

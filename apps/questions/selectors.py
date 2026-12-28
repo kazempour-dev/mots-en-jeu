@@ -31,7 +31,7 @@ def search_questions(
 ) -> QuerySet[Question]:
     questions = Question.objects.all() if among is None else among
     questions = questions.select_related("topic")
-    # The lists show the answer: many questions share a statement such as « Remettez les mots… ».
+    # The lists show the answer: many questions share a statement such as « Remets les mots… ».
     questions = questions.prefetch_related("choices__image", "accepted_answers")
     if text := clean_sentence(filters.text):
         questions = questions.filter(

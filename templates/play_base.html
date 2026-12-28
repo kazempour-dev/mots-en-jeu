@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% load static %}
-{% comment %}Pages of the students outside a game: same page, lively look.{% endcomment %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/show.css' %}">{% endblock %}
-{% block body %} class="play" data-theme="{{ theme|default:0 }}"{% endblock %}
-{% block decor %}{% include "components/decor.html" %}{% endblock %}
+{% comment %}Pages of the students outside a game.{% endcomment %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/answers.css' %}"><link rel="stylesheet" href="{% static 'css/show.css' %}">{% endblock %}
+{% block body %} class="play"{% endblock %}

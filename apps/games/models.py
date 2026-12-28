@@ -5,7 +5,6 @@ from django.db import models
 from django.db.models import F, Q
 
 from apps.classrooms.models import Classroom
-from apps.games.domain.fun import Avatar
 from apps.games.domain.nicknames import MAX_LENGTH
 from apps.games.domain.scoring import Weights
 from apps.games.domain.states import State
@@ -196,9 +195,9 @@ class Player(models.Model):
     team = models.ForeignKey(Team, on_delete=models.CASCADE, null=True, related_name="players")
     nickname = models.CharField(max_length=MAX_LENGTH)
     nickname_key = models.CharField(max_length=MAX_LENGTH * 3)
-    avatar = models.CharField(
-        max_length=20, choices=[(item.value, item.label) for item in Avatar], default=Avatar.RENARD
-    )
+    # No longer used: players now have the first letter of their name. The column stays for one
+    # release, so that the previous version still works if the server has to go back to it.
+    avatar = models.CharField(max_length=20, default="renard")
     token_hash = models.CharField(max_length=64, unique=True)
     score = models.PositiveIntegerField(default=0)
     joined_at = models.DateTimeField(auto_now_add=True)

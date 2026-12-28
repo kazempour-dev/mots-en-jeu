@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="{% static 'css/live.css' %}">
   {% block scripts %}{% endblock %}
 </head>
-<body class="live play {% block body_class %}{% endblock %}" data-theme="0">
-  {% include "components/decor.html" %}
+<body class="live {% block body_class %}{% endblock %}">
+  <div class="timer" aria-hidden="true"><div class="timer__bar" id="timer-bar"></div></div>
   <header class="live-header">
     {% block header %}{% endblock %}
     <p class="connection" id="connection" role="status">Connexion…</p>
@@ -21,12 +21,11 @@
   <noscript><p class="notice">Cette page a besoin de JavaScript.</p></noscript>
   <main id="game" data-game="{{ game.public_id }}">
     <section class="countdown" data-screen="countdown" hidden>
-      <p class="progress chip" data-field="progress"></p>
+      <p class="progress" data-field="progress"></p>
       <h1 tabindex="-1">Prépare-toi !</h1>
-      <div class="countdown__blob" id="countdown" aria-hidden="true"></div>
+      <div class="countdown__number" id="countdown" aria-hidden="true"></div>
     </section>
     {% block screens %}{% endblock %}
-    {% include "components/mascot.html" with mood="waiting" %}
   </main>
 </body>
 </html>

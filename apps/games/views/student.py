@@ -13,7 +13,7 @@ from apps.core.errors import BusinessError
 from apps.core.middleware import allow_own_frame
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt
 from apps.games.consumers import PLAYER_COOKIE
-from apps.games.domain.fun import Avatar, Reaction
+from apps.games.domain.fun import Reaction, colour_of
 from apps.games.models import Game, Player
 from apps.games.selectors import find_open_game, find_player
 from apps.games.services.playing import join_game, report_game_question
@@ -24,6 +24,7 @@ PIN_PER_BROWSER = RateLimit("pin-browser", 10, 60)
 PIN_PER_ADDRESS = RateLimit("pin-address", 300, 10 * 60)
 REPORTS_PER_PLAYER = RateLimit("report-player", 5, 10 * 60)
 
+EMPTY_PIN = "Entre le code à 6 chiffres."
 WRONG_PIN = "Aucune partie n'a ce code. Vérifie les 6 chiffres."
 TOO_MANY = "Trop d'essais. Attends une minute, puis réessaie."
 
@@ -35,6 +36,8 @@ def enter_pin(request: HttpRequest) -> HttpResponse:
     if request.method == "GET":
         return render(request, "games/pin.html")
     pin = "".join(request.POST.get("pin", "").split())
+    if not pin:
+        return render(request, "games/pin.html", {"error": EMPTY_PIN})
     game, error = _look_up(request, pin)
     if game is None:
         context = {"error": error, "pin": pin[:6]}
@@ -74,8 +77,7 @@ def play(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     context = {
         "game": player.game,
         "player": player,
-        "avatar_path": f"img/avatars/{player.avatar}.svg",
-        "avatars": list(Avatar),
+        "colour": colour_of(player.pk),
         "reactions": list(Reaction),
     }
     response = render(request, "games/play.html", context)

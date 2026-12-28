@@ -1,6 +1,6 @@
 {% extends "play_base.html" %}
 {% block title %}Bilan{% endblock %}
-{% block main_class %}page page--narrow page--center{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
 {% block content %}
 <h1>Bilan de ton entraînement</h1>
 {% if run.qualities %}
@@ -9,7 +9,6 @@
     <li><strong>{{ almost }}</strong> avec un accent à revoir</li>
     <li><strong>{{ wrong }}</strong> à revoir</li>
   </ul>
-  {% if run.mistakes %}{% include "components/mascot.html" with mood="happy" %}{% else %}{% include "components/mascot.html" with mood="celebrating" %}{% endif %}
   {% if run.mistakes %}
     <p>Refais tes erreurs : c'est comme ça qu'on progresse.</p>
     <form method="post" action="{% url 'practice:retry' %}" class="form">{% csrf_token %}<button class="button button--large">Refaire mes erreurs ({{ run.mistakes|length }})</button></form>

@@ -2,29 +2,24 @@
 {% load static %}
 {% block scripts %}<script type="module" src="{% static 'js/live/player.js' %}"></script>{% endblock %}
 {% block body_class %}live--player{% endblock %}
-{% block header %}<p class="live-header__name chip"><img id="own-avatar" src="{% static avatar_path %}" alt=""><strong>{{ player.nickname }}</strong> · {% if player.team %}{{ player.team }} · {% endif %}<span id="score"></span></p>{% endblock %}
+{% block header %}<p class="live-header__name"><span class="tile" data-colour="{{ colour }}" data-letter="{{ player.nickname|first|upper }}"></span><strong>{{ player.nickname }}</strong></p>
+<p class="live-header__score" id="score"></p>{% endblock %}
 {% block screens %}
 <section data-screen="lobby" hidden>
-  <img class="big-avatar" id="big-avatar" src="{% static avatar_path %}" alt="">
+  <div class="lobby-hello"><span class="tile lobby-tile" data-colour="{{ colour }}" data-letter="{{ player.nickname|first|upper }}"></span>{% include "components/mascot.html" with mood="waiting" %}</div>
   <h1 tabindex="-1">C'est bon, tu es dans la partie !</h1>
   {% if player.team %}<p>Tu joues dans l'<strong>{{ player.team|lower }}</strong>.</p>{% endif %}
   <p>Regarde le grand écran. La partie commence bientôt.</p>
   <h2 id="reactions-title">Fais signe à la classe</h2>
-  <div class="pick pick--reactions" role="group" aria-labelledby="reactions-title">
+  <div class="reactions" role="group" aria-labelledby="reactions-title">
     {% for reaction in reactions %}<button type="button" data-reaction="{{ reaction }}" aria-label="{{ reaction.label }}">{% with "img/reactions/"|add:reaction|add:".svg" as path %}<img src="{% static path %}" alt="" width="40" height="40">{% endwith %}</button>{% endfor %}
-  </div>
-  <h2 id="avatars-title">Choisis ton avatar</h2>
-  <div class="pick" role="group" aria-labelledby="avatars-title">
-    {% for avatar in avatars %}<button type="button" data-avatar="{{ avatar }}" aria-label="{{ avatar.label }}" aria-pressed="{% if avatar == player.avatar %}true{% else %}false{% endif %}">{% with "img/avatars/"|add:avatar|add:".svg" as path %}<img src="{% static path %}" alt="" width="48" height="48" loading="lazy">{% endwith %}</button>{% endfor %}
   </div>
 </section>
 
 <section class="sequence" data-screen="question" hidden>
-  <p class="progress chip" data-field="progress"></p>
-  <div class="time">
-    <div class="timer" aria-hidden="true"><div class="timer__bar" data-timer-bar></div></div>
-    <b class="clock" aria-hidden="true" data-timer-clock></b>
-    <span class="visually-hidden" data-timer-text></span>
+  <div class="question-meta">
+    <div><p class="topic" data-field="topic"></p><p class="progress" data-field="progress"></p></div>
+    <b class="clock" aria-hidden="true" data-timer-clock></b><span class="visually-hidden" data-timer-text></span>
   </div>
   <h1 tabindex="-1" data-field="statement"></h1>
   <div id="media"></div>
@@ -44,11 +39,9 @@
 </section>
 
 <section data-screen="sent" hidden>
-  <p class="progress chip" data-field="progress"></p>
-  <div class="time">
-    <div class="timer" aria-hidden="true"><div class="timer__bar" data-timer-bar></div></div>
-    <b class="clock" aria-hidden="true" data-timer-clock></b>
-    <span class="visually-hidden" data-timer-text></span>
+  <div class="question-meta">
+    <div><p class="topic" data-field="topic"></p><p class="progress" data-field="progress"></p></div>
+    <b class="clock" aria-hidden="true" data-timer-clock></b><span class="visually-hidden" data-timer-text></span>
   </div>
   <h1 tabindex="-1">Réponse envoyée</h1>
   <p>Ta réponse : <strong data-field="own-answer"></strong></p>
@@ -63,14 +56,15 @@
 
 <section data-screen="result" hidden>
   <div class="suspense" aria-hidden="true"><b>Alors…</b></div>
-  <div class="verdict" id="verdict"><span class="verdict__icon" aria-hidden="true" data-field="verdict-icon"></span><h1 tabindex="-1" data-field="verdict"></h1></div>
-  <p class="verdict__note" data-field="verdict-note"></p>
+  <div class="verdict" id="verdict"><span class="verdict__icon" aria-hidden="true" data-field="verdict-icon"></span><div><h1 tabindex="-1" data-field="verdict"></h1><p data-field="verdict-note"></p></div></div>
   <p class="points"><strong data-field="points"></strong><br><span data-field="rank"></span></p>
-  <p class="streak chip" id="streak" hidden><img src="{% static 'img/reactions/feu.svg' %}" alt=""> <span data-field="streak"></span></p>
-  <p data-field="statement"></p>
-  <p>Bonne réponse : <strong data-field="solution"></strong></p>
-  <div id="solution-picture"></div>
-  <p data-field="explanation"></p>
+  <p class="streak" id="streak" hidden><img src="{% static 'img/reactions/feu.svg' %}" alt=""> <span data-field="streak"></span></p>
+  <div class="solution">
+    <p data-field="statement"></p>
+    <p>Bonne réponse : <strong class="solution__answer" data-field="solution"></strong></p>
+    <div id="solution-picture"></div>
+    <p data-field="explanation"></p>
+  </div>
   <div class="feedback" role="group" aria-label="As-tu compris ?">
     <button class="button button--quiet" type="button" data-understood="true" aria-pressed="false">J'ai compris</button>
     <button class="button button--quiet" type="button" data-understood="false" aria-pressed="false">À revoir</button>
@@ -89,18 +83,18 @@
 
 <section data-screen="leaderboard" hidden>
   <h1 tabindex="-1">Classement</h1>
-  <p class="big-rank" data-field="rank"></p>
-  <p class="chip" data-field="move"></p>
-  <p data-field="score"></p>
+  <p class="big-rank" data-rank-text></p>
+  <p class="move" id="move" data-field="move"></p>
+  <p class="total" data-field="score"></p>
   <p data-field="team-rank"></p>
   <p>Le classement est au grand écran. La suite arrive.</p>
 </section>
 
 <section data-screen="finished" hidden>
   <div class="suspense suspense--long" aria-hidden="true"><b>Regarde le grand écran !</b></div>
-  <h1 tabindex="-1">Partie terminée</h1>
-  <p class="big-rank" data-field="rank"></p>
-  <p data-field="score"></p>
+  <div class="lobby-hello"><h1 tabindex="-1">Partie terminée</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
+  <p class="big-rank" data-rank-text></p>
+  <p class="total" data-field="score"></p>
   <p data-field="team-rank"></p>
   <p data-field="farewell"></p>
   {% if not game.is_test %}<p><a class="button" href="{% url 'core:home' %}">Retour à l'accueil</a></p>{% endif %}

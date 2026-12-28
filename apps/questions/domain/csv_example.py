@@ -52,7 +52,7 @@ EXAMPLES: tuple[Mapping[str, str], ...] = (
         "type": "ordre",
         "niveau": "A1",
         "theme": "Présent",
-        "enonce": "Exemple : Remettez les mots dans le bon ordre.",
+        "enonce": "Exemple : Remets les mots dans le bon ordre.",
         "reponse": "Je|travaille|à|Genève.",
         "duree": "40",
         **_ORIGIN,

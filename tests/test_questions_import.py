@@ -33,7 +33,7 @@ def send(client: Client, *rows: dict[str, str]) -> str:
 
 
 def test_full_import(admin_client: Client) -> None:
-    ordre = {"type": "ordre", "choix_1": "", "choix_2": "", "enonce": "Remettez"}
+    ordre = {"type": "ordre", "choix_1": "", "choix_2": "", "enonce": "Remets"}
     url = send(
         admin_client,
         make_row(id_externe="T-1", duree="45", accents_stricts="non", explication="Parce que."),

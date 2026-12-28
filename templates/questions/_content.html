@@ -1,6 +1,6 @@
 {# Needs `draft`, `image`, `audio` and `pictures`. #}
 <div class="question">
-  <p class="question__statement">{{ draft.statement }}</p>
+  <p class="question__statement">{{ draft.statement|trous }}</p>
   {% if image %}<img class="question__image" src="{{ image.file.url }}" alt="{{ image.alternative_text }}">{% endif %}
   {% if audio %}<audio controls preload="none" src="{{ audio.file.url }}">Votre navigateur ne lit pas l'audio.</audio>{% endif %}
   {% if draft.kind == "qcm_image" %}

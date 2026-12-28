@@ -3,12 +3,12 @@
 {% block scripts %}<script type="module" src="{% static 'js/live/host.js' %}"></script>{% endblock %}
 {% block body_class %}live--host{% endblock %}
 {% block header %}
-<p class="live-header__name chip"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
+<p class="live-header__name"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
 <div class="live-header__tools">
-  <label class="volume chip">Volume <input type="range" id="volume" min="0" max="100" step="5" value="60"></label>
+  <label class="volume">Volume <input type="range" id="volume" min="0" max="100" step="5" value="60"></label>
   <button class="button button--quiet" type="button" id="mute" aria-pressed="false">Couper le son</button>
   <button class="button button--quiet" type="button" id="end">Terminer la partie</button>
-  {% if not game.is_test %}<a class="chip" href="{% url 'games:list' %}">Quitter l'écran</a>{% endif %}
+  {% if not game.is_test %}<a href="{% url 'games:list' %}">Quitter l'écran</a>{% endif %}
 </div>
 {% endblock %}
 {% block screens %}
@@ -26,7 +26,10 @@
       <h1 class="lobby__pin" tabindex="-1"><span class="visually-hidden">Code PIN : </span>{{ pin }}</h1>
     </div>
     <img class="lobby__qr" src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="260" height="260">
-    <p class="lobby__count"><strong data-field="player-count">0</strong> <span data-field="player-word">joueur</span></p>
+    <div class="lobby__side">
+      {% include "components/mascot.html" with mood="waiting" %}
+      <p class="lobby__count"><strong data-field="player-count">0</strong> <span data-field="player-word">joueur</span></p>
+    </div>
   </div>
   <div class="host-actions">
     <button class="button button--quiet" type="button" id="lock" aria-pressed="false">Fermer l'entrée</button>
@@ -38,40 +41,39 @@
 </section>
 
 <section class="sequence" data-screen="QUESTION_OPEN" hidden>
-  <div class="host-actions">
-    <p class="progress chip" data-field="progress"></p>
-    <p class="chip"><strong data-field="answered">0</strong> / <span data-field="expected">0</span> réponses</p>
-    <button class="button button--quiet" type="button" data-command="question.close">Fermer la question</button>
+  <div class="host-ask">
+    <div class="question-meta"><p class="topic" data-field="topic"></p><p class="progress" data-field="progress"></p></div>
+    <h1 class="host-statement" tabindex="-1" data-field="statement"></h1>
+    <div class="host-actions">
+      <b class="clock" aria-hidden="true" data-timer-clock></b><span class="visually-hidden" data-timer-text></span>
+      <p><strong data-field="answered">0</strong> / <span data-field="expected">0</span> réponses</p>
+      <button class="button" type="button" data-command="question.close">Fermer la question</button>
+    </div>
   </div>
-  <div class="time">
-    <div class="timer" aria-hidden="true"><div class="timer__bar" data-timer-bar></div></div>
-    <b class="clock" aria-hidden="true" data-timer-clock></b>
-    <span class="visually-hidden" data-timer-text></span>
-  </div>
-  <h1 class="host-statement" tabindex="-1" data-field="statement"></h1>
   <ol class="host-choices" id="open-choices"></ol>
   <ul class="host-words" id="open-words" aria-label="Mots à remettre dans l'ordre"></ul>
-  <p class="host-hint card-paper" data-field="hint"></p>
+  <p class="host-hint" data-field="hint"></p>
 </section>
 
 <section data-screen="QUESTION_CLOSED" hidden>
   <div class="host-actions">
-    <p class="progress chip" data-field="progress"></p>
-    <p class="chip">J'ai compris : <strong data-field="understood">0</strong> · À revoir : <strong data-field="to-review">0</strong></p>
+    <p class="topic" data-field="topic"></p><p class="progress" data-field="progress"></p>
+    <p class="push">J'ai compris : <strong data-field="understood">0</strong> · À revoir : <strong data-field="to-review">0</strong></p>
     <button class="button button--large" type="button" data-command="game.next">Voir le classement</button>
   </div>
   <h1 class="host-statement" tabindex="-1" data-field="statement"></h1>
   <div class="host-result">
-  <p class="host-suspense" aria-hidden="true">Et la bonne réponse est…</p>
-  <p class="host-solution">Bonne réponse : <strong data-field="solution"></strong></p>
-  <p class="host-explanation card-paper" data-field="explanation"></p>
-  <ul class="bars" id="bars" aria-label="Répartition des réponses"></ul>
+    <p class="host-solution" id="host-solution">Bonne réponse : <strong data-field="solution"></strong></p>
+    <ul class="bars" id="bars" aria-label="Répartition des réponses"></ul>
+    <p class="host-suspense" aria-hidden="true">Et la bonne réponse est…</p>
+    <p class="host-explanation" data-field="explanation"></p>
   </div>
 </section>
 
 <section data-screen="LEADERBOARD" hidden>
   <div class="host-actions">
     <h1 tabindex="-1">Classement</h1>
+    <p class="progress push" data-field="progress"></p>
     <button class="button button--large" type="button" data-command="game.next" data-field="next-label">Question suivante</button>
   </div>
   <ol class="ranking" data-ranking="players"></ol>
@@ -79,7 +81,7 @@
 </section>
 
 <section class="finale" data-screen="FINISHED" hidden>
-  <h1 tabindex="-1">Bravo à toutes et à tous !</h1>
+  <div class="finale__title"><h1 tabindex="-1">Bravo à toutes et à tous !</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
   <div class="finale__teams">
     <h2 data-teams-only>Équipes</h2>
     <ol class="podium" id="podium"></ol>
@@ -88,7 +90,7 @@
     <h2>Joueurs</h2>
     <ol class="ranking" data-ranking="players"></ol>
   </div>
-  {% if game.is_test %}<p class="chip">Fin de l'essai. Après une vraie partie, le rapport s'ouvre ici.</p>
+  {% if game.is_test %}<p>Fin de l'essai. Après une vraie partie, le rapport s'ouvre ici.</p>
   {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
 </section>
 

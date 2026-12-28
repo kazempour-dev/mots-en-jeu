@@ -28,7 +28,7 @@ Il n'y a pas de publicité, et aucun autre site ne suit ta visite.
 {responsable}
 
 ## Que gardons-nous quand tu joues ?
-Nous gardons le prénom ou le pseudonyme que tu écris, ton avatar, ton équipe, tes réponses, \
+Nous gardons le prénom ou le pseudonyme que tu écris, ton équipe, tes réponses, \
 le moment et la durée de tes réponses, tes points, et si tu as choisi « J'ai compris » \
 ou « À revoir ».
 Ton enseignant peut relier la partie à une classe. \
@@ -43,7 +43,7 @@ Cette règle vaut aussi pour les copies de sécurité du site. Chaque copie est 
 après environ 14 jours.
 
 ## Qui peut voir tes données ?
-Pendant la partie, toute la classe peut voir ton prénom ou ton pseudonyme et ton avatar \
+Pendant la partie, toute la classe peut voir ton prénom ou ton pseudonyme \
 au grand écran, et tes points si tu es parmi les premiers. \
 Ensuite, seuls ton enseignant et les administrateurs du site voient les résultats. \
 Ton enseignant peut les télécharger dans un fichier. Nous ne vendons pas ces données.

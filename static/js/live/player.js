@@ -11,10 +11,10 @@ import {
   ordinal,
   plural,
   setField,
-  setMood,
-  setTheme,
+  setStatement,
   showScreen,
   showStatus,
+  showTopic,
   Timer,
 } from "./screen.js";
 
@@ -72,13 +72,14 @@ function render(data) {
   state = data;
   const { me } = data;
   countdown.stop();
-  setTheme(data.question?.theme ?? data.countdown?.theme);
+  showTopic(data.question);
   document.querySelector("#score").textContent = plural(me.score, "point");
   setField("score", plural(me.score, "point"));
+  if (me.rank) showBigRank(me);
   setField("rank", me.rank ? `${ordinal(me.rank)} sur ${me.player_count}` : "");
   setField("team-rank", me.team_rank ? `${me.team} : ${ordinal(me.team_rank)}` : "");
   setField("progress", `Question ${data.position} sur ${data.question_count}`);
-  if (data.question) setField("statement", data.question.statement);
+  if (data.question) setStatement(data.question.statement);
   if (data.state !== "QUESTION_OPEN") {
     timer.stop();
     pending = null;
@@ -86,18 +87,16 @@ function render(data) {
   SCREENS[data.state]();
 }
 
-function renderLobby() {
-  for (const button of document.querySelectorAll("[data-avatar]")) {
-    const isOwn = button.dataset.avatar === state.me.avatar;
-    button.setAttribute("aria-pressed", String(isOwn));
-    if (isOwn) showAvatar(button.querySelector("img").src);
+// « 2e place sur 18 », with a very large rank.
+function showBigRank({ rank, player_count: count }) {
+  const [place, ...rest] = ordinal(rank).split(" ");
+  for (const element of document.querySelectorAll("[data-rank-text]")) {
+    element.replaceChildren(create("b", { text: place }), ` ${rest.join(" ")} sur ${count}`);
   }
-  setMood("waiting");
-  showScreen("lobby");
 }
 
-function showAvatar(address) {
-  for (const id of ["#own-avatar", "#big-avatar"]) document.querySelector(id).src = address;
+function renderLobby() {
+  showScreen("lobby");
 }
 
 function renderLeaderboard() {
@@ -105,20 +104,18 @@ function renderLeaderboard() {
   const won = lastRank ? lastRank - rank : 0;
   const places = `${plural(Math.abs(won), "place")}`;
   setField("move", won > 0 ? `▲ Tu gagnes ${places}` : won < 0 ? `▼ Tu perds ${places}` : "");
+  document.querySelector("#move").dataset.way = won < 0 ? "down" : "up";
   lastRank = rank;
-  setMood(won < 0 ? "thinking" : "happy");
   showScreen("leaderboard");
 }
 
 function renderQuestion() {
   const { question, me } = state;
-  setMood("thinking");
   if (!me.is_playing) {
     showScreen("late");
     return;
   }
   if (!question) {
-    setMood("waiting");
     countdown.start(state.countdown.opens_at);
     showScreen("countdown");
     return;
@@ -191,7 +188,6 @@ function showSent(answer) {
   const isPicture = question.type === "qcm_image";
   setField("own-answer", isPicture ? LETTERS[answer - 1] : describeAnswer(question, answer));
   drawImage(document.querySelector("#own-picture"), isPicture ? question.choices[answer - 1] : null);
-  setMood("waiting");
   showScreen("sent");
 }
 
@@ -225,7 +221,7 @@ function renderResult() {
       ? ["right", "✓", "Juste", pick(PRAISE)]
       : quality > 0
         ? ["almost", "≈", "Presque juste", "Attention aux accents"]
-        : ["wrong", "✗", isSilent ? "Pas de réponse" : "Faux", pick(COMFORT)];
+        : ["wrong", "✕", isSilent ? "Pas de réponse" : "Faux", pick(COMFORT)];
   document.querySelector("#verdict").dataset.kind = kind;
   setField("verdict-icon", icon);
   setField("verdict", title);
@@ -236,7 +232,6 @@ function renderResult() {
   drawImage(document.querySelector("#solution-picture"), picture);
   setField("explanation", solution.explanation);
   showUnderstood(understood);
-  setMood({ right: streak > 2 ? "celebrating" : "happy", almost: "thinking", wrong: "sad" }[kind]);
   setField("streak", `${streak} bonnes réponses de suite`);
   document.querySelector("#streak").hidden = streak < 2;
   document.querySelector("#report").hidden = !solution.can_report;
@@ -264,7 +259,6 @@ function showUnderstood(understood) {
 function renderEnd() {
   const { rank } = state.me;
   setField("farewell", rank <= 3 ? "Tu es sur le podium, bravo !" : "Merci d'avoir joué !");
-  setMood(rank <= 3 ? "celebrating" : "happy");
   const isNew = showScreen("finished");
   if (isNew && rank <= 3 && !root.classList.contains("is-resumed")) throwConfetti(24, 5200);
 }
@@ -283,12 +277,6 @@ orderForm.addEventListener("submit", (event) => {
 });
 
 connectAccents(textInput);
-
-for (const button of document.querySelectorAll("[data-avatar]")) {
-  button.addEventListener("click", () =>
-    connection.send("avatar.choose", { avatar: button.dataset.avatar }),
-  );
-}
 
 const reactions = document.querySelectorAll("[data-reaction]");
 for (const button of reactions) {

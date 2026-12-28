@@ -1,7 +1,6 @@
 // Helpers shared by the student page and the big screen.
 
 const root = document.querySelector("#game");
-const mascot = document.querySelector("#mascot");
 const status = document.querySelector("#connection");
 
 const STATUS_TEXT = {
@@ -14,6 +13,7 @@ export function showStatus(name) {
   if (status.dataset.status === name) return;
   const isBack = name === "connected" && status.dataset.status === "reconnecting";
   status.dataset.status = name;
+  status.classList.toggle("is-back", isBack);
   status.textContent = isBack ? "Connexion rétablie" : STATUS_TEXT[name];
 }
 
@@ -27,14 +27,6 @@ export function showScreen(name) {
   return true;
 }
 
-export function setTheme(theme) {
-  if (theme !== undefined) document.body.dataset.theme = theme;
-}
-
-export function setMood(mood) {
-  mascot.dataset.mood = mood;
-}
-
 // Write the same text everywhere it appears. Always as text, never as HTML.
 export function setField(name, text) {
   for (const element of root.querySelectorAll(`[data-field="${name}"]`)) {
@@ -42,6 +34,37 @@ export function setField(name, text) {
     element.hidden = text === "";
   }
 }
+
+const GAP = /_{2,}/;
+
+// The missing words « ___ » are drawn as a line. After the closing, `filling` completes the sentence.
+export function setStatement(text, filling = "") {
+  const parts = text.split(GAP);
+  const isFilled = filling && parts.length === 2;
+  for (const element of root.querySelectorAll('[data-field="statement"]')) {
+    element.classList.toggle("is-long", text.length > 90);
+    element.replaceChildren(
+      ...parts.flatMap((part, index) => (index ? [createGap(isFilled ? filling : ""), part] : [part])),
+    );
+  }
+}
+
+function createGap(text) {
+  if (text) return create("span", { text, className: "gap--filled" });
+  return create("span", { className: "gap", role: "img", "aria-label": "mot manquant" });
+}
+
+export function showTopic(question) {
+  setField("topic", question ? `${question.level} · ${question.topic}` : "");
+}
+
+// The first letter of a name in a coloured square. The name itself always stands beside it.
+export const createTile = (name, colour) =>
+  create("span", {
+    className: "tile",
+    "data-letter": [...name][0].toLocaleUpperCase("fr"),
+    "data-colour": colour,
+  });
 
 export function create(tag, { text = "", className = "", ...attributes } = {}, children = []) {
   const element = document.createElement(tag);
@@ -52,7 +75,9 @@ export function create(tag, { text = "", className = "", ...attributes } = {}, c
   return element;
 }
 
-export const plural = (count, word) => `${count} ${word}${count > 1 ? "s" : ""}`;
+// The usual narrow space between thousands is missing in our font.
+const write = (count) => count.toLocaleString("fr").replace(/\s/g, "\u00a0");
+export const plural = (count, word) => `${write(count)} ${word}${count > 1 ? "s" : ""}`;
 export const ordinal = (rank) => (rank === 1 ? "1re place" : `${rank}e place`);
 
 export class Timer {
@@ -64,14 +89,14 @@ export class Timer {
 
   start({ deadline, time_limit: limit }) {
     this.stop();
+    document.body.classList.add("is-timed");
     const draw = () => {
       const left = Math.max(0, deadline - this.now());
       const seconds = Math.ceil(left / 1000);
-      for (const bar of root.querySelectorAll("[data-timer-bar]")) {
-        bar.style.transform = `scaleX(${Math.min(1, left / (limit * 1000))})`;
-      }
+      const part = Math.min(1, left / (limit * 1000));
+      document.querySelector("#timer-bar").style.transform = `scaleX(${part})`;
       const isTense = seconds > 0 && seconds <= 5;
-      root.classList.toggle("is-tense", isTense);
+      document.body.classList.toggle("is-tense", isTense);
       if (isTense && seconds !== this.last) this.onHurry();
       this.last = seconds;
       for (const label of root.querySelectorAll("[data-timer-clock]")) label.textContent = seconds;
@@ -84,7 +109,7 @@ export class Timer {
 
   stop() {
     clearInterval(this.interval);
-    root.classList.remove("is-tense");
+    document.body.classList.remove("is-tense", "is-timed");
   }
 }
 

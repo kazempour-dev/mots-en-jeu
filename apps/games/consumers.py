@@ -179,9 +179,6 @@ class PlayerConsumer(GameConsumer):
                     position=message.data.question,
                     understood=message.data.understood,
                 )
-            case protocol.AvatarChoose():
-                await run_in_thread(playing.choose_avatar, self.player, message.data.avatar)
-                await self.send_state()
             case protocol.ReactionSend():
                 await self._react(message.data)
 

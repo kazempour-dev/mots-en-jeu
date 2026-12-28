@@ -2,17 +2,15 @@ from datetime import datetime
 from typing import Any
 
 from django.db.models import Count, F, Q, QuerySet, Sum
-from django.templatetags.static import static
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.games.domain.fun import streak
+from apps.games.domain.fun import colour_of, streak
 from apps.games.domain.scoring import compute_ranks
 from apps.games.domain.states import State
 from apps.games.models import Answer, Game, GameQuestion, Participation, Player, Team
 from apps.games.tokens import hash_player_token
 from apps.questions.domain.drafts import Kind
-from apps.questions.domain.themes import theme_of
 from apps.questions.models import MediaFile
 
 LEADERBOARD_SIZE = 5
@@ -66,11 +64,8 @@ def public_state(game_id: int) -> dict[str, Any]:
             position=game.current_position
         )
         if question.opened_at and question.opened_at > timezone.now():
-            # Only the colours: the question itself leaves when the countdown is over.
-            data["countdown"] = {
-                "opens_at": to_milliseconds(question.opened_at),
-                "theme": theme_of(question.topic_name),
-            }
+            # The question itself leaves when the countdown is over.
+            data["countdown"] = {"opens_at": to_milliseconds(question.opened_at)}
             data["question"] = None
         else:
             data["question"] = _describe_question(question)
@@ -88,11 +83,7 @@ def public_state(game_id: int) -> dict[str, Any]:
 def personal_state(player_id: int, state: str, position: int) -> dict[str, Any]:
     """What only this player may see."""
     player = Player.objects.select_related("team").get(pk=player_id)
-    data: dict[str, Any] = {
-        "nickname": player.nickname,
-        "avatar": player.avatar,
-        "score": player.score,
-    }
+    data: dict[str, Any] = {"nickname": player.nickname, "score": player.score}
     if player.team:
         data["team"] = str(player.team)
     if state != State.LOBBY and state != State.QUESTION_OPEN:
@@ -116,8 +107,8 @@ def host_info(game_id: int) -> dict[str, Any]:
         "player_count": players.count(),
     }
     if game.state == State.LOBBY:
-        rows = players.values("id", "nickname", "avatar", team_position=F("team__position"))
-        data["players"] = [row | {"avatar": avatar_address(row["avatar"])} for row in rows]
+        rows = players.values("id", "nickname", team_position=F("team__position"))
+        data["players"] = [row | {"colour": colour_of(row["id"])} for row in rows]
     else:
         participations = Participation.objects.filter(
             question__game=game,
@@ -133,10 +124,6 @@ def host_info(game_id: int) -> dict[str, Any]:
     return data
 
 
-def avatar_address(avatar: str) -> str:
-    return static(f"img/avatars/{avatar}.svg")
-
-
 def _describe_question(question: GameQuestion) -> dict[str, Any]:
     assert question.opened_at and question.deadline  # noqa: S101 - true for an opened question
     choices: list[Any] = question.choices
@@ -147,7 +134,8 @@ def _describe_question(question: GameQuestion) -> dict[str, Any]:
     return {
         "position": question.position,
         "type": question.type,
-        "theme": theme_of(question.topic_name),
+        "level": question.level,
+        "topic": question.topic_name,
         "statement": question.statement,
         "choices": choices,
         "time_limit": question.time_limit,
@@ -237,7 +225,7 @@ def _best_players(game: Game, size: int) -> list[dict[str, Any]]:
         {
             "rank": ranks[player.pk],
             "nickname": player.nickname,
-            "avatar": avatar_address(player.avatar),
+            "colour": colour_of(player.pk),
             "score": player.score,
             "previous_rank": earlier_ranks[player.pk],
             "previous_score": before[player.pk],

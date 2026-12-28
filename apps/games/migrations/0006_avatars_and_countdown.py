@@ -2,8 +2,6 @@
 
 from django.db import migrations, models
 
-import apps.games.domain.fun
-
 
 class Migration(migrations.Migration):
     dependencies = [
@@ -46,7 +44,7 @@ class Migration(migrations.Migration):
                     ("extraterrestre", "extraterrestre"),
                     ("cactus", "cactus"),
                 ],
-                default=apps.games.domain.fun.Avatar["RENARD"],
+                default="renard",
                 max_length=20,
             ),
         ),

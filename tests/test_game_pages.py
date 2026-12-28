@@ -29,7 +29,7 @@ def test_student_joins_with_the_pin(client: Client, game: Game) -> None:
     response = client.post(PIN_URL, {"pin": spaced})
     join_url = reverse("games:join", args=[game.pin])
     assert response.headers["Location"] == join_url
-    help_text = "Prénom ou pseudonyme. N'écrivez pas votre nom de famille."
+    help_text = "Prénom ou pseudonyme. N'écris pas ton nom de famille."
     assert help_text in client.get(join_url).text
 
     response = client.post(join_url, {"nickname": "Alice"})
@@ -46,6 +46,7 @@ def test_student_joins_with_the_pin(client: Client, game: Game) -> None:
 
 def test_wrong_pin_and_wrong_nickname(client: Client, game: Game) -> None:
     assert "Aucune partie" in client.post(PIN_URL, {"pin": wrong_pin(game)}).text
+    assert "Entre le code à 6 chiffres." in client.post(PIN_URL, {"pin": " "}).text
     assert "Aucune partie" in client.get("/rejoindre/<b>/").text
     join_url = reverse("games:join", args=[game.pin])
     page = client.post(join_url, {"nickname": "<"}).text

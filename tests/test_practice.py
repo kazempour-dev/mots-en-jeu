@@ -67,11 +67,14 @@ class TestJourney:
         assert "Il n'y a qu'une question" in before.replace("&#x27;", "'")
         assert "Explication test" not in before
         assert "Bonne réponse" not in before
+        # During a question, only « Arrêter » leads away from it.
+        assert "Arrêter</a>" in before
+        assert "<nav" not in before and "<footer" not in before
         assert "Donne une réponse." in reply(client, "9")
 
         page = reply(client, "1")
         assert "Faux" in page
-        assert "Bonne réponse : <strong>Choix B</strong>" in page
+        assert 'Bonne réponse : <strong class="solution__answer">Choix B</strong>' in page
         assert "Explication test" in page
         # Sending the form again does not change the answer.
         assert "Faux" in reply(client, "2")

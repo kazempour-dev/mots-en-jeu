@@ -4,11 +4,11 @@ The code is under the [AGPL-3.0](LICENSE), copyright (C) 2026 HOSSEIN KAZEMPOUR.
 
 | Content | Files | Author | Licence |
 |---|---|---|---|
-| Drawings, avatars, reactions | `content/pictures/*.svg` marked `OpenMoji` in `pictures.csv`, `static/img/avatars`, `static/img/reactions` | [OpenMoji](https://openmoji.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Drawings and reactions | `content/pictures/*.svg` marked `OpenMoji` in `pictures.csv`, `static/img/reactions` | [OpenMoji](https://openmoji.org/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Topic illustrations made of OpenMoji drawings | `content/pictures/theme-*.svg` that name OpenMoji in `pictures.csv` | OpenMoji; arranged on a coloured shape for this site | CC BY-SA 4.0 |
 | Other topic illustrations | The other `content/pictures/theme-*.svg` | Drawn for this site with the help of an AI (Claude) | CC BY-SA 4.0 |
 | Photos | `content/pictures/*.webp` | Named in `pictures.csv`, with the original page | CC0 or public domain |
-| Font Fredoka | `static/fonts/fredoka.woff2` | The Fredoka Project Authors | [SIL Open Font License 1.1](static/fonts/fredoka-OFL.txt) |
+| Font Outfit | `static/fonts/outfit.woff2` | The Outfit Project Authors | [SIL Open Font License 1.1](static/fonts/outfit-OFL.txt) |
 | Music and sounds | No file: `static/js/live/sound.js` makes them in the browser | HOSSEIN KAZEMPOUR | AGPL-3.0, like the code |
 | Mascot and icon | `templates/components/mascot.html`, `static/img/icon.svg` | HOSSEIN KAZEMPOUR | AGPL-3.0, like the code |
 | 30 sample questions | `content/sample-questions.csv` | HOSSEIN KAZEMPOUR, written with the help of an AI (Claude) | CC BY-SA 4.0 |

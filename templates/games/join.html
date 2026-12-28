@@ -3,15 +3,16 @@
 {% block main_class %}home{% endblock %}
 {% block content %}
 <section class="welcome">
+  <div>
   <h1>Entre dans la partie</h1>
   <form class="pin-form" method="post" novalidate>
     {% csrf_token %}
     <label for="nickname">Ton nom de joueur</label>
     {% if error %}<p class="pin-form__error" id="nickname-error" role="alert">{{ error }}</p>{% endif %}
     <input id="nickname" name="nickname" maxlength="20" autocomplete="off" value="{{ nickname }}" aria-describedby="nickname-help{% if error %} nickname-error{% endif %}"{% if error %} aria-invalid="true"{% endif %} autofocus>
-    <p id="nickname-help"><strong>Prénom ou pseudonyme. N'écrivez pas votre nom de famille.</strong> De 2 à 20 caractères. Toute la classe le verra.</p>
+    <p id="nickname-help"><strong>Prénom ou pseudonyme. N'écris pas ton nom de famille.</strong> De 2 à 20 caractères. Toute la classe le verra.</p>
     <button class="button button--large">Entrer dans la partie</button>
   </form>
-  {% include "components/mascot.html" with mood="happy" %}
+  </div>
 </section>
 {% endblock %}

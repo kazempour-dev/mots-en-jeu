@@ -182,6 +182,15 @@ docker compose build --pull && docker compose up -d --wait
 docker image prune -f                    # only removes images without a name
 ```
 
+When the release adds pictures or corrects question files, bring them to the bank afterwards. Both commands can run again safely, and keep what was edited on the site:
+
+```bash
+docker compose exec -T web python manage.py load_pictures
+docker compose exec -T web python manage.py update_questions BEFORE.csv AFTER.csv   # imported file, corrected file
+```
+
+The complete set is not in the public repository (A41): copy both versions of its files into the container first, for example with `docker compose cp`, and remove them afterwards.
+
 ### Go back
 
 ```bash

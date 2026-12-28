@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
+  <header class="site-header"><div class="site-header__inner"><a class="site-name" href="/">Accueil</a></div></header>
   {# No site settings here: these pages must work without the database. #}
   <main class="page page--narrow">
     <h1>{% block heading %}{% endblock %}</h1>

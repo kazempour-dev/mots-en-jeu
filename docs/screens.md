@@ -28,8 +28,8 @@ The phase in brackets is when the screen is built. Visible names are in French.
 
 | Screen | Content | Special states |
 |---|---|---|
-| Salle d'attente (3) | Avatar to choose, 6 reactions, nickname, team | Removed by the teacher |
-| Compte à rebours (step 2) | 3, 2, 1 in the colours of the topic | Joined too late: wait for the next question |
+| Salle d'attente (3) | First letter of the name, 6 reactions, nickname, team | Removed by the teacher |
+| Compte à rebours (step 2) | 3, 2, 1 | Joined too late: wait for the next question |
 | Question `qcm` (3) | Statement, choices, timer | Sending, confirmed, too late |
 | Question `qcm_image` (step 1) | Statement, 4 pictures, timer | Same as `qcm` |
 | Question `texte` (3) | Field, accent buttons | Same |
@@ -45,7 +45,7 @@ Right and wrong are always shown with an icon and a word, never by colour alone.
 
 | Screen | Content | Special states |
 |---|---|---|
-| Salon (3) | PIN, QR code, live player count, avatars, reactions, music, lock, remove, start | No players: start disabled |
+| Salon (3) | PIN, QR code, live player count, names with their letter, reactions, music, lock, remove, start | No players: start disabled |
 | Question (3) | Statement, choices, timer, answer counter, close | No player connected |
 | Réponse (3) | Correct answer, explanation, distribution, feedback totals | No answers received |
 | Classement (3, teams in 5) | Top 5 or teams, moving from their old place to the new one | Page reloaded: no movement |

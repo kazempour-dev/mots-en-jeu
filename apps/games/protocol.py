@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, TypeAdapter
 
-from apps.games.domain.fun import Avatar, Reaction
+from apps.games.domain.fun import Reaction
 from apps.questions.domain.drafts import MAX_ANSWER, MAX_WORDS
 
 MAX_MESSAGE_LENGTH = 4096
@@ -62,15 +62,6 @@ class FeedbackSubmit(_Message):
     data: FeedbackData
 
 
-class AvatarData(_Strict):
-    avatar: Avatar
-
-
-class AvatarChoose(_Message):
-    type: Literal["avatar.choose"]
-    data: AvatarData
-
-
 class ReactionData(_Strict):
     reaction: Reaction
 
@@ -107,14 +98,12 @@ class PlayerRemove(_Message):
     data: RemoveData
 
 
-type PlayerMessage = (
-    Ping | StateRequest | AnswerSubmit | FeedbackSubmit | AvatarChoose | ReactionSend
-)
+type PlayerMessage = Ping | StateRequest | AnswerSubmit | FeedbackSubmit | ReactionSend
 type HostMessage = Ping | StateRequest | Command | EntryLock | PlayerRemove
 
 player_messages: TypeAdapter[PlayerMessage] = TypeAdapter(
     Annotated[
-        Ping | StateRequest | AnswerSubmit | FeedbackSubmit | AvatarChoose | ReactionSend,
+        Ping | StateRequest | AnswerSubmit | FeedbackSubmit | ReactionSend,
         Field(discriminator="type"),
     ]
 )

@@ -55,7 +55,6 @@ stateDiagram-v2
 | `state.request` | All | none | Full state again |
 | `answer.submit` | Student | `question`, `value` | Saves the answer |
 | `feedback.submit` | Student | `question`, `understood` | `J'ai compris` or `À revoir`, changeable until the next question |
-| `avatar.choose` | Student | `avatar` | Lobby only. Answered by a new `state` |
 | `reaction.send` | Student | `reaction`: one of 6 names | Lobby only. Not stored; more than one a second is dropped |
 | `game.start` | Teacher | `state_version` | First question |
 | `question.close` | Teacher | `state_version` | Closes immediately |
@@ -93,12 +92,12 @@ A single `state` message replaces separate events for each step. A client that m
 | Field of `state` | Present |
 |---|---|
 | `state`, `version`, `server_time`, `title`, `position`, `question_count` | Always |
-| `question`: `position`, `type`, `theme` (colour family, 0 to 7), `statement`, `choices`, `time_limit`, `opened_at`, `deadline`, `image` (`address`, `text`) and `audio`, or null | `QUESTION_OPEN`, `QUESTION_CLOSED` |
-| `countdown`: `opens_at`, `theme` | `QUESTION_OPEN` before `opens_at`. `question` is then null |
+| `question`: `position`, `type`, `level`, `topic`, `statement`, `choices`, `time_limit`, `opened_at`, `deadline`, `image` (`address`, `text`) and `audio`, or null | `QUESTION_OPEN`, `QUESTION_CLOSED` |
+| `countdown`: `opens_at` | `QUESTION_OPEN` before `opens_at`. `question` is then null |
 | `solution`: `text`, `correct_choice`, `explanation`, `distribution`, `can_report` | `QUESTION_CLOSED` |
-| `leaderboard`: `rank`, `nickname`, `avatar`, `score`, `previous_rank`, `previous_score` | `LEADERBOARD` (5 rows), `FINISHED` (3 rows) |
+| `leaderboard`: `rank`, `nickname`, `colour` (of the letter, 0 to 7), `score`, `previous_rank`, `previous_score` | `LEADERBOARD` (5 rows), `FINISHED` (3 rows) |
 | `teams`: `rank`, `name`, `score`, `player_count` | `LEADERBOARD`, `FINISHED`, in a team game |
-| `me`: `nickname`, `avatar`, `score`, and `team` in a team game | Students, always |
+| `me`: `nickname`, `score`, and `team` in a team game | Students, always |
 | `me`: `is_playing`, `answer` | Students, during and after a question |
 | `me`: `result` (`quality`, `points`, `understood`, `streak`) | Students, `QUESTION_CLOSED` |
 | `me`: `rank`, `player_count`, and `team_rank` in a team game | Students, once the first question has closed |
@@ -117,7 +116,7 @@ An automated test records every message of a whole game and checks this.
 
 ## Countdown
 
-`game.start` and `game.next` open the question with `opened_at` three seconds later. Until then, `state` only says when it opens and which colours to use. At `opened_at` the `clock` process sends the same `state` again, same `version`, with the question. A client that has not received it 700 ms later sends `state.request`. `question.close` is refused during the countdown.
+`game.start` and `game.next` open the question with `opened_at` three seconds later. Until then, `state` only says when it opens. At `opened_at` the `clock` process sends the same `state` again, same `version`, with the question. A client that has not received it 700 ms later sends `state.request`. `question.close` is refused during the countdown.
 
 ## Time
 

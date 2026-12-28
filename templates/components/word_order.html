@@ -1,6 +1,7 @@
-{# Works with static/js/word-order.js. `words` is optional: the live game fills them later. #}
+{% comment %} Works with static/js/word-order.js. `words` is optional: the live game fills them later.
+   They are disabled until the script runs: a tap before that would be lost. {% endcomment %}
 <div class="order" data-word-order>
   <div class="order__sentence" role="group" aria-label="Ta phrase" aria-live="polite" data-sentence></div>
-  <div class="order__bank" role="group" aria-label="Mots à placer" data-bank>{% for word in words %}<button type="button" class="word">{{ word }}</button>{% endfor %}</div>
+  <div class="order__bank" role="group" aria-label="Mots à placer" data-bank>{% for word in words %}<button type="button" class="word" disabled>{{ word }}</button>{% endfor %}</div>
   <button class="button button--quiet" type="button" data-clear>Effacer</button>
 </div>

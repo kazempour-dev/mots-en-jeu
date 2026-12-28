@@ -83,7 +83,12 @@ function describeSolution() {
 
 function draw() {
   const picture = kind === "qcm_image" ? {} : findPicture();
-  phone.replaceChildren(create("p", "statement", read("statement") || "Votre question"));
+  const statement = create("p", "statement");
+  (read("statement") || "Votre question").split(/_{2,}/).forEach((part, index) => {
+    if (index) statement.append(create("span", "gap"));
+    statement.append(part);
+  });
+  phone.replaceChildren(statement);
   if (picture.address) phone.append(createPicture("media__image", picture));
   phone.append(createAnswers());
   const answer = describeSolution();

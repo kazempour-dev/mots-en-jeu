@@ -222,6 +222,8 @@ def test_practice_with_the_keyboard_only(page: Page, teacher: User) -> None:
     for _ in kinds:
         expect(page.get_by_role("heading", level=1)).to_be_visible()
         if page.locator("[data-word-order]").count():
+            # The script enables the words once it is ready.
+            expect(page.get_by_role("button", name="Je", exact=True)).to_be_enabled()
             for word in words:
                 press(page.get_by_role("button", name=word, exact=True))
             press(page.get_by_role("button", name="Vérifier"))

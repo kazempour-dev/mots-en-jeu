@@ -12,9 +12,8 @@
   {% block scripts %}{% endblock %}
 </head>
 <body{% block body %}{% endblock %}>
-  {% block decor %}{% endblock %}
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  <header class="site-header">
+  {% block site_header %}<header class="site-header">
     <div class="site-header__inner">
       <a class="site-name" href="{% url 'core:home' %}">{{ site_settings.site_name }}</a>
       <nav aria-label="Navigation principale">
@@ -48,7 +47,7 @@
         </ul>
       </nav>
     </div>
-  </header>
+  </header>{% endblock %}
   <main id="contenu" class="{% block main_class %}page{% endblock %}" tabindex="-1">
     {% if messages %}
       <div role="status">
@@ -61,7 +60,7 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="site-footer">
+  {% block site_footer %}<footer class="site-footer">
     <ul>
       <li><a href="{% url 'questions:credits' %}">Sources et licences</a></li>
       <li><a href="{% url 'core:privacy' %}">Confidentialité</a></li>
@@ -70,6 +69,6 @@
       <li><a href="{{ site_settings.source_code_url }}" rel="noopener noreferrer">Code source (AGPL-3.0)</a></li>
     </ul>
     <p>{% if site_settings.responsible_name == "HOSSEIN KAZEMPOUR" %}Responsable du site, conception et développement : HOSSEIN KAZEMPOUR{% else %}{% if site_settings.responsible_name %}Responsable du site : {{ site_settings.responsible_name }}. {% endif %}Conception et développement : HOSSEIN KAZEMPOUR{% endif %}</p>
-  </footer>
+  </footer>{% endblock %}
 </body>
 </html>

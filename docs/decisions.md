@@ -51,7 +51,7 @@ These replace the older rules on motion, sounds and images. `PROMPT_EN.md` is up
 | A25 | Every question shows a visual, not only 40 %. Order of preference: OpenMoji for an object, a CC0 or public domain photo from Openverse for a situation, otherwise an illustration of the topic. | Asked by the owner on 2026-12-27. |
 | A26 | Photos: licence checked on the original page, WebP of at most 60 KB, no logo, no recognisable private person. | Light pages, clean rights, privacy. |
 | A27 | Step 2 comes before the end of step 1. Section 10 of the specification is replaced: vivid game show look, mascot, music, confetti (40 pieces at most). | Asked by the owner on 2026-12-27: the site feels too dry. |
-| A28 | Style A, cut paper, with the mascot of style B: Bulle, a speech bubble with headphones. | Chosen by the owner on 2026-12-27 from two previews. |
+| A28 | Replaced by A43. Style A, cut paper, with the mascot of style B: Bulle, a speech bubble with headphones. | Chosen by the owner on 2026-12-27 from two previews. |
 
 ## Approved on 2026-12-27, before the trial
 
@@ -78,6 +78,10 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A40 | The public repository starts with a new history. The working repository stays private. `.gitattributes` lists what is never published, and `scripts/publish.sh` makes the public copy. | The old history holds the complete question set and a private email address. |
 | A41 | 30 sample questions, one for each topic, are public. The others are not. | Asked by the owner. |
 | A42 | The site is hosted by Hetzner in Germany. This replaces Switzerland in A6. The privacy page names the host and the country. | Chosen by the owner. |
+| A43 | Modern look for young adults instead of A28: one palette (petrol, ink, light paper, yellow as an accent), dark live game, light pages, font Outfit, answers on light cards with a coloured letter. Replaces D88 and D96 for the colours. | Asked by the owner on 2026-12-28: the site looked childish. Approved from a preview of 4 screens. |
+| A44 | The first letter of the name in a coloured square replaces the animal avatars (D89). | Chosen by the owner on 2026-12-28. |
+| A45 | « Tu » on every page of the pupils and in every instruction of the 600 questions. « Vous » stays inside sentences that teach it. | Asked by the owner. |
+| A46 | A2 and B1 questions show real photos (CC0 or public domain) when a good one exists. | Asked by the owner. |
 
 ## Defaults
 
@@ -223,8 +227,8 @@ Corrections to the 439 questions of step 3 before import (2026-12-27):
 | D85 | On the big screen the picture stands beside the question, so that all choices stay visible at 1280 × 720. |
 | D86 | The countdown is part of `QUESTION_OPEN`: `opened_at` is 3 seconds after the click. The `clock` process then sends the question, and a client that missed it asks again. |
 | D87 | The teacher cannot close a question during its countdown, because nobody has seen it. An answer sent before `opened_at` is refused. |
-| D88 | Each topic gets one of 8 colour families, computed from its name, so nothing has to be configured. |
-| D89 | 24 avatars, given out so that a class sees different ones, changeable in the lobby only. Two players may choose the same one. |
+| D88 | Replaced by A43. Each topic gets one of 8 colour families, computed from its name, so nothing has to be configured. |
+| D89 | Replaced by A44. 24 avatars, given out so that a class sees different ones, changeable in the lobby only. Two players may choose the same one. |
 | D90 | The streak badge starts at 2. An answer with a wrong accent ends the streak. |
 | D91 | The reveal waits 1.2 seconds on every screen. The phone announces the final rank after the podium, so it does not spoil it. A page opened in the middle skips these waits. |
 | D92 | At the reveal, the big screen plays the happy sound when at least half of the answers are right, otherwise the soft one. |
@@ -252,6 +256,11 @@ Corrections to the 439 questions of step 3 before import (2026-12-27):
 |---|---|
 | D106 | The 30 sample questions and the 5 illustrations drawn for the site are under CC BY-SA 4.0, like OpenMoji. |
 | D107 | One part of the settings saves only its own fields, so two administrators can work at the same time. |
+| D108 | The column `Player.avatar` stays unused for one release, so that the former version still works if the server has to go back to it. |
+| D109 | The colour of a letter comes from the identifier of the player: neighbours never share one, and nothing is stored. The tiles are light, unlike the dark letters of the answers. |
+| D110 | On the big screen, the picture leaves the result, so that the four rows and the explanation fit. The audio stays. |
+| D111 | « Connecté » is only for screen readers. A network problem is shown to everybody. |
+| D112 | `update_questions` brings a corrected question file to a site that already has the questions. What was edited on the site stays. |
 
 ### Rate limits (confirmed by the load test)
 

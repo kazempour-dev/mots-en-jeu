@@ -14,7 +14,7 @@ from apps.accounts.models import User
 from apps.core.models import SiteSettings
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt
 from apps.core.selectors import get_site_settings, list_blocked_words
-from apps.core.templatetags.french import pluriel
+from apps.core.templatetags.french import pluriel, trous
 from apps.core.templatetags.legal import legal_text
 from config import env
 
@@ -206,6 +206,7 @@ def test_security_headers(client: Client) -> None:
 def test_error_pages_are_in_french(client: Client) -> None:
     missing = client.get("/inconnu/")
     assert (missing.status_code, "Page introuvable" in missing.text) == (404, True)
+    assert "Navigation principale" in missing.text
     strict = Client(enforce_csrf_checks=True)
     refused = strict.post("/connexion/", {})
     assert (refused.status_code, "Formulaire expiré" in refused.text) == (403, True)
@@ -271,3 +272,20 @@ def test_environment_values(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_zero_is_singular_in_french() -> None:
     assert [pluriel(count) for count in (0, 1, 2)] == ["", "", "s"]
     assert pluriel(2, "a,ont") == "ont"
+
+
+def test_missing_words_are_drawn_and_the_text_is_escaped() -> None:
+    html = trous("<b>Nous</b> ___ ici.")
+    assert html.startswith("&lt;b&gt;Nous&lt;/b&gt; <span")
+    assert "___" not in html
+
+
+@pytest.mark.django_db
+def test_the_privacy_text_forgets_the_avatars_and_keeps_the_rest() -> None:
+    migration = import_module("apps.core.migrations.0004_no_more_avatars")
+    site = get_site_settings()
+    site.privacy_policy = "Texte test : le pseudonyme et ton avatar au grand écran."
+    site.save()
+    migration.forget_the_avatars(django_apps, None)
+    site.refresh_from_db()
+    assert site.privacy_policy == "Texte test : le pseudonyme au grand écran."

@@ -11,7 +11,7 @@ from apps.accounts.models import User
 from apps.core.errors import BusinessError
 from apps.core.selectors import list_blocked_words
 from apps.games import broadcast
-from apps.games.domain.fun import Avatar, Reaction, least_used
+from apps.games.domain.fun import Reaction
 from apps.games.domain.nicknames import clean_nickname, nickname_key, nickname_problem
 from apps.games.domain.states import State
 from apps.games.models import Answer, AnswerValue, Game, Participation, Player, Team
@@ -58,7 +58,6 @@ def join_game(game: Game, nickname: str) -> str:
         game=game,
         team=_smallest_team(game),
         nickname=nickname,
-        avatar=_random.choice(least_used(active_players(game.pk).values_list("avatar", flat=True))),
         nickname_key=nickname_key(nickname),
         token_hash=hash_player_token(token),
     )
@@ -74,13 +73,6 @@ def start_test_game(quiz: Quiz, *, teacher: User) -> tuple[Game, str]:
     with transaction.atomic():
         game = create_game(quiz, teacher=teacher, is_test=True)
         return game, join_game(game, TEST_NICKNAME)
-
-
-def choose_avatar(player: Player, avatar: Avatar) -> None:
-    """Only in the lobby: later, the class recognises the players by their avatar."""
-    changed = active_players(player.game_id).filter(pk=player.pk, game__state=State.LOBBY)
-    if changed.update(avatar=avatar):
-        broadcast.host_info_changed(player.game_id)
 
 
 def send_reaction(player: Player, reaction: Reaction) -> None:
