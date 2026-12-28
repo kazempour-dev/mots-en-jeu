@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from asgiref.sync import sync_to_async
 from asgiref.testing import ApplicationCommunicator
+from channels.layers import get_channel_layer
 from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY
 from django.test import Client
@@ -283,3 +284,12 @@ async def test_late_update_for_a_closed_page_is_silent(
     await consumer.host_info({})
     assert consumer.pending_info
     await consumer.pending_info
+
+
+async def test_a_whole_school_can_connect_at_once() -> None:
+    """The Redis client allows only 100 connections by default, then refuses players."""
+    layer = get_channel_layer()
+    assert layer
+    names = [await layer.new_channel() for _ in range(300)]
+    await asyncio.gather(*(layer.group_add("test-crowd", name) for name in names))
+    await asyncio.gather(*(layer.group_discard("test-crowd", name) for name in names))

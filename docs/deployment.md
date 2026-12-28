@@ -1,6 +1,6 @@
 # Deployment guide
 
-For one Ubuntu server, which may already host other websites. Nothing here has been run on a real server yet; every step was rehearsed on the laptop (`docs/launch-review.md`).
+For one Ubuntu server, which may already host other websites. First followed on a real server on 2026-12-28 (`docs/launch-review.md`).
 
 **Rules.** Look first, change later. Nothing on the server is changed before the owner approves the plan written in step 2. Existing sites are never stopped or modified.
 
@@ -8,7 +8,7 @@ For one Ubuntu server, which may already host other websites. Nothing here has b
 
 | Item | Detail |
 |---|---|
-| Server | Ubuntu LTS, 4 cores, 8 GB RAM, 20 GB free disk. The original site: Hetzner Cloud in Germany, for example the plan CX33 (A42). 1 core and 2 GB are not enough: the containers alone may use more |
+| Server | Ubuntu LTS, 4 cores, 8 GB RAM, 20 GB free disk. The original site: Hetzner Cloud in Germany, plan CX23 with 2 cores and 4 GB (A42). It is comfortable for 3 classes at the same time; for a whole school, take 4 cores and 8 GB, such as CX33 |
 | Domain | An `A` record (and `AAAA` only if IPv6 works) to the server |
 | Email | SMTP host, port 587, user, password, and the SPF and DKIM records given by the provider. Hetzner Cloud blocks ports 25 and 465, not 587 |
 | Address | One mailbox is enough, for example `contact@` the domain: it sends invitations and new passwords, and a person reads the answers |
@@ -59,20 +59,7 @@ On the server, in an account that may use Docker:
 
 ```bash
 sudo mkdir -p /srv/quiz && sudo chown "$USER" /srv/quiz
-git init -b main /srv/quiz
-git -C /srv/quiz config receive.denyCurrentBranch updateInstead
-```
-
-On the laptop, once:
-
-```bash
-git remote add server USER@SERVER:/srv/quiz
-git push server main
-```
-
-On the server:
-
-```bash
+git clone https://github.com/kazempour-dev/mots-en-jeu.git /srv/quiz      # or your own version
 cd /srv/quiz
 cp .env.prod.example .env && chmod 600 .env
 openssl rand -hex 32                     # twice: SECRET_KEY, then POSTGRES_PASSWORD
@@ -186,12 +173,11 @@ Rehearse a restore every three months, on the laptop and never on the real site:
 Never during a lesson: the site is unavailable for about ten seconds. Visitors see `Le site revient dans un instant`; games continue afterwards.
 
 ```bash
-git push server main                     # laptop, after all checks pass
-
-cd /srv/quiz                             # server
+cd /srv/quiz                             # server, once the checks on GitHub are green
 docker compose exec -T web python manage.py shell -c \
   "from apps.games.models import Game; print(Game.objects.exclude(state='FINISHED').count())"   # 0
 scripts/backup.sh
+git pull --ff-only
 docker compose build --pull && docker compose up -d --wait
 docker image prune -f                    # only removes images without a name
 ```
@@ -204,7 +190,7 @@ git checkout PREVIOUS_COMMIT
 docker compose build && docker compose up -d --wait
 ```
 
-If the update changed the database (new files in a `migrations` folder), also restore the backup made just before. Return to normal with `git switch main` once a correction has been pushed.
+If the update changed the database (new files in a `migrations` folder), also restore the backup made just before. Return to normal with `git switch main` and `git pull` once a correction is on GitHub.
 
 ## 8. Maintenance
 

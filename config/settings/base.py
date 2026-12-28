@@ -96,7 +96,9 @@ CHANNEL_LAYERS: dict[str, Any] = {
         "CONFIG": {
             # Channels waits 5 seconds for each message. The Redis client must wait longer,
             # otherwise it cuts every quiet connection. Its default is also 5 seconds.
-            "hosts": [{"address": REDIS_URL, "socket_timeout": 20}],
+            # The client also refuses more than 100 connections by default. Two hundred players
+            # who join together need more on a small server, as the load test there showed.
+            "hosts": [{"address": REDIS_URL, "socket_timeout": 20, "max_connections": 1000}],
             "prefix": "quiz-live",
         },
     }

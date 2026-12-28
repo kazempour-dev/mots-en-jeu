@@ -142,3 +142,17 @@ Made from a fresh clone of the public copy, on the same laptop.
 | 8 games × 25 players | 1600 | 0 | 7 ms | 42 ms | 154 ms |
 
 Still not tested: a real server, domain, certificate, email provider, phones and school network.
+
+## On the real server (2026-12-28)
+
+Hetzner CX23 in Nuremberg: 2 shared cores, 4 GB. The load test ran in a separate stack next to the live site, then the stack was deleted. The players were on a laptop in another country, behind one SSH tunnel, so each time includes a network delay of 30 to 130 ms.
+
+| Scenario | Answers | Lost, duplicated or changed | Confirmed, median | Confirmed, 95 % | Slowest |
+|---|---|---|---|---|---|
+| 1 game × 25 players | 200 | 0 | 141 ms | 208 ms | 252 ms |
+| 3 games × 25 players | 600 | 0 | 126 ms | 231 ms | 529 ms |
+| 8 games × 25 players | 1600 | 0 | 208 ms | 581 ms | 1421 ms |
+| 1 game × 200 players | 1600 | 0 | 217 ms | 829 ms | 2234 ms |
+
+- Up to 3 classes at once, the target of 300 ms is met. With 200 players nothing is lost, but the target is not met, and 200 people who join in the same second wait about 13 seconds. For that, take 4 cores.
+- The first run failed: the Redis client refuses more than 100 connections by default, so some of 200 players lost their connection when they joined. Corrected (`max_connections`), with a test.
