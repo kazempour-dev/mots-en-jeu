@@ -74,7 +74,10 @@ class TestJourney:
 
         page = reply(client, "1")
         assert "Faux" in page
-        assert 'Bonne réponse : <strong class="solution__answer">Choix B</strong>' in page
+        assert (
+            'Bonne réponse\N{NO-BREAK SPACE}: <strong class="solution__answer">Choix B</strong>'
+            in page
+        )
         assert "Explication test" in page
         # Sending the form again does not change the answer.
         assert "Faux" in reply(client, "2")
@@ -139,6 +142,7 @@ class TestJourney:
         client.post(REPORT, {"comment": "Trop tôt"})
         assert not ErrorReport.objects.exists()
         reply(client, "2")
+        assert "écris pas ton nom." in client.get(QUESTION).text
         assert "c'est signalé" in client.post(
             REPORT, {"comment": "Erreur test"}, follow=True
         ).text.replace("&#x27;", "'")

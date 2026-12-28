@@ -6,6 +6,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
 
 from apps.core.permissions import Access, current_user, is_allowed
+from apps.core.public_pages import PUBLIC_PAGES
 
 _RULES = [
     "default-src 'self'",
@@ -32,6 +33,25 @@ class ContentSecurityPolicyMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
         response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        return response
+
+
+class SearchEngineMiddleware:
+    """Keep every page out of search engines, except the few in `PUBLIC_PAGES` that want them.
+
+    A `robots.txt` is not enough: a forbidden page still appears when another site links to it.
+    """
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        response = self.get_response(request)
+        match = request.resolver_match
+        page = PUBLIC_PAGES.get(match.view_name) if match else None
+        # An address with options shows a part of a page that is already there.
+        if page is None or not page.is_indexed or request.GET:
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
         return response
 
 

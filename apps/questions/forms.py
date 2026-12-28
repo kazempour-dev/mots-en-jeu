@@ -533,3 +533,10 @@ class ErrorReportForm(forms.ModelForm):
         model = ErrorReport
         fields = ["comment"]
         widgets = {"comment": forms.Textarea(attrs={"rows": 3})}
+
+
+class PupilErrorReportForm(ErrorReportForm):
+    """The same form for the public pages, which say « tu »."""
+
+    class Meta(ErrorReportForm.Meta):
+        help_texts = {"comment": "Facultatif. N'écris pas ton nom."}

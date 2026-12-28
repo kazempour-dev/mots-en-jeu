@@ -10,9 +10,9 @@
     <li><strong>{{ wrong }}</strong> à revoir</li>
   </ul>
   {% if run.mistakes %}
-    <p>Refais tes erreurs : c'est comme ça qu'on progresse.</p>
+    <p>Refais tes erreurs : c'est comme ça qu'on progresse.</p>
     <form method="post" action="{% url 'practice:retry' %}" class="form">{% csrf_token %}<button class="button button--large">Refaire mes erreurs ({{ run.mistakes|length }})</button></form>
-  {% else %}<p>Aucune erreur, bravo !</p>{% endif %}
+  {% else %}<p>Aucune erreur, bravo !</p>{% endif %}
 {% else %}<p class="empty">Ces questions ne sont plus disponibles.</p>{% endif %}
 <p><a href="{% url 'practice:choose' %}?niveau={{ run.level }}">Nouvel entraînement {{ run.level }}</a></p>
 {% endblock %}

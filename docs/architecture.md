@@ -136,7 +136,7 @@ erDiagram
 | Proposal / Vote | correction with its base version and status / one voter |
 | Comment | text, type when it is an objection, closed and hidden dates |
 | SeriousReport | item and version, or comment; reporter, reason, outcome |
-| SiteSettings | site name, person in charge, contact, address of the source code, host, email service, legal texts, three weights, retention days |
+| SiteSettings | site name, person in charge, contact, address of the source code, host, email service, legal texts and the date of their last change, three weights, retention days |
 
 ### Rules enforced by the database
 

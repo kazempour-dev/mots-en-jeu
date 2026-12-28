@@ -8,7 +8,7 @@
   <li><strong>{{ rejected_count }}</strong> ligne{{ rejected_count|pluriel }} refusée{{ rejected_count|pluriel }}</li>
 </ul>
 {% if job.imported_count and not job.published %}
-  <p class="notice">Il reste une chose à faire : relisez vos questions, cochez-les et cliquez sur « {% if user.is_admin %}Publier la sélection{% else %}Rendre prêtes à jouer{% endif %} ».</p>
+  <p class="notice">Il reste une chose à faire : relisez vos questions, cochez-les et cliquez sur « {% if user.is_admin %}Publier la sélection{% else %}Rendre prêtes à jouer{% endif %} ».</p>
   <p><a class="button" href="{% url 'questions:list' %}?status=to_check">Relire mes questions</a></p>
 {% else %}
   <p><a class="button" href="{% url 'questions:list' %}">Voir les questions</a></p>

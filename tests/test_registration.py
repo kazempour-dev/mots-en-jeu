@@ -84,7 +84,6 @@ def test_only_the_owner_opens_the_registrations(admin_client: Client, owner_clie
         "items_per_day": "10",
         "allowed_sites": "Fr.Wikipedia.org\nge.ch",
         "community_rules": "Règles",
-        "community_privacy": "Textes",
     }
     admin_client.post(url, data)
     site = get_site_settings()

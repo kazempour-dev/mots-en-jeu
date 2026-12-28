@@ -5,8 +5,10 @@ from typing import TYPE_CHECKING
 
 from django.core.mail import send_mail
 from django.db import transaction
+from django.utils import timezone
 
 from apps.core.models import BlockedWord, SiteSettings
+from apps.core.selectors import fill_legal_text
 
 if TYPE_CHECKING:
     # core must not depend on accounts at runtime.
@@ -25,7 +27,8 @@ def save_site_settings(
 ) -> None:
     """Save only these fields: another administrator may be editing another section."""
     site_settings.updated_by = editor
-    site_settings.save(update_fields=[*fields, "updated_by", "updated_at"])
+    changed = _date_changed_texts(site_settings)
+    site_settings.save(update_fields=[*fields, *changed, "updated_by", "updated_at"])
 
     if blocked_words is None:
         return
@@ -34,6 +37,22 @@ def save_site_settings(
     BlockedWord.objects.bulk_create(
         [BlockedWord(word=word) for word in sorted(words)], ignore_conflicts=True
     )
+
+
+def _date_changed_texts(new: SiteSettings) -> list[str]:
+    """A legal text also changes with the settings that it names, such as the host."""
+    former = SiteSettings.objects.get(pk=new.pk)
+    changed = []
+    for name in ("legal_notice", "privacy_policy"):
+        if _as_read(name, former) != _as_read(name, new):
+            setattr(new, f"{name}_changed_on", timezone.localdate())
+            changed.append(f"{name}_changed_on")
+    return changed
+
+
+def _as_read(name: str, site: SiteSettings) -> list[str]:
+    # A browser sends other line endings, which nobody sees.
+    return fill_legal_text(getattr(site, name), site).split()
 
 
 def send_test_email(recipient: "User", *, site_name: str) -> bool:

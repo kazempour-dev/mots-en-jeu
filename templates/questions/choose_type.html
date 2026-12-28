@@ -2,12 +2,12 @@
 {% block title %}Nouvelle question{% endblock %}
 {% block panel %}
 <h1>Nouvelle question</h1>
-<p>Quel type de question voulez-vous créer ? L'aperçu se met à jour pendant que vous écrivez.</p>
+<p>Quel type de question voulez-vous créer ? L'aperçu se met à jour pendant que vous écrivez.</p>
 <ul class="cards">
   <li class="card"><h2><a href="{% url 'questions:create' 'qcm' %}">Choix multiple</a></h2><p>De 2 à 4 choix, une seule bonne réponse.</p></li>
   <li class="card"><h2><a href="{% url 'questions:create' 'qcm_image' %}">Choix d'images</a></h2><p>Un mot ou une phrase, et 4 images de la médiathèque.</p></li>
   <li class="card"><h2><a href="{% url 'questions:create' 'texte' %}">Réponse écrite</a></h2><p>L'élève écrit un mot ou une expression.</p></li>
   <li class="card"><h2><a href="{% url 'questions:create' 'ordre' %}">Mots à ordonner</a></h2><p>L'élève remet les mots d'une phrase dans l'ordre.</p></li>
 </ul>
-<p>Beaucoup de questions ? <a href="{% url 'questions:import' %}">Importez un fichier CSV</a>.</p>
+<p>Beaucoup de questions ? <a href="{% url 'questions:import' %}">Importez un fichier CSV</a>.</p>
 {% endblock %}

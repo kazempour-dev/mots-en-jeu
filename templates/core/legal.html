@@ -8,15 +8,10 @@
     <p class="notice"><strong>Projet de texte.</strong> Cette page doit encore être relue par une personne compétente.</p>
   {% endif %}
   {% if text %}{{ text|legal_text }}{% else %}<p>Ce texte n'est pas encore rédigé.</p>{% endif %}
-  {% if accounts_text %}
-  <section class="legal-part">
-    {% if not site_settings.community_texts_reviewed %}<p class="notice"><strong>Projet de texte.</strong> La partie qui suit est nouvelle. Une personne compétente doit encore la relire.</p>{% endif %}
-    {{ accounts_text|legal_text }}
-  </section>
-  {% endif %}
   {% if not has_contact %}
   <h2>Contact</h2>
   <p>{% if site_settings.contact_email %}<a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>{% else %}[À compléter : adresse e-mail publique]{% endif %}</p>
   {% endif %}
+  {% if changed_on %}<p class="legal-date">Dernière mise à jour : <time datetime="{{ changed_on|date:'Y-m-d' }}">{{ changed_on|date:"j F Y" }}</time></p>{% endif %}
 </article>
 {% endblock %}

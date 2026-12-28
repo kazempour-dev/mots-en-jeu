@@ -188,7 +188,7 @@ def test_questions_with_the_same_statement_can_be_told_apart(
     question = make_question(teacher, **order)
     quiz = make_quiz(teacher)
     page = teacher_client.get(f"/quiz/{quiz.pk}/ajouter/").text
-    assert "mots : ici. / Je / suis" in page
+    assert "mots\N{NO-BREAK SPACE}: ici. / Je / suis" in page
     assert "Je suis ici." not in page
     assert "Je suis ici." in teacher_client.get(f"/questions/{question.pk}/").text
 

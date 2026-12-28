@@ -2,8 +2,9 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
+from django.utils import timezone
 
-from apps.core.legal_defaults import ALLOWED_SITES, COMMUNITY_PRIVACY, COMMUNITY_RULES
+from apps.core.legal_defaults import ALLOWED_SITES, COMMUNITY_RULES
 
 TOTAL_WEIGHT = 1000
 SITE_NAME_TO_CHANGE = "Nom du site"
@@ -76,6 +77,9 @@ class SiteSettings(models.Model):
         default=False,
         help_text="Tant que la case est vide, les pages légales affichent « Projet de texte ».",
     )
+    # When the words that visitors read last changed, whatever setting changed them.
+    legal_notice_changed_on = models.DateField(default=timezone.localdate, editable=False)
+    privacy_policy_changed_on = models.DateField(default=timezone.localdate, editable=False)
     weight_base = models.PositiveSmallIntegerField(
         "points pour une bonne réponse",
         default=600,
@@ -123,15 +127,10 @@ class SiteSettings(models.Model):
         default=COMMUNITY_RULES,
         help_text="Commencez une ligne par « ## » pour créer un titre.",
     )
-    community_privacy = models.TextField(
-        "confidentialité : comptes et communauté",
-        default=COMMUNITY_PRIVACY,
-        help_text="Affiché à la fin de la page « Confidentialité ».",
-    )
     community_texts_reviewed = models.BooleanField(
-        "ces deux textes sont relus par une personne compétente",
+        "règles relues par une personne compétente",
         default=False,
-        help_text="Tant que la case est vide, ils portent la mention « Projet de texte ».",
+        help_text="Tant que la case est vide, elles portent la mention « Projet de texte ».",
     )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(

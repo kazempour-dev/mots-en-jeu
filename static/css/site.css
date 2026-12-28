@@ -363,7 +363,7 @@ td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .changes del { padding: 0 0.2em; background: var(--bad-soft); color: var(--bad); }
 .changes ins { padding: 0 0.2em; background: var(--good-soft); color: var(--good); font-weight: 600; }
 @media (min-width: 40rem) { .changes { grid-template-columns: 11rem minmax(0, 1fr); } }
-.legal-part { margin-top: var(--space-5, 2.5rem); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+.legal-date { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--rule); color: var(--ink-soft); }
 
 /* The hidden field that only programs fill. Not « display: none », which they look for. */
 .trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }

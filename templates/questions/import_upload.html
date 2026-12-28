@@ -2,7 +2,7 @@
 {% block title %}Importer des questions{% endblock %}
 {% block panel %}
 <h1>Importer des questions</h1>
-<p>Pour ajouter beaucoup de questions d'un coup, avec un tableur comme Excel ou LibreOffice. Une seule question ? <a href="{% url 'questions:choose_type' %}">Le formulaire est plus simple</a>.</p>
+<p>Pour ajouter beaucoup de questions d'un coup, avec un tableur comme Excel ou LibreOffice. Une seule question ? <a href="{% url 'questions:choose_type' %}">Le formulaire est plus simple</a>.</p>
 {% include "questions/_import_steps.html" with current=1 %}
 
 <h2>1. Téléchargez le modèle</h2>
@@ -13,23 +13,23 @@
 <ul class="steps">
   <li>Ouvrez le fichier dans votre tableur.</li>
   <li>Écrivez une question par ligne, sous les exemples. Ne changez pas la première ligne.</li>
-  <li>Vous pouvez laisser les lignes d'exemple : le site les ignore.</li>
+  <li>Vous pouvez laisser les lignes d'exemple : le site les ignore.</li>
   <li>Enregistrez avec « Enregistrer sous », au format « CSV UTF-8 ».</li>
 </ul>
 <details>
-  <summary>Que faut-il écrire dans chaque colonne ?</summary>
+  <summary>Que faut-il écrire dans chaque colonne ?</summary>
   {% for group in column_groups %}
     <h3>{{ group.title }}</h3>
-    <dl class="facts">{% for column in group.columns %}<dt>{{ column.name }}</dt><dd>{{ column.text }}<span class="row__detail">Exemple : {{ column.example }}</span></dd>{% endfor %}</dl>
+    <dl class="facts">{% for column in group.columns %}<dt>{{ column.name }}</dt><dd>{{ column.text }}<span class="row__detail">Exemple : {{ column.example }}</span></dd>{% endfor %}</dl>
   {% endfor %}
   <h3>Les noms à recopier</h3>
-  <p><strong>Thèmes :</strong> {% for topic in topics %}{{ topic.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-  <p><strong>Sources :</strong> {% for source in sources %}{{ source.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-  <p><strong>Images et audio :</strong> les noms sont dans la <a href="{% url 'questions:media' %}">médiathèque</a>.</p>
+  <p><strong>Thèmes :</strong> {% for topic in topics %}{{ topic.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  <p><strong>Sources :</strong> {% for source in sources %}{{ source.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  <p><strong>Images et audio :</strong> les noms sont dans la <a href="{% url 'questions:media' %}">médiathèque</a>.</p>
 </details>
 
 <h2 id="envoyer">3. Envoyez votre fichier</h2>
-<p>Rien n'est encore enregistré : vous verrez d'abord les questions et les erreurs (étape 4), puis vous confirmerez (étape 5).</p>
+<p>Rien n'est encore enregistré : vous verrez d'abord les questions et les erreurs (étape 4), puis vous confirmerez (étape 5).</p>
 <form method="post" action="#envoyer" enctype="multipart/form-data" class="form form--wide" novalidate>
   {% csrf_token %}
   {{ form }}

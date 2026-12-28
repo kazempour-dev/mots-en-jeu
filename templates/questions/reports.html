@@ -10,7 +10,7 @@
         <div>
           <a href="{% url 'questions:detail' report.question_id %}">{{ report.question }}</a>
           <span class="row__detail">{{ report.question.level }} · {{ report.question.topic }} · signalée le {{ report.created_at|date:"j F Y, H:i" }}</span>
-          <p>« {{ report }} »</p>
+          <p>« {{ report }} »</p>
         </div>
         <div class="row__actions">
           <a class="button" href="{% url 'questions:edit' report.question_id %}">Corriger<span class="visually-hidden"> la question {{ report.question }}</span></a>

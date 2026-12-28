@@ -1,9 +1,9 @@
 {% extends "questions/base.html" %}
 {% load static %}
-{% block title %}Modifier « {{ title }} »{% endblock %}
+{% block title %}Modifier « {{ title }} »{% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/image-preview.js' %}"></script>{% endblock %}
 {% block panel %}
-<h1>Modifier « {{ title }} »</h1>
+<h1>Modifier « {{ title }} »</h1>
 <form method="post" class="form form--wide" novalidate>
   {% csrf_token %}
   {{ form }}

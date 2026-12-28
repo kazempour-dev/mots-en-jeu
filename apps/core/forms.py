@@ -108,7 +108,7 @@ class GameSettingsForm(SectionForm):
 
 class CommunityForm(SectionForm):
     title = "Comptes et communauté"
-    summary = "Inscriptions, publications, limites, sites autorisés, règles et confidentialité."
+    summary = "Inscriptions, publications, limites, sites autorisés et règles."
     for_owner_only = ("registration_is_open",)
 
     class Meta:
@@ -120,13 +120,11 @@ class CommunityForm(SectionForm):
             "items_per_day",
             "allowed_sites",
             "community_rules",
-            "community_privacy",
             "community_texts_reviewed",
         ]
         widgets = {
             "allowed_sites": forms.Textarea(attrs={"rows": 8}),
             "community_rules": forms.Textarea(attrs={"rows": 14}),
-            "community_privacy": forms.Textarea(attrs={"rows": 14}),
         }
 
     def clean_allowed_sites(self) -> str:

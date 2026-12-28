@@ -1,0 +1,15 @@
+{# For search engines and for the preview of a link in WhatsApp and similar apps. #}
+{% load static %}<meta name="description" content="{{ public_page.description }}">
+  {% if public_page.is_indexed %}<link rel="canonical" href="{{ public_base_url }}{{ request.path }}">{% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_CH">
+  <meta property="og:site_name" content="{{ site_settings.site_name }}">
+  <meta property="og:title" content="{{ public_page.title }}">
+  <meta property="og:description" content="{{ public_page.description }}">
+  {% if public_page.is_indexed %}<meta property="og:url" content="{{ public_base_url }}{{ request.path }}">{% endif %}
+  <meta property="og:image" content="{{ public_base_url }}{% static 'img/share.png' %}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Une question de français avec quatre réponses de couleur.">
+  <meta name="twitter:card" content="summary_large_image">

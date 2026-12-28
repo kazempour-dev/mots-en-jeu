@@ -19,7 +19,7 @@ Les auteurs et les licences sont indiqués sur la page « Sources et licences »
 
 PRIVACY_POLICY = """\
 ## En bref
-Pour jouer, tu n'as pas besoin de compte ni d'adresse e-mail. \
+Pour jouer ou pour t'entraîner, tu n'as pas besoin de compte ni d'adresse e-mail. \
 Tu écris seulement un prénom ou un pseudonyme. N'écris pas ton nom de famille. \
 Il n'y a pas de publicité, et aucun autre site ne suit ta visite.
 
@@ -44,6 +44,7 @@ après environ 14 jours.
 ## Qui peut voir tes données ?
 Pendant la partie, toute la classe peut voir ton prénom ou ton pseudonyme \
 au grand écran, et tes points si tu es parmi les premiers. \
+À la fin, elle voit aussi les noms des joueurs qui gagnent un prix. \
 Ensuite, seuls ton enseignant et les administrateurs du site voient les résultats. \
 Ton enseignant peut les télécharger dans un fichier. Nous ne vendons pas ces données.
 
@@ -55,70 +56,65 @@ Personne ne reçoit tes résultats.
 Nous gardons ton commentaire avec la question, sans ton nom. \
 N'écris rien de personnel dans ce commentaire.
 
-## Où sont tes données ?
-{serveur}
-
-## Cookies
-Le site utilise seulement trois cookies nécessaires. Le premier retrouve ta place dans \
-une partie, pendant 12 heures. Le deuxième sert à l'entraînement et à la connexion des \
-enseignants, pendant 12 heures. Le troisième protège les formulaires, pendant un an.
-
-## Protection contre les abus
-Pour bloquer les attaques, le site garde au plus 15 minutes une empreinte codée \
-de l'adresse Internet. Cette adresse n'est ni dans notre base de données, ni dans nos journaux.
-
-## Comptes des enseignants
-Pour les enseignants et les administrateurs, nous gardons le nom, l'adresse e-mail, \
-un mot de passe protégé, la date de la dernière connexion et ce qu'ils créent : classes, quiz, \
-questions et parties. Nous gardons aussi l'adresse e-mail des personnes invitées.
-Un compte désactivé n'est pas effacé automatiquement. Il faut nous écrire pour le faire effacer.
-Les e-mails du site (invitation et nouveau mot de passe) passent par ce service : \
-{service_email}
-
-## Tes droits
-La loi suisse sur la protection des données (nLPD) te permet de demander quelles données \
-nous avons sur toi, de les faire corriger ou de les faire effacer. \
-Après le remplacement de ton nom, nous ne pouvons plus savoir quels résultats sont les tiens. \
-Tu peux demander de l'aide à ton enseignant ou à un adulte de confiance. \
-Tu peux aussi t'adresser au Préposé fédéral à la protection des données \
-et à la transparence (PFPDT)."""
-
-
-# Added after the review of the two texts above, so it is shown apart until somebody reviews it.
-COMMUNITY_PRIVACY = """\
-## Comptes et communauté
-Cette partie complète le texte ci-dessus. En cas de différence, c'est elle qui compte.
-
-## Qui peut ouvrir un compte ?
+## Comptes : qui peut en ouvrir un ?
 Toute personne de 16 ans ou plus, quand les inscriptions sont ouvertes. \
-Pour jouer ou s'entraîner, aucun compte n'est nécessaire.
+Les enseignants reçoivent une invitation.
 
-## Que gardons-nous avec un compte ?
-Le nom public, l'adresse e-mail, un mot de passe protégé, la date d'inscription, la date de la \
-dernière connexion et la date à laquelle les règles ont été acceptées. \
+## Comptes : que gardons-nous ?
+L'adresse e-mail, un mot de passe protégé, la date d'inscription et la date de la \
+dernière connexion. \
 Avec la connexion en deux étapes : une clé pour vérifier les codes, \
 et des codes de secours protégés.
+Pour les enseignants et les administrateurs, nous gardons aussi le nom et ce qu'ils créent : \
+classes, quiz, questions et parties. Nous gardons aussi l'adresse e-mail des personnes invitées.
+Pour les membres de la communauté, nous gardons aussi le nom public et la date à laquelle \
+les règles ont été acceptées.
 L'adresse e-mail n'est jamais publique. Elle sert à confirmer le compte, à changer le mot de passe \
 et à prévenir d'un problème de sécurité.
 Un compte qui n'est pas confirmé est effacé après 7 jours.
 
-## Qu'est-ce qui est visible ?
+## Comptes : qu'est-ce qui est visible ?
 Dans la communauté, les personnes connectées voient le nom public, les questions, les ressources, \
 les commentaires, les corrections proposées et les votes. \
 Toutes les versions d'une contribution restent dans l'historique, avec leur date et leur raison.
 Les signalements graves sont visibles seulement par les administrateurs, avec le nom public \
 de la personne qui signale. Ils restent aussi longtemps que la contribution.
 
-## Supprimer un compte
+## Comptes : comment en supprimer un ?
 Un contributeur supprime son compte dans son profil. Un enseignant le demande par e-mail. \
+Un compte désactivé n'est pas effacé automatiquement : il faut aussi nous écrire. \
 Le nom et l'adresse e-mail sont alors effacés tout de suite. \
 Les contributions restent, avec la mention « Compte supprimé ». \
 Dans les copies de sécurité, ces données disparaissent après environ 14 jours.
 
-## Un cookie de plus
-Après une connexion, un quatrième cookie nécessaire reconnaît le navigateur pendant un an. \
+## Où sont les données ?
+{serveur}
+Les e-mails du site (invitation, confirmation du compte, nouveau mot de passe, \
+changement d'adresse et alerte de sécurité) passent par ce service : {service_email}
+
+## Cookies
+Le site utilise seulement quatre cookies nécessaires.
+Le premier retrouve ta place dans une partie, pendant 12 heures.
+Le deuxième sert à l'entraînement et à la connexion aux comptes, pendant 12 heures.
+Le troisième protège les formulaires, pendant un an.
+Le quatrième reconnaît le navigateur après une connexion à un compte, pendant un an. \
 Il sert à prévenir d'une connexion inhabituelle et à empêcher \
 qu'une autre personne bloque le compte.
+Les réglages du son restent dans le navigateur de l'enseignant. Le site ne les reçoit pas.
+
+## Protection contre les abus
+Pour bloquer les attaques, le site garde une empreinte codée de l'adresse Internet, \
+pendant 1 heure au plus, et de l'adresse e-mail, pendant 24 heures au plus. \
+L'adresse Internet n'est ni dans notre base de données, ni dans nos journaux.
+
+## Tes droits
+La loi suisse sur la protection des données (nLPD) te permet de demander quelles données \
+nous avons sur toi, de les faire corriger ou de les faire effacer. \
+Pour cela, écris à {contact}. \
+Après le remplacement de ton nom, nous ne pouvons plus savoir quels résultats sont les tiens. \
+Tu peux demander de l'aide à ton enseignant ou à un adulte de confiance. \
+Tu peux aussi t'adresser au Préposé fédéral à la protection des données \
+et à la transparence (PFPDT).
 
 ## Une réclamation ?
 Pour un contenu qui parle de vous, qui vous appartient ou qui est illégal, écrivez à {contact}. \

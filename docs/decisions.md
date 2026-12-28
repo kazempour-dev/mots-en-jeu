@@ -132,6 +132,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | No. | Decision | Reason |
 |---|---|---|
 | A71 | Keep the current server: 200 players in one game are confirmed in about 200 ms (95 %). | The target is 300 ms. Eight full classes at once stay above it: see the launch review. |
+| A72 | One privacy text instead of two, without "En cas de différence". Outdated details are corrected, the meaning stays. The join page keeps `nom de famille`; the error report of pupils says `N'écris pas ton nom.` | Asked by the owner. Two texts with a rule for conflicts are hard to read. |
 
 ## Defaults
 
@@ -339,6 +340,9 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D138 | Only `clock` closes a question early, five times a second. A check after each answer slowed down several classes. |
 | D139 | The name of the site and the other settings shown on every page may be 1 second old in production. |
 | D140 | A request with a null character gets a 400 page: PostgreSQL cannot store it, and no keyboard types it. |
+| D141 | The date of a legal text changes only when the text that visitors read changes, also through a setting that it names, such as the host. |
+| D142 | Search engines see six pages (`apps/core/public_pages.py`): home, join, practice, sources, privacy, legal notice. Every other answer carries `X-Robots-Tag: noindex, nofollow`. `robots.txt` forbids nothing, because a forbidden page can still be listed when another site links to it. |
+| D143 | The picture for shared links and the icons are drawn by `scripts/make_site_pictures.py`. On a home screen the site opens in the ordinary browser: it does not work offline. |
 
 ### Rate limits (confirmed by the load test)
 

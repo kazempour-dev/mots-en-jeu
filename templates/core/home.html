@@ -1,10 +1,10 @@
 {% extends "play_base.html" %}
-{% block title %}Accueil{% endblock %}
+{% block title %}Quiz de français en direct, niveaux A1 à B1{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block content %}
 <section class="welcome">
   <div>
-    <h1>Prêt à jouer en français ?</h1>
+    <h1>Prêt à jouer en français ?</h1>
     {% include "games/_pin_form.html" %}
   </div>
   {# A picture of the game, not a real question: nothing here can be pressed. #}
@@ -22,12 +22,12 @@
 <section class="home__about">
   <div>
     <div>
-      <h2>Pas de partie en ce moment ?</h2>
+      <h2>Pas de partie en ce moment ?</h2>
       <p>Entraîne-toi seul, à ton rythme et sans compte.</p>
       <p><a class="button button--quiet" href="{% url 'practice:choose' %}">Entraînement libre</a></p>
     </div>
     <div>
-      <h2>Comment ça marche ?</h2>
+      <h2>Comment ça marche ?</h2>
       <ol class="home__steps">
         <li>Ton enseignant lance une partie et affiche un code à 6 chiffres.</li>
         <li>Tu entres le code sur ton téléphone et tu écris un prénom ou un pseudonyme.</li>

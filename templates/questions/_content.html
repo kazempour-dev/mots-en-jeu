@@ -18,5 +18,5 @@
   {% else %}
     <p><strong>{% if draft.kind == "ordre" %}Bon ordre{% else %}Réponse acceptée{% endif %} :</strong> {{ draft.readable_solution }}</p>
   {% endif %}
-  {% if draft.explanation %}<p><strong>Explication :</strong> {{ draft.explanation }}</p>{% endif %}
+  {% if draft.explanation %}<p><strong>Explication :</strong> {{ draft.explanation }}</p>{% endif %}
 </div>

@@ -3,19 +3,19 @@
 {% block panel %}
 <h1>Vérifier l'import</h1>
 {% include "questions/_import_steps.html" with current=4 %}
-<p>Fichier : <strong>{{ job.file_name }}</strong>. Rien n'est encore enregistré.</p>
+<p>Fichier : <strong>{{ job.file_name }}</strong>. Rien n'est encore enregistré.</p>
 <ul class="counts">
   <li><strong>{{ analysis.valid|length }}</strong> ligne{{ analysis.valid|length|pluriel }} valable{{ analysis.valid|length|pluriel }}</li>
   <li><strong>{{ analysis.errors|length }}</strong> erreur{{ analysis.errors|length|pluriel }}</li>
   <li><strong>{{ analysis.duplicates|length }}</strong> doublon{{ analysis.duplicates|length|pluriel }}</li>
 </ul>
 {% if analysis.example_count %}<p>{{ analysis.example_count }} ligne{{ analysis.example_count|pluriel }} d'exemple du modèle ignorée{{ analysis.example_count|pluriel }}.</p>{% endif %}
-{% if analysis.valid and analysis.rejected %}<p class="notice">Le plus simple : corrigez les lignes ci-dessous dans votre fichier, puis <a href="{% url 'questions:import' %}#envoyer">envoyez-le à nouveau</a>. Vous pouvez aussi importer déjà les lignes valables et finir les autres plus tard.</p>{% endif %}
+{% if analysis.valid and analysis.rejected %}<p class="notice">Le plus simple : corrigez les lignes ci-dessous dans votre fichier, puis <a href="{% url 'questions:import' %}#envoyer">envoyez-le à nouveau</a>. Vous pouvez aussi importer déjà les lignes valables et finir les autres plus tard.</p>{% endif %}
 {% if analysis.valid %}
   <form method="post" action="{% url 'questions:import_confirm' job.pk %}" class="form">
     {% csrf_token %}
       <div class="field"><div class="field__check"><input type="checkbox" name="publish" id="publish" aria-describedby="publish-help"> <label for="publish">{% if user.is_admin %}Publier directement{% else %}Prêtes à jouer tout de suite{% endif %}</label></div>
-      <div class="field__help" id="publish-help">Sinon, elles attendent une relecture, avec le statut « À vérifier ».</div></div>
+      <div class="field__help" id="publish-help">Sinon, elles attendent une relecture, avec le statut « À vérifier ».</div></div>
     <div class="toolbar">
       <button class="button">Importer {{ analysis.valid|length }} question{{ analysis.valid|length|pluriel }}</button>
       <a href="{% url 'questions:import' %}">Choisir un autre fichier</a>
@@ -38,7 +38,7 @@
 {% endif %}
 {% if valid %}
   <h2>Lignes valables</h2>
-  <ul class="rows">{% for item in valid %}<li class="row"><div><strong>Ligne {{ item.number }}</strong> – {{ item.parsed.draft.statement }}<span class="row__detail">{{ item.parsed.level }} · {{ item.topic }} · {{ item.parsed.draft.kind }} · réponse : {{ item.parsed.draft.readable_solution }}</span></div></li>{% endfor %}</ul>
+  <ul class="rows">{% for item in valid %}<li class="row"><div><strong>Ligne {{ item.number }}</strong> – {{ item.parsed.draft.statement }}<span class="row__detail">{{ item.parsed.level }} · {{ item.topic }} · {{ item.parsed.draft.kind }} · réponse : {{ item.parsed.draft.readable_solution }}</span></div></li>{% endfor %}</ul>
   {% if analysis.valid|length > max_shown %}<p>Les {{ max_shown }} premières sont affichées.</p>{% endif %}
 {% endif %}
 {% endblock %}

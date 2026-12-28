@@ -17,8 +17,8 @@
   </div>
   <div class="solution">
     <p>{{ draft.statement|trous }}</p>
-    <p>Ta réponse : <strong>{{ run.answer }}</strong></p>
-    {% if quality != 1 %}<p>Bonne réponse : <strong class="solution__answer">{{ draft.readable_solution }}</strong></p>{% endif %}
+    <p>Ta réponse : <strong>{{ run.answer }}</strong></p>
+    {% if quality != 1 %}<p>Bonne réponse : <strong class="solution__answer">{{ draft.readable_solution }}</strong></p>{% endif %}
     {% if question.visual %}<img class="media__image" src="{{ question.visual.file.url }}" alt="{{ question.visual.alternative_text }}">{% endif %}
     {% if draft.kind == "qcm_image" %}{% for picture in question.pictures %}{% if forloop.counter == draft.correct_choice %}<img class="media__image" src="{{ picture.file.url }}" alt="{{ picture.alternative_text }}">{% endif %}{% endfor %}{% endif %}
     {% if draft.explanation %}<p>{{ draft.explanation }}</p>{% endif %}

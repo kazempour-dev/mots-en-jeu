@@ -1,0 +1,88 @@
+"""What search engines and messaging apps show about the public pages."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class PublicPage:
+    title: str
+    description: str
+    # Search engines find only these pages. Every other page asks them to stay away.
+    is_indexed: bool = False
+
+
+PUBLIC_PAGES = {
+    "core:home": PublicPage(
+        "Quiz de français en direct, niveaux A1 à B1",
+        "Joue en classe avec un code à 6 chiffres, ou entraîne-toi seul. Des quiz de français "
+        "pour les niveaux A1, A2 et B1. Sans compte et sans publicité.",
+        is_indexed=True,
+    ),
+    "games:enter_pin": PublicPage(
+        "Rejoindre une partie",
+        "Entre le code à 6 chiffres affiché en classe et joue sur ton téléphone. "
+        "Un prénom ou un pseudonyme suffit.",
+        is_indexed=True,
+    ),
+    "practice:choose": PublicPage(
+        "Entraînement libre en français, A1, A2 et B1",
+        "Des exercices de français gratuits, à ton rythme : grammaire, conjugaison et "
+        "vocabulaire. Sans compte, sans chronomètre et sans classement.",
+        is_indexed=True,
+    ),
+    "questions:credits": PublicPage(
+        "Sources et licences",
+        "L'origine des questions, des dessins, des photos, des musiques et de la police de "
+        "caractères du site, avec leurs licences.",
+        is_indexed=True,
+    ),
+    "core:privacy": PublicPage(
+        "Confidentialité",
+        "Les données que le site garde, pourquoi et pendant combien de temps, "
+        "les cookies et tes droits.",
+        is_indexed=True,
+    ),
+    "core:legal_notice": PublicPage(
+        "Mentions légales",
+        "La personne responsable du site, l'hébergeur et l'adresse de contact.",
+        is_indexed=True,
+    ),
+    "games:join": PublicPage(
+        "Entre dans la partie",
+        "Ton enseignant t'invite à un quiz de français en direct. "
+        "Écris un prénom ou un pseudonyme, puis joue sur ton téléphone.",
+    ),
+    "core:community_rules": PublicPage(
+        "Règles de la communauté",
+        "Ce que les membres peuvent publier, ce qui est interdit et ce qui arrive "
+        "à un contenu signalé.",
+    ),
+    "accounts:login": PublicPage(
+        "Connexion", "La page de connexion des enseignants et des membres de la communauté."
+    ),
+    "accounts:register": PublicPage(
+        "Créer un compte",
+        "Un compte pour partager des questions et des ressources de français, dès 16 ans. "
+        "Pour jouer, aucun compte n'est nécessaire.",
+    ),
+    "accounts:registration_sent": PublicPage(
+        "Regardez vos e-mails", "Un lien envoyé par e-mail confirme la création du compte."
+    ),
+    "accounts:confirm_registration": PublicPage(
+        "Confirmer mon compte", "La dernière étape de la création d'un compte."
+    ),
+    "accounts:accept_invitation": PublicPage(
+        "Activer mon compte", "La page pour accepter une invitation et choisir un mot de passe."
+    ),
+    "accounts:password_reset": PublicPage(
+        "Mot de passe oublié",
+        "La page pour recevoir par e-mail un lien et changer de mot de passe.",
+    ),
+    "accounts:password_reset_done": PublicPage(
+        "Vérifiez vos e-mails",
+        "Un lien envoyé par e-mail permet de choisir un nouveau mot de passe.",
+    ),
+    "accounts:password_reset_confirm": PublicPage(
+        "Nouveau mot de passe", "La page pour choisir un nouveau mot de passe."
+    ),
+}

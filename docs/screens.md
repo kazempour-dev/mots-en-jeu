@@ -21,7 +21,7 @@ The phase in brackets is when the screen is built. Visible names are in French.
 | Entraînement: question (5) | Answer, explanation, `Signaler une erreur` | Session expired |
 | Entraînement: bilan (5) | Result, retry mistakes | No mistakes |
 | Sources et licences (2) | AI notice, sources, licences | No external source |
-| Confidentialité, Mentions légales (1) | Editable texts | Marked as draft until reviewed |
+| Confidentialité, Mentions légales (1) | Editable texts, date of the last change | Marked as draft until reviewed |
 | Erreurs 400, 403, 404, 500 (1) | Explanation and link home | 500 works without the database |
 
 ## Student, phone

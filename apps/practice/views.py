@@ -16,7 +16,7 @@ from apps.practice.forms import StartForm
 from apps.practice.selectors import draw_questions, find_question
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
-from apps.questions.forms import ErrorReportForm
+from apps.questions.forms import PupilErrorReportForm
 from apps.questions.models import Level, Question
 from apps.questions.services.questions import report_error
 
@@ -85,7 +85,7 @@ def question(request: HttpRequest) -> HttpResponse:
         "draft": draft,
         "error": error,
         "quality": run.qualities[run.current] if run.is_answered else None,
-        "form": ErrorReportForm(),
+        "form": PupilErrorReportForm(),
     }
     return render(request, "practice/question.html", context)
 
@@ -135,7 +135,7 @@ def report(request: HttpRequest) -> HttpResponse:
     if run is None or not run.is_answered:
         return _expired(request)
     current = _current_question(run)
-    form = ErrorReportForm(request.POST)
+    form = PupilErrorReportForm(request.POST)
     address = client_address(request)
     if current is None or not form.is_valid():
         messages.error(

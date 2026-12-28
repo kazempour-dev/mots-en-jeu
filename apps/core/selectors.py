@@ -77,7 +77,7 @@ def find_missing_information(site: SiteSettings) -> dict[str, list[str]]:
         missing["textes"].append("relecture par une personne compétente")
     # Nothing prevents a trial with closed registrations, so this is only asked before opening.
     if site.registration_is_open and not site.community_texts_reviewed:
-        missing["communaute"] = ["relecture des règles et de la confidentialité"]
+        missing["communaute"] = ["relecture des règles"]
     return missing
 
 

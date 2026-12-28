@@ -3,11 +3,11 @@
 {% block content %}
 <h1>Réglages du site</h1>
 <p>Vous pouvez tout changer quand vous voulez. Les changements sont visibles tout de suite pour tous les visiteurs.</p>
-<p>Voir le résultat : <a href="{% url 'core:legal_notice' %}">Mentions légales</a>, <a href="{% url 'core:privacy' %}">Confidentialité</a>.</p>
+<p>Voir le résultat : <a href="{% url 'core:legal_notice' %}">Mentions légales</a>, <a href="{% url 'core:privacy' %}">Confidentialité</a>.</p>
 {% if is_complete %}
   <p class="notice"><strong>Tout est rempli.</strong> Les pages légales sont complètes.</p>
 {% else %}
-  <p class="notice"><strong>Il manque des informations.</strong> Complétez les parties marquées « À compléter » avant d'ouvrir le site.</p>
+  <p class="notice"><strong>Il manque des informations.</strong> Complétez les parties marquées « À compléter » avant d'ouvrir le site.</p>
 {% endif %}
 <ul class="cards">
   {% for section in sections %}

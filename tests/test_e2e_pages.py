@@ -31,6 +31,11 @@ PUBLIC = [
     "/invitation/lien-invalide/",
     "/confidentialite/",
     "/mentions-legales/",
+    "/communaute/regles/",
+    "/inscription/",
+    "/rejoindre/",
+    "/entrainement/",
+    "/sources-et-licences/",
     "/inconnu/",
 ]
 PRIVATE = [

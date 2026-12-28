@@ -1,12 +1,15 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.templatetags.static import static
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.forms import SECTIONS
 from apps.core.permissions import admin_required, current_user, teacher_required
+from apps.core.public_pages import PUBLIC_PAGES
 from apps.core.selectors import (
     CONTACT_PLACE,
     fill_legal_text,
@@ -25,13 +28,13 @@ def home(request: HttpRequest) -> HttpResponse:
 @login_not_required
 @require_safe
 def privacy(request: HttpRequest) -> HttpResponse:
-    return _render_legal_page(request, "Confidentialité", get_site_settings().privacy_policy, True)
+    return _render_legal_page(request, "Confidentialité", "privacy_policy")
 
 
 @login_not_required
 @require_safe
 def legal_notice(request: HttpRequest) -> HttpResponse:
-    return _render_legal_page(request, "Mentions légales", get_site_settings().legal_notice)
+    return _render_legal_page(request, "Mentions légales", "legal_notice")
 
 
 @login_not_required
@@ -48,15 +51,62 @@ def community_rules(request: HttpRequest) -> HttpResponse:
     return render(request, "core/legal.html", context)
 
 
-def _render_legal_page(
-    request: HttpRequest, title: str, text: str, with_accounts: bool = False
-) -> HttpResponse:
+@login_not_required
+@require_safe
+def robots(request: HttpRequest) -> HttpResponse:
+    """Nothing is forbidden here: a page must be read to see that it refuses search engines."""
+    address = settings.PUBLIC_BASE_URL + reverse("core:sitemap")
+    text = f"User-agent: *\nDisallow:\n\nSitemap: {address}\n"
+    return HttpResponse(text, content_type="text/plain; charset=utf-8")
+
+
+@login_not_required
+@require_safe
+def sitemap(request: HttpRequest) -> HttpResponse:
+    addresses = [
+        settings.PUBLIC_BASE_URL + reverse(name)
+        for name, page in PUBLIC_PAGES.items()
+        if page.is_indexed
+    ]
+    context = {"addresses": addresses}
+    return render(request, "core/sitemap.xml", context, content_type="application/xml")
+
+
+@login_not_required
+@require_safe
+def manifest(request: HttpRequest) -> HttpResponse:
+    """The name and the icon of the site on the home screen of a phone."""
+    name = get_site_settings().site_name
+    icons = [
+        ("img/icons/icon-192.png", "192x192", "any"),
+        ("img/icons/icon-512.png", "512x512", "any"),
+        ("img/icons/maskable-512.png", "512x512", "maskable"),
+    ]
+    data = {
+        "name": name,
+        "short_name": name,
+        "lang": "fr",
+        "start_url": reverse("core:home"),
+        # An ordinary page of the browser: the site does not work without a network.
+        "display": "browser",
+        "background_color": "#f8f6f1",
+        "theme_color": "#0b5c68",
+        "icons": [
+            {"src": static(path), "sizes": size, "type": "image/png", "purpose": purpose}
+            for path, size, purpose in icons
+        ],
+    }
+    return JsonResponse(data, content_type="application/manifest+json")
+
+
+def _render_legal_page(request: HttpRequest, title: str, name: str) -> HttpResponse:
     site = get_site_settings()
+    text = getattr(site, name)
     context = {
         "title": title,
         "text": fill_legal_text(text, site),
         "is_draft": not site.legal_texts_reviewed,
-        "accounts_text": fill_legal_text(site.community_privacy, site) if with_accounts else "",
+        "changed_on": getattr(site, f"{name}_changed_on"),
         # The address must be on the page, but only once.
         "has_contact": CONTACT_PLACE in text,
     }

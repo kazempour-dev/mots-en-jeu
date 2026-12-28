@@ -1,4 +1,7 @@
+from datetime import date, timedelta
+from hashlib import sha256
 from importlib import import_module
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -12,6 +15,7 @@ from django.utils import timezone
 from pytest_django import DjangoAssertNumQueries, Settings
 
 from apps.accounts.models import User
+from apps.core.legal_defaults import PRIVACY_POLICY
 from apps.core.models import SiteSettings
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt
 from apps.core.selectors import get_site_settings, list_blocked_words
@@ -56,6 +60,11 @@ def save(client: Client, section: str, **changes: Any) -> str:
     return client.post(url, FORMS[section] | changes, follow=True).text
 
 
+def read(client: Client, url: str) -> str:
+    """The page with ordinary spaces, easier to compare."""
+    return client.get(url).text.replace("\N{NO-BREAK SPACE}", " ")
+
+
 def test_administrator_completes_the_site_alone(
     admin_client: Client, client: Client, admin_user: User
 ) -> None:
@@ -63,7 +72,7 @@ def test_administrator_completes_the_site_alone(
     assert "Il manque des informations." in page
     for name in ("Nom du site", "Adresse de contact", "Nom de l'hébergeur", "Relecture par une"):
         assert f"<li>{name}" in page.replace("&#x27;", "'")
-    assert "Projet de texte" in client.get("/confidentialite/").text
+    assert "Projet de texte" in read(client, "/confidentialite/")
 
     for section in FORMS:
         assert "les changements sont enregistrés." in save(admin_client, section)
@@ -72,18 +81,15 @@ def test_administrator_completes_the_site_alone(
     assert "À compléter</span>" not in page
     assert get_site_settings().updated_by == admin_user
 
-    page = client.get("/confidentialite/").text
+    page = read(client, "/confidentialite/")
     assert "– Site test</title>" in page
     assert "Gardé 12 jours" in page
     assert "Hébergeur Test. Pays où se trouve le serveur : Pays B." in page
     assert "Service Test (Pays C)" in page
     assert "contact@example.test" in page
     assert 'href="https://code.example.test/site"' in page
-    # Only the new part, about accounts, still waits for its own review.
-    before, _, accounts = page.partition('<section class="legal-part">')
-    assert "Projet de texte" not in before
-    assert "Projet de texte" in accounts
-    page = client.get("/mentions-legales/").text
+    assert "Projet de texte" not in page
+    page = read(client, "/mentions-legales/")
     assert "<p>Rue Test 1, 1200 Ville, Pays A</p>" in page
     assert "À compléter" not in page
 
@@ -156,8 +162,8 @@ def test_database_protects_settings(changes: dict[str, int]) -> None:
 @pytest.mark.django_db
 def test_the_person_in_charge_is_on_the_legal_pages_and_in_the_footer(client: Client) -> None:
     for url in ("/mentions-legales/", "/confidentialite/"):
-        assert "[À compléter : nom du responsable du site]" in client.get(url).text
-        assert "[À compléter : adresse e-mail publique]" in client.get(url).text
+        assert "[À compléter : nom du responsable du site]" in read(client, url)
+        assert "[À compléter : adresse e-mail publique]" in read(client, url)
     site = get_site_settings()
     site.responsible_name = "Responsable Test"
     site.contact_email = "contact@example.test"
@@ -167,8 +173,8 @@ def test_the_person_in_charge_is_on_the_legal_pages_and_in_the_footer(client: Cl
         assert f"© {timezone.localdate().year} Nom du site · Créé à Genève par" in page
         assert '<a href="https://kazempour.dev" rel="noopener">Hossein Kazempour</a>' in page
         assert 'href="mailto:contact@example.test"' in page
-    assert "<p>Responsable Test</p>" in client.get("/confidentialite/").text
-    notice = client.get("/mentions-legales/").text
+    assert "<p>Responsable Test</p>" in read(client, "/confidentialite/")
+    notice = read(client, "/mentions-legales/")
     assert notice.count("<h2>Éditeur et responsable du site</h2>") == 1
     assert "<p>Conception et développement : Hossein Kazempour</p>" in notice
     assert "<h2>Hébergement</h2>" in notice
@@ -208,6 +214,55 @@ def test_former_legal_texts_are_replaced_only_when_untouched() -> None:
     assert (site.legal_notice, site.privacy_policy) == ("Texte test", "Autre texte")
 
 
+def test_the_date_changes_only_with_the_text_that_visitors_read(
+    admin_client: Client, client: Client
+) -> None:
+    long_ago = date(2020, 3, 1)
+    dates = {"legal_notice_changed_on": long_ago, "privacy_policy_changed_on": long_ago}
+    save(admin_client, "textes")
+    save(admin_client, "jeu")
+    SiteSettings.objects.update(**dates)
+
+    # Another line ending or a setting that no text names is not a new version.
+    save(admin_client, "textes", privacy_policy=FORMS["textes"]["privacy_policy"] + "\r\n")
+    save(admin_client, "identite")
+    site = get_site_settings()
+    assert {name: getattr(site, name) for name in dates} == dates
+    page = read(client, "/confidentialite/")
+    assert 'Dernière mise à jour : <time datetime="2020-03-01">1 mars 2020</time>' in page
+
+    # The policy names the number of days, the notice does not.
+    save(admin_client, "jeu", nickname_retention_days=13)
+    site = get_site_settings()
+    assert site.privacy_policy_changed_on == timezone.localdate()
+    assert site.legal_notice_changed_on == long_ago
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("is_untouched", [True, False])
+def test_the_two_privacy_texts_become_one(
+    is_untouched: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    migration = import_module("apps.core.migrations.0008_one_privacy_text")
+    saved: list[str] = []
+    accounts = f"## Comptes\n{migration.ABOUT_THE_ORDER}Suite"
+    site = SimpleNamespace(
+        privacy_policy="Texte test\r\n",
+        community_privacy=accounts,
+        updated_at=timezone.now() - timedelta(days=40),
+        save=lambda update_fields: saved.extend(update_fields),
+    )
+    if is_untouched:
+        for name, text in (("FORMER_POLICY", "Texte test"), ("FORMER_ACCOUNTS", accounts)):
+            monkeypatch.setattr(migration, name, sha256(text.encode()).hexdigest())
+    model = SimpleNamespace(objects=SimpleNamespace(all=lambda: [site]))
+    migration.merge_the_texts(SimpleNamespace(get_model=lambda *names: model), None)
+    expected = PRIVACY_POLICY if is_untouched else "Texte test\n\n## Comptes\nSuite"
+    assert site.privacy_policy == expected
+    assert site.legal_notice_changed_on == timezone.localdate() - timedelta(days=40)
+    assert saved == ["privacy_policy", "legal_notice_changed_on"]
+
+
 @pytest.mark.django_db
 def test_former_gaps_of_the_texts_use_the_new_fields() -> None:
     migration = import_module("apps.core.migrations.0003_hosting_and_source_code")
@@ -217,6 +272,13 @@ def test_former_gaps_of_the_texts_use_the_new_fields() -> None:
     migration.use_the_new_fields(django_apps, None)
     site.refresh_from_db()
     assert site.privacy_policy == "Texte test {service_email}"
+
+
+def test_legal_text_keeps_french_signs_with_their_word() -> None:
+    html = legal_text("## Et toi ?\nLis « ceci » : https://a.example.test/b?c=1.")
+    assert "Et toi\N{NO-BREAK SPACE}?</h2>" in html
+    assert "«\N{NO-BREAK SPACE}ceci\N{NO-BREAK SPACE}»\N{NO-BREAK SPACE}: <a" in html
+    assert 'href="https://a.example.test/b?c=1"' in html
 
 
 def test_legal_text_is_escaped() -> None:
