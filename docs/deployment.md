@@ -11,7 +11,7 @@ For one Ubuntu server, which may already host other websites. Nothing here has b
 | Server | Ubuntu LTS, 4 cores, 8 GB RAM, 20 GB free disk. The original site: Hetzner Cloud in Germany, for example the plan CX33 (A42). 1 core and 2 GB are not enough: the containers alone may use more |
 | Domain | An `A` record (and `AAAA` only if IPv6 works) to the server |
 | Email | SMTP host, port 587, user, password, and the SPF and DKIM records given by the provider. Hetzner Cloud blocks ports 25 and 465, not 587 |
-| Two addresses | `noreply@` the domain, which sends invitations and new passwords, and `contact@` the domain, public and read by a person |
+| Address | One mailbox is enough, for example `contact@` the domain: it sends invitations and new passwords, and a person reads the answers |
 | Legal texts | Read by a competent person: privacy page and legal notice |
 
 ## 1. Inspect the server (read-only)

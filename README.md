@@ -13,7 +13,7 @@ A live French quiz for the classroom, for CEFR levels A1 to B1. The teacher show
 - Little personal data: a first name or a pseudonym, replaced after 30 days, also in backups. No tracker, no outside request
 - Pages in French, usable with a keyboard and checked with axe (WCAG 2.2 AA)
 
-Responsible for the site, design and development: HOSSEIN KAZEMPOUR. Contact: [to complete: public email].
+Responsible for the site, design and development: HOSSEIN KAZEMPOUR. Contact: [contact@motsenjeu.ch](mailto:contact@motsenjeu.ch).
 
 ## Try it
 

@@ -13,7 +13,7 @@ Un quiz de français en direct pour la classe, du niveau A1 au niveau B1. L'ense
 - Peu de données personnelles : un prénom ou un pseudonyme, remplacé après 30 jours, même dans les sauvegardes. Aucun traceur, aucune requête vers un autre site
 - Pages utilisables au clavier et contrôlées avec axe (WCAG 2.2 AA)
 
-Responsable du site, conception et développement : HOSSEIN KAZEMPOUR. Contact : [à compléter : adresse e-mail publique].
+Responsable du site, conception et développement : HOSSEIN KAZEMPOUR. Contact : [contact@motsenjeu.ch](mailto:contact@motsenjeu.ch).
 
 ## Essayer
 
