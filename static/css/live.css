@@ -1,5 +1,5 @@
 /* Live game: the student's phone and the teacher's big screen, light text on dark petrol. */
-.live { position: relative; background: var(--petrol); color: #fff; }
+.live { position: relative; isolation: isolate; background: var(--petrol); color: #fff; }
 .live :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .live a:not(.button) { color: #fff; font-weight: 600; }
 .live .button { border-color: var(--paper); background: var(--paper); color: var(--ink); }
@@ -84,10 +84,6 @@
 .mascot :is(.ear, .shoe) { fill: var(--yellow); }
 .mascot .tongue { fill: var(--bad); }
 
-.confetti { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
-.confetti i { position: absolute; top: -4%; width: 0.7rem; height: 1.1rem; background: var(--yellow); animation: fall var(--t) var(--d) linear both; }
-.confetti i:nth-child(3n + 1) { background: var(--paper); } .confetti i:nth-child(3n + 2) { background: var(--petrol-line); }
-@keyframes fall { from { opacity: 1; transform: translate(0, -5vh); } 85% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), 108vh) rotate(var(--r)); } }
 
 .sound-panel { position: relative; }
 .sound-panel summary { list-style: none; cursor: pointer; }

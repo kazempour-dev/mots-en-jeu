@@ -112,6 +112,8 @@ def summary(request: HttpRequest) -> HttpResponse:
         return redirect("practice:question")
     context = {
         "run": run,
+        # Four right answers out of five deserve a short celebration.
+        "is_good": bool(run.qualities) and run.qualities.count(1) * 5 >= len(run.qualities) * 4,
         "right": run.qualities.count(1),
         "almost": run.qualities.count(0.5),
         "wrong": run.qualities.count(0),

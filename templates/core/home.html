@@ -1,32 +1,60 @@
 {% extends "play_base.html" %}
+{% load static %}
+{% block scripts %}<script type="module" src="{% static 'js/home.js' %}"></script>{% endblock %}
 {% block title %}Quiz de français en direct, niveaux A1 à B1{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block content %}
+<div class="night">
+<canvas class="sky" id="sky" aria-hidden="true" data-words="jouer mots bravo lire parler français merci école"></canvas>
 <section class="welcome">
   <div>
     <h1>Prêt à jouer en français ?</h1>
     {% include "games/_pin_form.html" %}
   </div>
-  {# A picture of the game, not a real question: nothing here can be pressed. #}
+  {# A picture of the game, not real questions: nothing here can be pressed. #}
   <div class="demo" aria-hidden="true">
-    <p class="topic">A1 · Être et avoir</p>
-    <p class="demo__statement">{{ "Nous ___ en classe."|trous }}</p>
-    <ol class="answers">
-      <li class="answer"><span class="answer__letter">A</span><span>sont</span></li>
-      <li class="answer"><span class="answer__letter">B</span><span>êtes</span></li>
-      <li class="answer"><span class="answer__letter">C</span><span>avons</span></li>
-      <li class="answer"><span class="answer__letter">D</span><span>sommes</span></li>
-    </ol>
+    <div class="demo__card is-shown">
+      <p class="topic">A1 · Être et avoir</p>
+      <p class="demo__statement">Nous <span class="demo__gap">sommes</span> en classe.</p>
+      <ol class="answers">
+        <li class="answer"><span class="answer__letter">A</span><span>sont</span></li>
+        <li class="answer"><span class="answer__letter">B</span><span>êtes</span></li>
+        <li class="answer"><span class="answer__letter">C</span><span>avons</span></li>
+        <li class="answer answer--right"><span class="answer__letter">D</span><span>sommes</span></li>
+      </ol>
+    </div>
+    <div class="demo__card">
+      <p class="topic">A1 · Prépositions</p>
+      <p class="demo__statement">Je vais <span class="demo__gap">au</span> cinéma.</p>
+      <ol class="answers">
+        <li class="answer"><span class="answer__letter">A</span><span>à la</span></li>
+        <li class="answer answer--right"><span class="answer__letter">B</span><span>au</span></li>
+        <li class="answer"><span class="answer__letter">C</span><span>en</span></li>
+        <li class="answer"><span class="answer__letter">D</span><span>chez</span></li>
+      </ol>
+    </div>
+    <div class="demo__card">
+      <p class="topic">A2 · Passé composé</p>
+      <p class="demo__statement">Hier, elle <span class="demo__gap">a regardé</span> un film.</p>
+      <ol class="answers">
+        <li class="answer"><span class="answer__letter">A</span><span>regarde</span></li>
+        <li class="answer"><span class="answer__letter">B</span><span>est regardé</span></li>
+        <li class="answer answer--right"><span class="answer__letter">C</span><span>a regardé</span></li>
+        <li class="answer"><span class="answer__letter">D</span><span>regardait</span></li>
+      </ol>
+    </div>
   </div>
 </section>
+<p class="night__tools"><button class="button button--quiet" type="button" id="motion" hidden>Arrêter les animations</button></p>
+</div>
 <section class="home__about">
   <div>
-    <div>
+    <div data-appears>
       <h2>Pas de partie en ce moment ?</h2>
       <p>Entraîne-toi seul, à ton rythme et sans compte.</p>
       <p><a class="button button--quiet" href="{% url 'practice:choose' %}">Entraînement libre</a></p>
     </div>
-    <div>
+    <div data-appears>
       <h2>Comment ça marche ?</h2>
       <ol class="home__steps">
         <li>Ton enseignant lance une partie et affiche un code à 6 chiffres.</li>

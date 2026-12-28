@@ -20,24 +20,57 @@
 .play .pin-form { max-width: 27.5rem; padding: 0; border: 0; background: none; }
 .play .pin-form input { min-height: 4.2rem; padding: 0 1.1rem; border: 2px solid var(--petrol); border-radius: var(--radius); font-size: 1.5rem; font-weight: 600; }
 .play .pin-form input.pin-form__input { font-size: 2.1rem; font-weight: 700; letter-spacing: 0.2em; text-align: left; }
-.demo { padding: var(--space-3); border-radius: var(--radius); background: var(--petrol); color: #fff; }
+/* The galaxy of words: letters behind the text, which always stays readable. */
+.night { position: relative; isolation: isolate; overflow: hidden; background: var(--petrol-deep); color: #fff; }
+.night :focus-visible { outline-color: var(--yellow); }
+.sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.sky[hidden] { display: none; }
+.live > .sky { position: fixed; }
+.night h1 { width: fit-content; }
+.night .pin-form .button { border-color: var(--yellow); background: var(--yellow); color: var(--ink); }
+.night .pin-form .button:hover { border-color: #fff; background: #fff; }
+.night .pin-form p.pin-form__error { color: #fff; }
+.night__tools { width: 100%; max-width: 68rem; min-height: 2.75rem; margin: 0 auto; padding: 0 var(--space-3) var(--space-3); text-align: right; }
+.night__tools .button { min-height: 2.75rem; padding: 0.3rem 0.8rem; border-color: var(--petrol-line); background: var(--petrol-deep); color: #fff; font-size: var(--text-s); }
+.demo { display: grid; padding: var(--space-3); border: 1px solid var(--petrol-line); border-radius: var(--radius); background: var(--petrol); color: #fff; }
+/* The cards share one place, so that the page never moves. */
+.demo__card { grid-area: 1 / 1; opacity: 0; transform: translateY(0.6rem); transition: opacity 260ms ease-out, transform 260ms ease-out; }
+.demo__card.is-shown { opacity: 1; transform: none; }
+.demo__card:not(.is-shown) { visibility: hidden; }
+.demo__gap { border-bottom: 3px solid var(--yellow); color: transparent; }
+.is-answered .demo__gap { color: var(--yellow); }
+.demo .is-answered .answer { opacity: 0.7; }
+.demo .is-answered .answer--right { opacity: 1; background: var(--good-soft); transform: scale(1.02); }
+.demo .answer { transition: opacity 260ms, transform 260ms; }
 .demo .topic { border-color: var(--petrol-line); }
 .demo__statement { margin: var(--space-3) 0; font-size: 1.6rem; font-weight: 700; }
 .demo ol { margin: 0; padding: 0; list-style: none; }
 .demo .answer { border: 0; background: var(--paper); cursor: default; }
-.home__about { border-top: 1px solid var(--rule); }
+[data-appears] { transition: opacity 420ms ease-out, transform 420ms ease-out; }
+[data-appears].is-waiting { opacity: 0; transform: translateY(1.2rem); }
 .home__about > div { display: grid; gap: var(--space-5); max-width: 68rem; margin: 0 auto; padding: var(--space-4) var(--space-3) var(--space-5); }
 .home__about h2 { margin-top: 0; }
 .home__steps { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .home__steps li { display: grid; grid-template-columns: 2rem 1fr; counter-increment: step; }
 .home__steps li::before { content: counter(step); color: var(--petrol); font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
 
+/* A short celebration, on the big screen and after a good practice */
+.confetti { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -4%; width: 0.7rem; height: 1.1rem; background: var(--yellow); animation: fall var(--t) var(--d) linear both; }
+.confetti i:nth-child(3n + 1) { background: var(--paper); } .confetti i:nth-child(3n + 2) { background: var(--petrol-line); }
+@keyframes fall { from { opacity: 1; transform: translate(0, -5vh); } 85% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), 108vh) rotate(var(--r)); } }
+.play .confetti i:nth-child(3n + 1) { background: var(--petrol); } .play .confetti i:nth-child(3n + 2) { background: var(--coral); }
+
 /* Practice */
+.is-good li { animation: pop 320ms ease-out backwards; } .is-good li:nth-child(2) { animation-delay: 90ms; } .is-good li:nth-child(3) { animation-delay: 180ms; }
 .page--question { max-width: 46rem; padding-top: var(--space-3); }
 .levels .button { min-width: 6.5rem; padding-block: 1rem; font-size: 1.8rem; font-weight: 800; text-align: center; }
 .page--question .solution { border: 1px solid var(--rule); }
 .play .counts li { flex: 1 1 8rem; padding: var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); }
 .play .counts strong { display: block; font-size: 2.4rem; font-weight: 800; line-height: 1.1; color: var(--petrol); }
+
+/* Room for a word under the card */
+@media (max-width: 55.99rem) { .night__tools { margin-top: -0.6rem; padding-top: 3.2rem; } }
 
 @media (min-width: 56rem) {
   .welcome:has(.demo) { grid-template-columns: 1fr 1.05fr; gap: 3.5rem; align-items: center; }

@@ -1,10 +1,12 @@
 {% extends "play_base.html" %}
+{% load static %}
+{% block scripts %}{% if is_good %}<script type="module" src="{% static 'js/celebrate.js' %}"></script>{% endif %}{% endblock %}
 {% block title %}Bilan{% endblock %}
 {% block main_class %}page page--narrow{% endblock %}
 {% block content %}
 <h1>Bilan de ton entraînement</h1>
 {% if run.qualities %}
-  <ul class="counts">
+  <ul class="counts{% if is_good %} is-good{% endif %}">
     <li><strong>{{ right }}</strong> juste{{ right|pluriel }}</li>
     <li><strong>{{ almost }}</strong> avec un accent à revoir</li>
     <li><strong>{{ wrong }}</strong> à revoir</li>

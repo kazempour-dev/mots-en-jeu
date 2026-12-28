@@ -1,3 +1,4 @@
+import { Sky } from "../sky.js";
 import { Connection } from "./connection.js";
 import { countUp, fly, isCalm, throwConfetti } from "./effects.js";
 import {
@@ -53,6 +54,13 @@ const lock = document.querySelector("#lock");
 const start = document.querySelector('[data-command="game.start"]');
 const dialog = document.querySelector("#confirm");
 
+// Letters in the sky of the lobby and of the podium, never during a question.
+const SKY_WORDS = { LOBBY: "jouer mots prêt français", FINISHED: "bravo super merci mots" };
+const sky = new Sky(
+  document.querySelector("#sky"),
+  ".live-header > *, .lobby > *, .host-actions > *, #lobby-empty, #players, #sound-hint, .finale h1, .finale .mascot, .place, .award, .goal, .finale .toolbar, .finale .ranking",
+  { isWanted: false },
+);
 const audio = document.querySelector("#audio");
 
 let state = null;
@@ -68,6 +76,7 @@ const connection = new Connection(`/ws/pilotage/${game}/`, {
     if (status === "stopped") {
       timer.stop();
       showScreen("closed");
+      sky.show(false);
     }
   },
   onMessage(type, data) {
@@ -118,7 +127,9 @@ function render(data) {
   const end = isAssessment(data) ? "Terminer l'évaluation" : "Voir le podium";
   setField("next-label", data.position < data.question_count ? "Question suivante" : end);
   if (data.countdown) countdown.start(data.countdown.opens_at);
-  const isShown = showScreen(screenOf(data));
+  const screen = screenOf(data);
+  const isShown = showScreen(screen);
+  sky.show(screen in SKY_WORDS, SKY_WORDS[screen]);
   if (data.leaderboard && isShown) renderRankings(data, isResumed);
   if (data.goal && isShown) renderGoal(data);
   if (data.awards) renderAwards(data.awards);
@@ -463,6 +474,13 @@ document.querySelector("#copy-link").addEventListener("click", async ({ currentT
   } catch {
     message.textContent = `Le lien à copier : ${button.dataset.link}`;
   }
+});
+
+const motion = document.querySelector("#motion");
+motion.hidden = !sky.canMove;
+motion.addEventListener("click", () => {
+  sky.pause(!sky.isPaused);
+  motion.textContent = sky.isPaused ? "Relancer les animations" : "Arrêter les animations";
 });
 
 const mute = document.querySelector("#mute");

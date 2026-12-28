@@ -2,6 +2,7 @@
 {% load static %}
 {% block scripts %}<script type="module" src="{% static 'js/live/host.js' %}"></script>{% endblock %}
 {% block body_class %}live--host{% endblock %}
+{% block sky %}<canvas class="sky" id="sky" aria-hidden="true" data-words="mots" hidden></canvas>{% endblock %}
 {% block header %}
 <p class="live-header__name"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
 <div class="live-header__tools">
@@ -40,6 +41,7 @@
       <div class="lobby__tools">
         <button class="button button--quiet" type="button" id="enlarge">Agrandir</button>
         <button class="button button--quiet" type="button" id="copy-link" data-link="{{ join_link }}">Copier le lien</button>
+        <button class="button button--quiet" type="button" id="motion" hidden>Arrêter les animations</button>
       </div>
     </div>
     <div class="lobby__side">

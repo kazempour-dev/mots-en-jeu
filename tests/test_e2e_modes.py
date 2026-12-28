@@ -280,9 +280,18 @@ def test_code_in_large_and_report(host: Page, teacher: User, no_countdown: None)
     expect(host.get_by_role("heading", name="Révision – Classe test")).to_be_visible()
 
 
+def join_late(page: Page, pin: str) -> None:
+    page.goto("/")
+    page.get_by_label("Code PIN de la partie").fill(pin)
+    page.get_by_role("button", name="Rejoindre").click()
+    page.get_by_label("Ton nom de joueur").fill("Carla")
+    page.get_by_role("button", name="Entrer dans la partie").click()
+    expect(page.locator('[data-screen="late"]')).to_be_visible(timeout=15000)
+
+
 @pytest.mark.parametrize("mode", list(Mode))
 def test_a_complete_game_in_each_mode(
-    host: Page, phones: list[BrowserContext], teacher: User, mode: Mode
+    host: Page, phones: list[BrowserContext], browser: Browser, teacher: User, mode: Mode
 ) -> None:
     """Every kind of question, and a phone that loses the network in the middle of each one."""
     order = TEXT | {"kind": Kind.ORDRE, "answers": ("Je", "suis", "ici.")}
@@ -297,21 +306,29 @@ def test_a_complete_game_in_each_mode(
     assert game.mode == mode
     assert bool(game.team_count) == (mode is Mode.EQUIPES)
     alice, bob = (context.new_page() for context in phones)
+    carla = browser.new_page(base_url=host.url.split("/parties")[0])
     network = Network(bob)
     join(alice, pin, "Alice")
     join(bob, pin, "Bob")
     host.get_by_role("button", name="Commencer").click()
     questions = list(game.questions.order_by("position"))
-    for question in questions:
+    for number, question in enumerate(questions):
         for page in (alice, bob):
             title = page.locator('[data-screen="question"]').get_by_role(
                 "heading", name=question.statement
             )
             expect(title).to_be_visible(timeout=15000)
+        if number == 0:
+            # Too late for this question, but in the game for the next one.
+            join_late(carla, pin)
+        else:
+            expect(carla.locator('[data-screen="question"]')).to_be_visible(timeout=15000)
         network.cut()
         expect(bob.get_by_text("Reconnexion…")).to_be_visible()
         give_answer(alice, question)
         give_answer(bob)
+        if number:
+            give_answer(carla)
         network.is_down = False
         # Bob's answer leaves when he is back, then the question closes by itself.
         following = host.locator('[data-command="game.next"]:visible')
@@ -320,13 +337,20 @@ def test_a_complete_game_in_each_mode(
         if mode.is_competitive:
             expect(host.locator('[data-screen="LEADERBOARD"]')).to_be_visible()
             following.click()
-    for page in (alice, bob):
+    for page in (alice, bob, carla):
         expect(page.locator('[data-screen="finished"]')).to_be_visible(timeout=15000)
+    if mode.is_competitive:
+        expect(host.locator("#podium li")).to_have_count(min(3, game.team_count or 3))
     game.refresh_from_db()
     assert game.state == State.FINISHED
     answers = Answer.objects.filter(participation__question__game=game)
-    assert answers.count() == 2 * len(questions)
+    assert answers.count() == 3 * len(questions) - 1
     scores = dict(game.players.values_list("nickname", "score"))
     assert scores["Alice"] > scores["Bob"]
     host.goto(f"/parties/{game.public_id}/rapport/")
     expect(host.get_by_role("heading", level=1)).to_be_visible()
+    with host.expect_download() as download:
+        host.get_by_role("link", name="Joueurs (CSV)").click()
+    exported = download.value.path().read_text(encoding="utf-8-sig")
+    assert all(name in exported for name in ("Alice", "Bob", "Carla"))
+    carla.close()

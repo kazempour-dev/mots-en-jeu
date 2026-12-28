@@ -133,6 +133,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 |---|---|---|
 | A71 | Keep the current server: 200 players in one game are confirmed in about 200 ms (95 %). | The target is 300 ms. Eight full classes at once stay above it: see the launch review. |
 | A72 | One privacy text instead of two, without "En cas de différence". Outdated details are corrected, the meaning stays. The join page keeps `nom de famille`; the error report of pupils says `N'écris pas ton nom.` | Asked by the owner. Two texts with a rule for conflicts are hard to read. |
+| A73 | The top of the home page is dark petrol with moving letters, and a soft coral joins the yellow as an accent. The other light pages stay light. | Asked by the owner in the final work order. It changes A43 for the home page only. |
 
 ## Defaults
 
@@ -343,6 +344,8 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D141 | The date of a legal text changes only when the text that visitors read changes, also through a setting that it names, such as the host. |
 | D142 | Search engines see six pages (`apps/core/public_pages.py`): home, join, practice, sources, privacy, legal notice. Every other answer carries `X-Robots-Tag: noindex, nofollow`. `robots.txt` forbids nothing, because a forbidden page can still be listed when another site links to it. |
 | D143 | The picture for shared links and the icons are drawn by `scripts/make_site_pictures.py`. On a home screen the site opens in the ordinary browser: it does not work offline. |
+| D144 | The galaxy of words (`static/js/sky.js`): one canvas on the home page and on the teacher's big screen, in the lobby and on the podium. Never during a question, on a phone in a game, or at the end of an assessment. Letters go out behind texts, so the contrast never depends on them. It keeps one still picture with `prefers-reduced-motion`, data saving, 2 cores or 2 GB of memory, and when 20 frames in a row are late. |
+| D145 | The choice to stop the animations is not remembered: storing it would change the reviewed privacy text. |
 
 ### Rate limits (confirmed by the load test)
 
