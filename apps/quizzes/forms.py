@@ -1,8 +1,12 @@
+from typing import Any
+
 from django import forms
 from django.http import QueryDict
 
 from apps.accounts.models import User
 from apps.questions.forms import QuestionFilterForm
+from apps.questions.models import Level, Topic
+from apps.questions.selectors import practice_questions
 from apps.quizzes.models import Quiz
 from apps.quizzes.selectors import possible_recipients
 
@@ -14,6 +18,49 @@ class QuizForm(forms.ModelForm):
         help_texts = {
             "title": "Les élèves le voient au grand écran, par exemple « A1 – La famille »."
         }
+
+
+class NewQuizForm(forms.Form):
+    """An automatic quiz. The template draws the choices itself, as cards."""
+
+    COUNTS = (5, 10, 15, 20)
+    DEFAULT_COUNT = 10
+
+    levels = forms.MultipleChoiceField(label="Niveaux", required=False, choices=Level)
+    topics = forms.ModelMultipleChoiceField(
+        label="Thèmes",
+        required=False,
+        queryset=Topic.objects.none(),
+        error_messages={"invalid_choice": "Ce thème n'a plus de question. Choisissez à nouveau."},
+    )
+    count = forms.TypedChoiceField(
+        label="Nombre de questions",
+        coerce=int,
+        choices=[(count, str(count)) for count in COUNTS],
+        initial=DEFAULT_COUNT,
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        with_questions = Topic.objects.filter(question__in=practice_questions()).distinct()
+        self.fields["topics"].queryset = with_questions  # type: ignore[attr-defined]
+
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
+        levels, topics = data.get("levels"), data.get("topics")
+        if self.errors:
+            return data
+        if not levels and not topics:
+            raise forms.ValidationError("Choisissez au moins un niveau ou un thème.")
+        if levels and topics:
+            asked = practice_questions().filter(level__in=levels)
+            empty = topics.exclude(question__in=asked).values_list("name", flat=True)
+            if empty:
+                raise forms.ValidationError(
+                    f"Aucune question à ce niveau pour : {', '.join(empty)}. "
+                    "Ajoutez le niveau ou retirez le thème."
+                )
+        return data
 
 
 class TeacherChoiceField(forms.ModelMultipleChoiceField):

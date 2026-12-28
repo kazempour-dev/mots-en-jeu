@@ -134,6 +134,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A71 | Keep the current server: 200 players in one game are confirmed in about 200 ms (95 %). | The target is 300 ms. Eight full classes at once stay above it: see the launch review. |
 | A72 | One privacy text instead of two, without "En cas de différence". Outdated details are corrected, the meaning stays. The join page keeps `nom de famille`; the error report of pupils says `N'écris pas ton nom.` | Asked by the owner. Two texts with a rule for conflicts are hard to read. |
 | A73 | The top of the home page is dark petrol with moving letters, and a soft coral joins the yellow as an accent. The other light pages stay light. | Asked by the owner in the final work order. It changes A43 for the home page only. |
+| A74 | Levels and topics are chosen on illustrated cards, by pupils and by teachers. A teacher gets an automatic quiz to check before saving. The search with filters stays, as `Choisir moi-même`. | Asked by the owner. A picture and an example help pupils who read little French. |
 
 ## Defaults
 
@@ -346,6 +347,10 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D143 | The picture for shared links and the icons are drawn by `scripts/make_site_pictures.py`. On a home screen the site opens in the ordinary browser: it does not work offline. |
 | D144 | The galaxy of words (`static/js/sky.js`): one canvas on the home page and on the teacher's big screen, in the lobby and on the podium. Never during a question, on a phone in a game, or at the end of an assessment. Letters go out behind texts, so the contrast never depends on them. It keeps one still picture with `prefers-reduced-motion`, data saving, 2 cores or 2 GB of memory, and when 20 frames in a row are late. |
 | D145 | The choice to stop the animations is not remembered: storing it would change the reviewed privacy text. |
+| D146 | The drawings of the cards are original SVG files (`scripts/make_card_pictures.py`). Open Peeps and Open Doodles were free to use, but their black line style does not match our colours. The licence of unDraw forbids packs and copies of its service, so it was not used. |
+| D147 | Grammar cards are words set in the font of the site, not pictures: no weight, and sharp at every size. The text of a card lives in `questions/domain/cards.py`, found by the name of the topic. A topic that an administrator adds or renames goes to "Autres thèmes", with its name as the cover, until the file names it. |
+| D148 | An automatic quiz uses official published questions only. Levels, then topics, take turns, and each time the type used least comes next (`quizzes/domain/mix.py`). The easiest level comes first. |
+| D149 | An automatic quiz stays in the session until it is saved, so an abandoned one leaves nothing in the list. Each answer shown counts in the daily limit of D122. |
 
 ### Rate limits (confirmed by the load test)
 

@@ -37,12 +37,18 @@
   <h2>2. Préparer un quiz</h2>
   <p>Un quiz est une liste de questions officielles et de vos propres questions.</p>
   <ol class="steps">
-    <li>Ouvrez <a href="{% url 'quizzes:list' %}">Quiz</a>. Sous « Nouveau quiz », donnez un titre et cliquez sur « Créer et choisir les questions ».</li>
-    <li>Choisissez un niveau et un thème, puis cliquez sur « Filtrer ».</li>
-    <li>Cochez les questions voulues (« Voir la réponse » l'ouvre à côté), puis cliquez sur « Ajouter la sélection ». Une partie joue 10 questions par défaut, environ 10 minutes.</li>
-    <li>Cliquez sur « Terminer ». Avec les flèches, vous changez l'ordre des questions.</li>
+    <li>Ouvrez <a href="{% url 'quizzes:list' %}">Quiz</a> et cliquez sur « Nouveau quiz ».</li>
+    <li>Touchez une ou plusieurs cartes de niveau et de thème, puis choisissez 5, 10, 15 ou 20 questions. Une partie de 10 questions dure environ 10 minutes.</li>
+    <li>Cliquez sur « Créer le quiz ». Le site mélange les thèmes et les types de questions.</li>
   </ol>
-  {% include "core/_figure.html" with name="quiz-questions" text="La page Ajouter des questions : des filtres en haut, des questions à cocher et le bouton Ajouter la sélection." %}
+  {% include "core/_figure.html" with name="quiz-cartes" text="La page Nouveau quiz : trois cartes de niveau, le nombre de questions et les cartes des thèmes." %}
+  <ol class="steps" start="4">
+    <li>Lisez les questions et leurs réponses. « Remplacer » propose une autre question du même thème. « Retirer » l'enlève. Les flèches changent l'ordre.</li>
+    <li>Donnez un titre, puis cliquez sur « Enregistrer le quiz ». Avant, rien n'est enregistré.</li>
+  </ol>
+  {% include "core/_figure.html" with name="quiz-verifier" text="La page Vérifier le quiz : le titre, une question avec sa bonne réponse et les boutons Remplacer, Retirer et les flèches." %}
+  <h3>Choisir vos questions une par une</h3>
+  <p>Sur la page « Nouveau quiz », cliquez sur « Choisir moi-même ». Donnez un titre, filtrez par niveau et par thème, cochez les questions, puis cliquez sur « Ajouter la sélection » et sur « Terminer ». C'est aussi le chemin pour vos propres questions : le quiz automatique n'utilise que les questions officielles.</p>
   <p>Un collègue a partagé un quiz avec vous ? Ouvrez-le pour le jouer. Avec « Copier », vous recevez votre propre copie, sans les questions privées du collègue.</p>
 </section>
 

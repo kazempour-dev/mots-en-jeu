@@ -105,17 +105,21 @@ def test_new_teacher_follows_the_help(
 
     # 2. A quiz
     open_menu("Quiz")
+    page.get_by_role("link", name="Nouveau quiz").click()
+    page.get_by_role("checkbox", name="A1 Je débute").check()
+    page.get_by_role("checkbox", name="Nourriture").check()
+    page.get_by_role("radio", name="5", exact=True).check()
+    picture(page, "quiz-cartes")
+    click("Créer le quiz")
     page.get_by_label("Titre").fill("A1 – Les bases")
-    click("Créer et choisir les questions")
-    page.get_by_label("Niveau").select_option("A1")
-    page.get_by_label("Thème").select_option(label="Nourriture")
-    click("Filtrer")
-    for box in page.get_by_role("checkbox").all()[1:4]:
-        box.check()
-    picture(page, "quiz-questions")
-    click("Ajouter la sélection")
-    expect(page.get_by_text("Questions ajoutées : 3.")).to_be_visible()
-    page.get_by_role("link", name="Terminer").click()
+    picture(page, "quiz-verifier")
+    # The game below has three questions.
+    questions = page.locator(".draft > li")
+    for left in range(questions.count() - 1, 2, -1):
+        click(f"Retirer la question {left + 1}")
+        expect(questions).to_have_count(left)
+    page.locator(".go").get_by_role("button", name="Enregistrer le quiz").click()
+    expect(page.get_by_text("Le quiz est enregistré.")).to_be_visible()
 
     # 3. The test
     click("Tester ce quiz")

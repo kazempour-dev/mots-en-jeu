@@ -31,7 +31,7 @@ def statements(quiz: Quiz) -> list[str]:
 
 def test_teacher_builds_a_quiz(teacher_client: Client, teacher: User) -> None:
     first, second, third = published(teacher, 3)
-    response = teacher_client.post(reverse("quizzes:list"), {"title": "Quiz test"})
+    response = teacher_client.post(reverse("quizzes:new_by_hand"), {"title": "Quiz test"})
     quiz = Quiz.objects.get()
     add_url = reverse("quizzes:add_questions", args=[quiz.pk])
     assert response.headers["Location"] == add_url

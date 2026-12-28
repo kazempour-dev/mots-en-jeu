@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Choisir moi-même{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Choisir moi-même</h1>
+<p>Donnez un titre. Ensuite, vous cherchez les questions avec des filtres et vous cochez celles que vous voulez, aussi les vôtres.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Créer et choisir les questions</button>
+</form>
+<p><a href="{% url 'quizzes:new' %}">Laisser le site préparer le quiz</a></p>
+{% endblock %}

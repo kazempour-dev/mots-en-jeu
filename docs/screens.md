@@ -17,7 +17,7 @@ The phase in brackets is when the screen is built. Visible names are in French.
 |---|---|---|
 | Accueil (1, PIN active in 3) | Large PIN field, link to practice | Unknown PIN, too many attempts |
 | Rejoindre (3) | First name or pseudonym, reminder not to write the family name | Entry locked, nickname taken or refused, game finished |
-| Entraînement: choix (5) | Level, topic, number of questions | Fewer questions available than requested |
+| Entraînement: niveau, then choix (5) | Three cards for the level, then cards for the topic in two groups, 5, 10 or 20 questions | Fewer questions available than requested |
 | Entraînement: question (5) | Answer, explanation, `Signaler une erreur` | Session expired |
 | Entraînement: bilan (5) | Result, retry mistakes | No mistakes |
 | Sources et licences (2) | AI notice, sources, licences | No external source |
@@ -72,6 +72,9 @@ Removing a player and ending the game ask for confirmation. Volume and mute are 
 | Médiathèque (2) | Images and audio, search by name, pages | File refused, with reason |
 | Importer (2) | 5 steps: template with examples, filling, upload, checking, confirming; explanation of each column; row, problem and correction of each error | Unreadable file, no valid row, only examples, preview expired |
 | Quiz: liste (3) | Own and shared quizzes, copy | None |
+| Nouveau quiz | Cards for several levels and topics, 5, 10, 15 or 20 questions, link to `Choisir moi-même` | Nothing chosen, topic without a question at this level |
+| Vérifier le quiz | Title, questions with answers, replace, remove, move, save. Not saved before | Nothing left, daily limit reached |
+| Choisir moi-même | Title, then the search with filters | None |
 | Quiz: modifier (3) | Choose and order questions, share, preview | A question was archived |
 | Essai d'un quiz | Big screen and phone of one test pupil, side by side | Empty quiz, test ended |
 | Lancer une partie (3, class in 4, teams in 5) | Mode with its explanation, number of questions, class, link to the sounds | Empty quiz |

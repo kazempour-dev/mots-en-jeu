@@ -12,12 +12,14 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt, take_turn
 from apps.practice.domain.run import Run, read_answer
-from apps.practice.forms import StartForm
+from apps.practice.forms import COUNTS, StartForm
 from apps.practice.selectors import draw_questions, find_question
+from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
 from apps.questions.forms import PupilErrorReportForm
 from apps.questions.models import Level, Question
+from apps.questions.selectors import TopicTile, list_topic_tiles
 from apps.questions.services.questions import report_error
 
 SESSION_KEY = "practice"
@@ -35,7 +37,7 @@ def choose(request: HttpRequest) -> HttpResponse:
     data = request.POST if request.method == "POST" else request.GET
     level = data.get("niveau", "")
     if level not in Level.values:
-        return render(request, "practice/choose_level.html", {"levels": Level.values})
+        return render(request, "practice/choose_level.html", {"levels": LEVEL_CARDS})
     # A link such as the one at the end of a game may name a topic.
     form = StartForm(request.POST or None, level=level, initial={"topic": data.get("theme")})
     if form.is_valid():
@@ -45,8 +47,16 @@ def choose(request: HttpRequest) -> HttpResponse:
             if len(questions) < count:
                 messages.info(request, _shortage(len(questions)))
             return _start(request, Run(level=level, questions=questions))
-    is_empty = not form.fields["topic"].queryset.exists()  # type: ignore[attr-defined]
-    context = {"form": form, "level": level, "is_empty": is_empty}
+    groups = list_topic_tiles([level])
+    context = {
+        "form": form,
+        "level": next(card for card in LEVEL_CARDS if card.level == level),
+        "groups": groups,
+        "total": sum(tile.count for _, tiles in groups for tile in tiles),
+        "chosen": _chosen_topic(form, groups),
+        "counts": COUNTS,
+        "count": str(form["count"].value()),
+    }
     return render(request, "practice/choose.html", context)
 
 
@@ -150,6 +160,12 @@ def report(request: HttpRequest) -> HttpResponse:
         report_error(current, form.cleaned_data["comment"])
         messages.success(request, "Merci, c'est signalé.")
     return redirect("practice:question")
+
+
+def _chosen_topic(form: StartForm, groups: list[tuple[str, list[TopicTile]]]) -> int | None:
+    """An old link may name a topic that has nothing left: « Tous les thèmes » is then chosen."""
+    value = str(form["topic"].value() or "")
+    return next((t.pk for _, tiles in groups for t in tiles if str(t.pk) == value), None)
 
 
 def _shortage(count: int) -> str:

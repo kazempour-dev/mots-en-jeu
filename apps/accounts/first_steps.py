@@ -20,9 +20,9 @@ class TourStep:
 TOUR = (
     TourStep(
         "Préparez un quiz",
-        "Donnez un titre, choisissez un niveau et un thème, puis cochez les questions. "
-        "Vous pouvez aussi écrire les vôtres.",
-        "quiz-questions",
+        "Touchez les cartes de niveau et de thème : le site propose un mélange de questions. "
+        "Remplacez celles qui ne vous vont pas, puis enregistrez.",
+        "quiz-cartes",
     ),
     TourStep(
         "Testez-le sans élèves",

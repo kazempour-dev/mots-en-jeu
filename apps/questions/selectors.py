@@ -1,9 +1,11 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from django.contrib.postgres.aggregates import StringAgg
 from django.db.models import Count, Q, QuerySet
 
 from apps.accounts.models import User
+from apps.questions.domain.cards import Group, TopicCard, find_card, sorting_key
 from apps.questions.domain.drafts import clean_sentence
 from apps.questions.models import (
     Collection,
@@ -89,6 +91,41 @@ def playable_questions() -> QuerySet[Question]:
 def practice_questions() -> QuerySet[Question]:
     """Free practice is public, so it never shows what a teacher wrote for a class."""
     return playable_questions().filter(collection=Collection.OFFICIAL)
+
+
+@dataclass(frozen=True)
+class TopicTile:
+    """One topic among the cards, with what the site can ask about it."""
+
+    pk: int
+    name: str
+    count: int
+    levels: tuple[str, ...]
+    card: TopicCard
+
+
+def list_topic_tiles(levels: Iterable[str]) -> list[tuple[str, list[TopicTile]]]:
+    """The topics that have official questions at these levels, in groups."""
+    rows = (
+        practice_questions()
+        .filter(level__in=levels)
+        .values_list("topic_id", "topic__name", "level")
+        .annotate(count=Count("pk"))
+        .order_by("topic_id", "level")
+    )
+    found: dict[int, TopicTile] = {}
+    for pk, name, level, count in rows:
+        before = found.get(pk)
+        found[pk] = TopicTile(
+            pk=pk,
+            name=name,
+            count=count + (before.count if before else 0),
+            levels=(*(before.levels if before else ()), level),
+            card=find_card(name),
+        )
+    tiles = sorted(found.values(), key=lambda tile: sorting_key(tile.name))
+    groups = [(group, [tile for tile in tiles if tile.card.group == group]) for group in Group]
+    return [(group.value, tiles) for group, tiles in groups if tiles]
 
 
 def questions_with_content() -> QuerySet[Question]:

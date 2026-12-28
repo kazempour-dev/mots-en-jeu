@@ -24,21 +24,24 @@ def record_attempt(limit: RateLimit, identity: str) -> None:
     _count(limit, identity)
 
 
-def take_turn(limit: RateLimit, identity: str) -> bool:
-    """Count this request and say whether it is within the limit, in one step."""
-    return _count(limit, identity) <= limit.max_attempts
+def take_turn(limit: RateLimit, identity: str, amount: int = 1) -> bool:
+    """Count this request and say whether it is within the limit, in one step.
+
+    A page that shows several answers counts for that `amount`.
+    """
+    return _count(limit, identity, amount) <= limit.max_attempts
 
 
-def _count(limit: RateLimit, identity: str) -> int:
+def _count(limit: RateLimit, identity: str, amount: int = 1) -> int:
     key = _key(limit, identity)
-    if cache.add(key, 1, limit.window_seconds):
-        return 1
+    if cache.add(key, amount, limit.window_seconds):
+        return amount
     try:
-        return int(cache.incr(key))
+        return int(cache.incr(key, amount))
     except ValueError:
         # The window ended between the two commands, so a new one starts.
-        cache.set(key, 1, limit.window_seconds)
-        return 1
+        cache.set(key, amount, limit.window_seconds)
+        return amount
 
 
 def client_address(request: HttpRequest) -> str:

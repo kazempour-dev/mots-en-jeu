@@ -32,7 +32,7 @@
     <li class="first-step{% if steps.quiz %} first-step--done{% elif steps.next == "quiz" %} first-step--next{% endif %}">
       <div><strong>Choisissez ou créez un quiz</strong>{% if steps.quiz %} <span class="tag tag--published">✓ Fait</span>{% endif %}
       <p>Donnez un titre, puis cochez des questions. Vous pouvez aussi jouer un quiz partagé avec vous.</p></div>
-      {% if not steps.quiz %}<a class="button{% if steps.next != "quiz" %} button--quiet{% endif %}" href="{% url 'quizzes:list' %}">Préparer un quiz</a>{% endif %}
+      {% if not steps.quiz %}<a class="button{% if steps.next != "quiz" %} button--quiet{% endif %}" href="{% url 'quizzes:new' %}">Préparer un quiz</a>{% endif %}
     </li>
     <li class="first-step{% if steps.has_tested %} first-step--done{% elif steps.next == "test" %} first-step--next{% endif %}">
       <div><strong>Testez-le</strong>{% if steps.has_tested %} <span class="tag tag--published">✓ Fait</span>{% endif %}

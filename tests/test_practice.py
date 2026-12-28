@@ -110,7 +110,7 @@ class TestJourney:
         question = publish(teacher, statement="Question B1")
         Question.objects.filter(pk=question.pk).update(level="B1")
         page = client.get(CHOOSE, {"niveau": "B1"}).text
-        assert "Articles (1)" in page
+        assert "Articles" in page and "1 question</span>" in page
         assert "Choisis ton niveau" in client.get(CHOOSE, {"niveau": "Z9"}).text
 
     def test_archived_question_is_skipped(self, client: Client, teacher: User) -> None:

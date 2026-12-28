@@ -6,6 +6,7 @@ from django.db.models import Max, Q
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
 from apps.questions.models import Collection
+from apps.questions.selectors import practice_questions
 from apps.quizzes.models import Quiz, QuizQuestion, QuizShare
 from apps.quizzes.selectors import addable_questions, copyable_items, possible_recipients
 
@@ -36,6 +37,21 @@ def add_questions(quiz: Quiz, question_ids: Iterable[int]) -> int:
         for position, question in enumerate(questions, start=last + 1)
     )
     return len(questions)
+
+
+@transaction.atomic
+def save_draft(*, title: str, owner: User, question_ids: Sequence[int]) -> Quiz:
+    """Save an automatic quiz in the order the teacher chose. Only official questions enter it."""
+    allowed = set(practice_questions().filter(pk__in=question_ids).values_list("pk", flat=True))
+    chosen = [pk for pk in dict.fromkeys(question_ids) if pk in allowed][:MAX_QUESTIONS]
+    if not chosen:
+        raise BusinessError("Il ne reste aucune question dans ce quiz.")
+    quiz = create_quiz(title=title, owner=owner)
+    QuizQuestion.objects.bulk_create(
+        QuizQuestion(quiz=quiz, question_id=pk, position=position)
+        for position, pk in enumerate(chosen, start=1)
+    )
+    return quiz
 
 
 @transaction.atomic

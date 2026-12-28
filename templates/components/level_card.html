@@ -1,0 +1,6 @@
+{% load static %}{# Needs `card`. Without `checkbox`, the card is a link around this. #}
+<span class="tile__picture"><img src="{% static card.picture %}" alt="" width="292" height="219"></span>
+<span class="tile__text">
+  <span class="tile__name"><strong class="tile__level">{{ card.level }}</strong> {{ card.title }}</span>
+  <span class="tile__example">« {{ card.example }} »</span>
+</span>

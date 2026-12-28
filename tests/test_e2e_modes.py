@@ -114,7 +114,7 @@ def test_awards_goal_and_private_results(
     check_page(top, "eleve-prix")
     check_page(low, "eleve-progres")
     low.get_by_role("link", name="S'entraîner : Articles (A1)").click()
-    expect(low.get_by_label("Thème").locator("option:checked")).to_contain_text("Articles")
+    expect(low.get_by_role("radio", name="Articles")).to_be_checked()
 
 
 def test_assessment(
@@ -163,6 +163,8 @@ def test_sounds(host: Page, teacher: User) -> None:
     off_the_loop(lambda: add_player(game, "Alice", connected=False))
     host.set_viewport_size({"width": 1280, "height": 720})
     host.goto(f"/parties/{game.public_id}/")
+    # The name fades in once the live connection answers.
+    expect(host.locator("#players li")).to_have_count(1)
     host.locator("summary", has_text="Réglages du son").click()
     expect(host.get_by_label("Musique d'attente")).to_have_value("attente-calme")
     check_page(host, "ecran-reglages-son")

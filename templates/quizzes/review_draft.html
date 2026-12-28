@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Vérifier le quiz{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/cards.css' %}">{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>Vérifier le quiz</h1>
+  <a class="button button--quiet" href="{% url 'quizzes:new' %}?modifier"><span aria-hidden="true">←</span> Changer le choix</a>
+</div>
+<p>Ce quiz n'est pas encore enregistré. Remplacez, retirez ou déplacez les questions, puis enregistrez-le.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {# The first button is the one that the Enter key presses in the title. #}
+  <button name="save" hidden>Enregistrer le quiz</button>
+  <div class="draft-title">
+    <div class="field">
+      <label for="title">Titre</label>
+      <div class="field__help" id="title-help">Les élèves le voient au grand écran.</div>
+      <input type="text" id="title" name="title" value="{{ title }}" maxlength="{{ max_title }}" aria-describedby="title-help">
+    </div>
+  </div>
+  <h2 id="questions">{{ questions|length }} question{{ questions|length|pluriel }}</h2>
+  {% if questions %}<ol class="draft">
+    {% for question, draft in questions %}
+      <li id="question-{{ question.pk }}">
+        <p class="draft__head"><strong>{{ forloop.counter }}.</strong> {{ question.level }} · {{ question.topic }} · {{ question.get_type_display }}</p>
+        {% include "questions/_content.html" with image=question.image audio=question.audio pictures=question.pictures %}
+        <div class="row__actions">
+          <button class="button button--quiet" name="replace" value="{{ question.pk }}">Remplacer<span class="visually-hidden"> la question {{ forloop.counter }}</span></button>
+          <button class="button button--quiet" name="remove" value="{{ question.pk }}">Retirer<span class="visually-hidden"> la question {{ forloop.counter }}</span></button>
+          <button class="button button--quiet" name="up" value="{{ question.pk }}" aria-label="Monter la question {{ forloop.counter }}"{% if forloop.first %} disabled{% endif %}>↑</button>
+          <button class="button button--quiet" name="down" value="{{ question.pk }}" aria-label="Descendre la question {{ forloop.counter }}"{% if forloop.last %} disabled{% endif %}>↓</button>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+  <div class="go"><button class="button button--large" name="save">Enregistrer le quiz</button></div>
+  {% else %}<p class="empty">Il ne reste aucune question. Changez le choix pour recommencer.</p>{% endif %}
+</form>
+{% endblock %}

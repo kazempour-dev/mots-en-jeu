@@ -1,14 +1,12 @@
-from django.db.models import Count, Q, QuerySet
+from django.db.models import QuerySet
 
 from apps.questions.models import Question, Topic
 from apps.questions.selectors import practice_questions, questions_with_content
 
 
 def practice_topics(level: str) -> QuerySet[Topic]:
-    """Topics that have something to practise at this level, with how many questions."""
-    playable = Q(question__in=practice_questions().filter(level=level))
-    topics = Topic.objects.annotate(question_count=Count("question", filter=playable))
-    return topics.filter(question_count__gt=0).order_by("name")
+    """Topics that have something to practise at this level."""
+    return Topic.objects.filter(question__in=practice_questions().filter(level=level)).distinct()
 
 
 def draw_questions(level: str, topic: Topic | None, count: int) -> list[int]:

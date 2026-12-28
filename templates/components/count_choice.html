@@ -1,0 +1,7 @@
+{# Needs `counts` and `count`, the chosen one as text. #}
+<fieldset class="choice">
+  <legend>Combien de questions ?</legend>
+  <div class="numbers">{% for number in counts %}
+    <label class="number"><input type="radio" name="count" value="{{ number }}"{% if number|stringformat:"d" == count %} checked{% endif %}><span>{{ number }}</span></label>{% endfor %}
+  </div>
+</fieldset>
