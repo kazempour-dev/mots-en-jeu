@@ -3,7 +3,7 @@
 {% block content %}
 <article class="prose">
   <h1>Sources et licences</h1>
-  <p class="notice"><strong>Les questions originales de ce site ont été créées avec une intelligence artificielle.</strong> Elles sont contrôlées, mais elles peuvent contenir des erreurs. Si tu en vois une, préviens ton enseignant.</p>
+  <p class="notice"><strong>Les questions originales de ce site ont été créées avec une intelligence artificielle.</strong> Elles sont contrôlées, mais elles peuvent contenir des erreurs. Si tu en vois une, touche « Signaler une erreur » sous la question, après ta réponse{% if site_settings.contact_email %}, ou écris à <a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>{% endif %}.</p>
   <h2>Origine des questions</h2>
   {% for source in sources %}
     <h3>{{ source.name }}</h3>
@@ -24,8 +24,8 @@
     </ul>
   {% endif %}
   <h3>Cartes des niveaux et des thèmes</h3>
-  <p>Les douze dessins des cartes et les couvertures de grammaire sont des créations originales, faites pour ce site avec une intelligence artificielle. Ils ne copient aucun artiste et ne montrent aucune personne réelle. Licence des dessins : <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
-  <p>Cinq illustrations de thèmes sont dessinées pour ce site avec une intelligence artificielle. Licence : CC BY-SA 4.0.</p>
+  <p>Les dessins des cartes et les couvertures de grammaire sont des créations originales, faites pour ce site avec une intelligence artificielle. Ils ne copient aucun artiste et ne montrent aucune personne réelle. Licence des dessins : <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
+  <p>Les petites scènes de certaines questions et quelques illustrations de thèmes sont aussi dessinées pour ce site avec une intelligence artificielle. Licence : CC BY-SA 4.0.</p>
   <p>La police de caractères <span lang="en">Outfit</span> est libre, licence SIL Open Font 1.1. La mascotte est créée pour ce site. Les musiques et les sons sont composés pour ce site, sans aucun enregistrement extérieur. Licence : <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr" rel="noopener noreferrer">CC0 1.0</a>.</p>
   <h2>Questions externes</h2>
   {% if external_credits %}

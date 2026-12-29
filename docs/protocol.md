@@ -106,7 +106,7 @@ A single `state` message replaces separate events for each step. A client that m
 | `me`: `is_playing`, `answer` | Students, during and after a question |
 | `me`: `result` (`quality`, `points`, `understood`, `streak`) | Students, `QUESTION_CLOSED` |
 | `me`: `player_count`, `right_count`, `played_count`, then `rank` for the top half or `points_to_next` for the others, and `team_rank` in a team game | Students, once the first question has closed |
-| `me`: `celebration` (`group`: `winner`, `good` or `warm`, `sentence`, `next`, and `place` for a winner) | Students, `FINISHED` |
+| `me`: `celebration` (`group`: `winner`, `good` or `warm`, `title`, `sentence`, `next`, and `place` for a winner) | Students, `FINISHED` |
 | `me`: `review` (`fact`, `right_count`, `played_count`, `topics`) | Students, `FINISHED` |
 
 An assessment (`mode` is `evaluation`) sends no `question`, `solution`, `leaderboard`, `goal`, `awards`, `score`, `result` or rank after the start of a question. At the end, `me.review.questions` holds each statement, answer, solution and explanation, for its own student only.

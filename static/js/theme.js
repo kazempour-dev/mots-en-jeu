@@ -16,6 +16,15 @@ document.addEventListener("themechange", draw);
 window.addEventListener("pageshow", draw);
 draw();
 
+// On a phone the links stand on one line that slides: the current page is in view.
+const nav = document.querySelector(".site-header .nav");
+const current = nav?.querySelector("[aria-current]");
+if (current && nav.scrollWidth > nav.clientWidth) {
+  const box = nav.getBoundingClientRect();
+  const link = current.getBoundingClientRect();
+  nav.scrollLeft += link.left - box.left - (box.width - link.width) / 2;
+}
+
 // The menu closes with Escape, or with a touch elsewhere.
 const menu = document.querySelector(".theme-menu details");
 document.addEventListener("keydown", (event) => {

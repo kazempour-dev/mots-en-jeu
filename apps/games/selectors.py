@@ -272,18 +272,19 @@ def _celebration(
     levels: set[str],
     place: int | None,
 ) -> dict[str, Any]:
-    group = praise.choose_group(
-        right=sum(item.quality == 1 for item in played),
-        played=len(played),
-        place=place,
-        score=player.score,
-    )
+    right = sum(item.quality == 1 for item in played)
+    answered = sum(item.has_answer for item in played)
+    group = praise.choose_group(right=right, played=len(played), place=place, score=player.score)
+    tone = praise.choose_tone(group, right=right, played=len(played), answered=answered)
     hardest = max((item.level for item in played), default="")
     return {
         "group": group.value,
-        "sentence": praise.choose_sentence(group, player.pk),
+        "title": praise.choose_title(tone, group),
+        "sentence": praise.choose_sentence(tone, player.pk),
         "next": praise.next_step(
             group,
+            right=right,
+            played=len(played),
             topic=weak[0].topic if weak else "",
             harder_level=praise.harder_level(hardest, levels),
         ),

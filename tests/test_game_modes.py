@@ -154,7 +154,8 @@ def played(*rows: tuple[str, float]) -> list[Played]:
 @pytest.mark.parametrize(
     ("rows", "expected"),
     [
-        ([("A", 1), ("A", 1)], "Tu as tout réussi !"),
+        ([("A", 1), ("A", 1)], "Tes 2 réponses sont justes."),
+        ([("A", 1)] * 5, "Tu as tout réussi !"),
         ([("A", 1), ("B", 1), ("C", 1), ("D", 0)], "Tu as donné 3 bonnes réponses de suite."),
         ([("A", 0), ("B", 0), ("C", 1), ("D", 1)], "Tu as mieux réussi la fin que le début."),
         ([("A", 1), ("B", 0), ("A", 1)], "Tu as tout juste sur le thème « A »."),
@@ -333,6 +334,7 @@ def test_the_card_at_the_end(teacher: User) -> None:
         for player in (alice, bob, chloe, david, emma)
     }
     assert [card["group"] for card in cards.values()] == ["winner"] * 3 + ["good", "warm"]
+    assert cards["David"]["title"] == "Très beau résultat\N{NO-BREAK SPACE}!"
     assert [card.get("place") for card in cards.values()] == [1, 2, 3, None, None]
     assert "Articles" in cards["Emma"]["next"]
     assert "place" not in personal_state(emma.pk, game.state, 5)["celebration"]

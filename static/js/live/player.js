@@ -306,16 +306,14 @@ function reveal() {
   celebrateOnce(feast, game);
 }
 
-const TITLES = { good: "Très beau résultat !", warm: "Merci d'avoir joué !" };
-
-function fillFeast({ group, place, sentence, next }) {
+function fillFeast({ group, place, title: words, sentence, next }) {
   const { team, score } = state.me;
   feast.dataset.group = group;
   feast.dataset.rank = place ?? "";
   if (team) feast.dataset.team = "";
   feast.querySelector("[data-place]").textContent = place ?? "";
   const isWinner = group === "winner";
-  const title = isWinner ? `${team ? `${team} : ` : ""}${ordinal(place)}` : TITLES[group];
+  const title = isWinner ? `${team ? `${team} : ` : ""}${ordinal(place)}` : words;
   setField("feast-title", title);
   setField("feast-score", isWinner ? `${state.me.nickname} · ${plural(score, "point")}` : "");
   setField("feast-sentence", sentence);

@@ -6,6 +6,8 @@ import { isCalm } from "./live/effects.js";
 const LETTERS = [..."éèêëàâçœîïôûùaeiouéçœàjlmnrstvb"];
 const FRAME = 1000 / 30;
 const SIZE = 48; // Letters are written at one size, then scaled: the browser keeps their shape.
+// A canvas does not take the replacement font of the page: without a list it writes in Times.
+const FONT = `700 ${SIZE}px Outfit, "Outfit Wait", Arial, Helvetica, sans-serif`;
 const REACH = 110; // How far a mouse or a finger pushes the letters, in pixels.
 const EDGE = 26; // Letters fade over this distance around a text.
 const HOLD = 3200;
@@ -62,8 +64,12 @@ export class Sky {
     this.#update();
   }
 
-  async #begin() {
-    await document.fonts.load(`700 ${SIZE}px Outfit`);
+  #begin() {
+    // A slow or missing font never keeps the sky empty. It is drawn again when the font arrives.
+    const own = `700 ${SIZE}px Outfit`;
+    if (!document.fonts.check(own)) {
+      document.fonts.load(own).then(() => this.#fit(), () => {});
+    }
     this.#isReady = true;
     new ResizeObserver(() => this.#fit()).observe(this.#canvas);
     new IntersectionObserver(([entry]) => {
@@ -99,7 +105,7 @@ export class Sky {
     this.#canvas.height = Math.round(height * ratio);
     const [oldWidth, oldHeight] = [this.width ?? width, this.height ?? height];
     Object.assign(this, { width, height, ratio });
-    this.#pen.font = `700 ${SIZE}px Outfit`;
+    this.#pen.font = FONT;
     this.#pen.textAlign = "center";
     this.#pen.textBaseline = "middle";
     const count = width < 700 ? 25 : 60;

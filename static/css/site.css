@@ -76,6 +76,28 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 .nav a.nav__account:hover { background: var(--petrol); color: var(--on-petrol); text-decoration: none; }
 .nav [aria-current] { box-shadow: inset 0 -3px var(--petrol); font-weight: 600; }
 
+/* On a phone the header has two lines, and every target is 44 px high. */
+@media (max-width: 40rem) {
+  .site-header__inner { position: relative; column-gap: var(--space-2); }
+  .site-name { display: flex; align-items: center; min-height: 2.75rem; padding: 0; }
+  .site-header nav { width: 100%; min-width: 0; }
+  .nav a, .nav__button { display: flex; align-items: center; min-height: 2.75rem; padding: 0; white-space: nowrap; }
+  /* Many links: one line that slides. The last one fades to show that there are more. */
+  .site-header:not(.site-header--visitor) .nav { flex-wrap: nowrap; padding-right: 1.5rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(to left, transparent, #000 1.5rem); mask-image: linear-gradient(to left, transparent, #000 1.5rem); }
+  .site-header .nav::-webkit-scrollbar { display: none; }
+  .site-header .nav :focus-visible { outline-offset: -3px; }
+}
+/* The button for a new account stands beside the name. */
+@media (min-width: 19rem) and (max-width: 40rem) {
+  .site-header--visitor .nav { justify-content: space-between; column-gap: var(--space-1); }
+  .nav__first { position: absolute; top: var(--space-1); right: calc(var(--space-3) + 2.75rem + var(--space-1)); }
+  .nav a.nav__account { padding: 0 0.6rem; font-size: 0.95rem; }
+}
+@media (min-width: 19rem) and (max-width: 22.3rem) {
+  .site-header--visitor :is(.site-name, .nav a) { font-size: 1rem; }
+  .site-header--visitor .nav a.nav__account { padding: 0 0.4rem; font-size: 0.85rem; }
+}
+
 .site-footer { margin-top: auto; border-top: 1px solid var(--rule); font-size: var(--text-s); }
 .site-footer ul {
   display: flex;

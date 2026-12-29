@@ -19,7 +19,7 @@ examples = [
 ]
 mistake = { wrong = "Madame la Directrice, votre offre me branche.", right = "Madame la Directrice, votre offre m'intéresse vivement.", why = "« Brancher » est familier : il ne va pas avec une formule officielle." }
 exercise = [
-  { sentence = "Dans une lettre au service des impôts, j'écris : « Je vous ___ de bien vouloir revoir mon dossier. »", choices = ["demande", "prie", "supplie"], answer = "prie", why = "« Je vous prie de bien vouloir » est la formule attendue." },
+  { sentence = "Dans une lettre au service des impôts, j'écris : « Je vous ___ gré de revoir mon dossier. »", choices = ["serais", "saurais", "ferais"], answer = "saurais", why = "L'expression est « savoir gré à quelqu'un de » : je vous saurais gré, jamais « je vous serais gré »." },
   { sentence = "Pour féliciter une collègue qui parle peu, je dis qu'elle est ___.", choices = ["discrète", "renfermée", "muette"], answer = "discrète", why = "« Discrète » est positif ; « renfermée » est une critique." },
   { sentence = "Dans un rapport, « c'est galère » devient « c'est ___ ».", choices = ["la cata", "relou", "complexe"], answer = "complexe", why = "Les deux autres mots sont familiers." },
 ]
@@ -35,7 +35,7 @@ intro = [
   "Il n'y a pas de règle à appliquer. Note donc le **couple entier** dans ton cahier : non pas « bilan », mais « **dresser un bilan** ».",
   "Les adjectifs ont aussi leurs partenaires : un silence **de plomb**, une peur **bleue**, un accueil **chaleureux**.",
 ]
-table = { caption = "Remplacer « faire » par un verbe précis", head = ["Nom", "Verbe précis", "Sens"], rows = [["un bilan", "dresser", "résumer les résultats"], ["un accord", "conclure", "se mettre d'accord par écrit"], ["une erreur", "commettre", "se tromper"], ["une hypothèse", "émettre", "proposer une explication"]] }
+table = { caption = "Remplacer « faire » par un verbe précis", head = ["Nom", "Verbe précis", "Sens"], rows = [["un bilan", "dresser", "résumer les résultats"], ["un accord", "conclure", "se mettre d'accord officiellement"], ["une erreur", "commettre", "se tromper"], ["une hypothèse", "émettre", "proposer une explication"]] }
 examples = [
   ["Le comité a **dressé** un bilan sévère de l'année.", "Dresser un bilan, une liste, un constat."],
   ["Sa réponse a **semé le doute** dans mon esprit.", "Semer le doute, la panique, la confusion."],
@@ -45,7 +45,7 @@ examples = [
 mistake = { wrong = "J'ai fait une erreur grosse.", right = "J'ai commis une grave erreur.", why = "On dit « commettre une erreur », et « grave » se place volontiers avant le nom." }
 exercise = [
   { sentence = "Les chercheurs ont ___ une nouvelle hypothèse.", choices = ["émis", "posé sur", "dressé"], answer = "émis", why = "On émet une hypothèse." },
-  { sentence = "La nouvelle a semé la ___ parmi les passagers.", choices = ["joie", "panique", "patience"], answer = "panique", why = "On sème la panique, le doute, la confusion." },
+  { sentence = "La nouvelle a semé la ___ : tout le monde a couru vers la sortie.", choices = ["patience", "panique", "sagesse"], answer = "panique", why = "On sème la panique, le doute, la confusion." },
   { sentence = "En voyant le serpent, il a eu une peur ___.", choices = ["verte", "noire", "bleue"], answer = "bleue", why = "Une peur bleue est une très grande peur." },
 ]
 related = ["nuances-et-registres", "expressions-imagees", "verbes-et-prepositions"]
@@ -70,8 +70,8 @@ examples = [
 mistake = { wrong = "Il est tard, or je vais me coucher.", right = "Il est tard, je vais donc me coucher.", why = "« Or » n'exprime pas la conséquence : il apporte un fait nouveau." }
 exercise = [
   { sentence = "Tout le monde le croyait riche ; ___, il vivait de petits emplois.", choices = ["dès lors", "or", "en somme"], answer = "or", why = "Un fait nouveau contredit ce que l'on croyait." },
-  { sentence = "La salle est louée jusqu'à vingt heures ; ___, il faut finir avant.", choices = ["dès lors", "or", "du reste"], answer = "dès lors", why = "La phrase tire la conséquence du premier fait." },
-  { sentence = "Des retards, des pannes, des disputes : ___, une journée à oublier.", choices = ["or", "au demeurant", "en somme"], answer = "en somme", why = "On résume tout ce qui précède." },
+  { sentence = "La salle est louée jusqu'à vingt heures ; ___, il faut finir avant.", choices = ["dès lors", "bien que", "à moins que"], answer = "dès lors", why = "La phrase tire la conséquence du premier fait. Les deux autres mots demandent un verbe au subjonctif." },
+  { sentence = "Des retards, des pannes, des disputes : ___, une journée à oublier.", choices = ["or", "quoique", "en somme"], answer = "en somme", why = "On résume tout ce qui précède." },
 ]
 related = ["connecteurs", "opposition-et-concession", "argumentation"]
 
@@ -96,7 +96,7 @@ mistake = { wrong = "C'est moi qui a ouvert la lettre.", right = "C'est moi qui 
 exercise = [
   { sentence = "Ce ___ je tiens le plus, c'est à mon indépendance.", choices = ["que", "à quoi", "dont"], answer = "à quoi", why = "Tenir à quelque chose : ce à quoi." },
   { sentence = "C'est vous qui ___ le dernier mot.", choices = ["avez", "a", "ont"], answer = "avez", why = "Le verbe s'accorde avec « vous »." },
-  { sentence = "Peut-être ___ plus tard dans la soirée.", choices = ["ils arriveront", "arriveront-ils", "qu'arriveront-ils"], answer = "arriveront-ils", why = "« Peut-être » en tête demande l'inversion." },
+  { sentence = "À l'écrit soutenu : « Peut-être ___ plus tard dans la soirée. »", choices = ["ils arriveront", "arriveront-ils", "qu'arriveront-ils"], answer = "arriveront-ils", why = "« Peut-être » en tête demande l'inversion dans la langue soutenue." },
 ]
 related = ["relatifs-composes", "pronoms-relatifs", "nuances-et-registres"]
 

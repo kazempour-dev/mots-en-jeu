@@ -26,6 +26,7 @@ from apps.practice.selectors import (
 )
 from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.domain.drafts import Kind
+from apps.questions.domain.full_sentence import complete
 from apps.questions.domain.word_order import shuffle_words
 from apps.questions.forms import PupilErrorReportForm
 from apps.questions.models import Level, Question
@@ -111,6 +112,7 @@ def question(request: HttpRequest) -> HttpResponse:
         "question": current,
         "draft": draft,
         "error": error,
+        "sentence": complete(draft, run.answer) if run.is_answered else None,
         "quality": run.qualities[run.current] if run.is_answered else None,
         "form": PupilErrorReportForm(),
     }

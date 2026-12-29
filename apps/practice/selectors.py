@@ -56,17 +56,19 @@ def describe_result(run: Run, results: Sequence[TopicResult]) -> dict[str, str] 
         return None
     right, played = run.qualities.count(1), len(run.qualities)
     group = praise.choose_group(right=right, played=played)
+    tone = praise.choose_tone(group, right=right, played=played, answered=played)
     levels = set(practice_questions().order_by().values_list("level", flat=True).distinct())
     weakest = max(results, key=lambda one: one.wrong / (one.right + one.wrong), default=None)
-    is_good = group == praise.Group.GOOD
     return {
         "group": group.value,
         "id": run.mark,
-        "title": "Très beau résultat !" if is_good else "Merci d'avoir joué !",
-        "sentence": praise.choose_sentence(group, sum(map(ord, run.mark))),
+        "title": praise.choose_title(tone, group),
+        "sentence": praise.choose_sentence(tone, sum(map(ord, run.mark))),
         "fact": _describe_success(right, played, has_almost=0.5 in run.qualities),
         "next": praise.next_step(
             group,
+            right=right,
+            played=played,
             topic=weakest.name if weakest and weakest.wrong else "",
             harder_level=praise.harder_level(run.level, levels),
         ),
@@ -75,7 +77,7 @@ def describe_result(run: Run, results: Sequence[TopicResult]) -> dict[str, str] 
 
 def _describe_success(right: int, played: int, *, has_almost: bool) -> str:
     if right == played:
-        return "Tu as tout réussi !"
+        return praise.all_right(played)
     if right:
         plural = "s" if right > 1 else ""
         return f"Tu as trouvé {right} bonne{plural} réponse{plural} sur {played}."

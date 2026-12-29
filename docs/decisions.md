@@ -137,6 +137,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A74 | Levels and topics are chosen on illustrated cards, by pupils and by teachers. A teacher gets an automatic quiz to check before saving. The search with filters stays, as `Choisir moi-même`. | Asked by the owner. A picture and an example help pupils who read little French. |
 | A75 | Everybody with a confirmed account creates quizzes and hosts games. Verified teachers keep the official answers, the classes, the full reports and the assessment. | Work order of the owner, 2026-12-28. |
 | A76 | Levels B2 and C1. The official bank grows from 600 to exactly 2000 questions: A1 400, A2 500, B1 550, B2 450, C1 100. The first 600 stay unchanged. | Work order of the owner, 2026-12-28. |
+| A77 | Corrections after the independent review: questions with two correct answers, « tu » in every instruction, the font on every page, a header of two lines on phones, honest words after a perfect or a very short round, the complete sentence after an answer, and cards on « Apprendre ». | Work order of the owner, 2026-12-29. |
 
 ## Defaults
 
@@ -390,6 +391,12 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D184 | Two questions with the same type, statement and place of the answer count as copies. So « Quelle phrase est correcte ? » gets a short situation before it. |
 | D185 | The font is `optional`: on a slow first visit the page keeps a common font of the same width, and the next page has Outfit. A late change moved the lines of some lessons (CLS 0.24 on a slow line), and loading the font first cost 0.2 s. |
 | D186 | The speed of the celebration is only required on a machine that keeps up with a still page, and 20 pictures a second are enough for WebKit, which draws without a graphics card in the tests. |
+| D187 | Every page preloads the font, and it stays `optional` (completes D185). Measured in Chromium and WebKit on normal and slow lines: Outfit on every page and no movement, for about 0.2 s more on a slow first visit. With `swap`, a font that comes very late still moves the lines of some lessons (CLS up to 0.27). |
+| D188 | On a phone, « Créer un compte » stands beside the name, and the links of a signed-in person are one line that slides. The computer keeps its header. |
+| D189 | The card at the end chooses its words by `Tone` (perfect, good, warm, or short under five answers) and its drawing by `Group`. The next challenge depends on the number of questions played. |
+| D190 | « Argumentation », « Collocations », « Nuances et registres » and « Sens implicite » form the group « Expression et style ». |
+| D191 | The complete sentence after an answer is built from the statement (`questions/domain/full_sentence.py`): no instruction, no verb between brackets, and the accepted answer closest to the one given. |
+| D192 | `update_questions` also brings corrected choices and accepted answers. The question keeps its number, level and results, and what somebody corrected on the site stays. |
 
 ### Rate limits (confirmed by the load test)
 

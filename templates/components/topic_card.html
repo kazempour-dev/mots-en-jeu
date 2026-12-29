@@ -1,8 +1,8 @@
-{% load static %}{# Needs `tile`. The cover repeats no information, so screen readers skip it. #}
+{% load static %}{# Needs `tile`, with a `count` of questions or the `text` of a lesson. The cover repeats no information, so screen readers skip it. #}
 {% if tile.card.picture %}<span class="tile__picture"><img src="{% static tile.card.picture %}" alt="" width="292" height="219" loading="lazy"></span>
 {% else %}<span class="tile__picture cover cover--{{ tile.card.tone }} cover--{{ tile.card.size }}" aria-hidden="true"><span class="cover__words">{% for line in tile.card.lines %}<span>{{ line }}</span> {% endfor %}</span></span>{% endif %}
 <span class="tile__text">
   <span class="tile__name">{{ tile.name }}</span>
-  {% if tile.card.example %}<span class="tile__example">{{ tile.card.example }}</span>{% endif %}
-  <span class="tile__count">{{ tile.count }} question{{ tile.count|pluriel }}{% if show_levels %} · {{ tile.levels|join:", " }}{% endif %}</span>
+  {% if tile.text or tile.card.example %}<span class="tile__example">{{ tile.text|default:tile.card.example }}</span>{% endif %}
+  {% if tile.count %}<span class="tile__count">{{ tile.count }} question{{ tile.count|pluriel }}{% if show_levels %} · {{ tile.levels|join:", " }}{% endif %}</span>{% endif %}
 </span>

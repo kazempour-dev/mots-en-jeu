@@ -68,8 +68,8 @@ examples = [
 ]
 mistake = { wrong = "Hier, j'achetais un vélo.", right = "Hier, j'ai acheté un vélo.", why = "L'action est finie et arrive une seule fois : c'est le passé composé." }
 exercise = [
-  { sentence = "Quand elle avait dix ans, elle ___ du football chaque mercredi.", choices = ["faisait", "a fait", "fera"], answer = "faisait", why = "« Chaque mercredi » montre une habitude." },
-  { sentence = "Nous ___ la télévision quand la lumière s'est éteinte.", choices = ["regardons", "regardions", "avons regardé"], answer = "regardions", why = "L'action était en cours." },
+  { sentence = "Quand elle avait dix ans, elle ___ du football chaque mercredi.", choices = ["faisait", "fait", "fera"], answer = "faisait", why = "« Chaque mercredi » montre une habitude." },
+  { sentence = "Nous ___ la télévision quand la lumière s'est éteinte.", choices = ["regardons", "regardions", "regarderons"], answer = "regardions", why = "L'action était en cours." },
   { sentence = "À cette époque, les loyers ___ moins chers.", choices = ["était", "sont", "étaient"], answer = "étaient", why = "« Les loyers » est pluriel : -aient." },
 ]
 related = ["passe-compose", "plus-que-parfait", "conditionnel"]
@@ -243,7 +243,7 @@ examples = [
 ]
 mistake = { wrong = "Je monte le bus.", right = "Je monte dans le bus.", why = "On monte dans un bus et on descend du bus. « Monter » tout seul est pour un escalier ou un étage." }
 exercise = [
-  { sentence = "Le week-end, nous allons au lac ___ vélo.", choices = ["en", "à", "sur"], answer = "à", why = "À pied, à vélo, mais en bus." },
+  { sentence = "Le week-end, nous allons au lac ___ vélo.", choices = ["dans", "à", "au"], answer = "à", why = "À pied, à vélo, mais en bus." },
   { sentence = "Je reviens ce soir : je prends un ___.", choices = ["aller simple", "quai", "aller-retour"], answer = "aller-retour", why = "Il y a deux trajets avec un seul billet." },
   { sentence = "Le train de 8 h 10 arrive à 8 h 25 : il a quinze minutes de ___.", choices = ["retard", "avance", "voie"], answer = "retard", why = "Il arrive après l'heure prévue." },
 ]

@@ -89,19 +89,23 @@ class TestJourney:
 
         assert "Question 1 sur 1" in client.post(RETRY, follow=True).text
         assert "Juste" in reply(client, "2")
-        assert "Tu as tout réussi" in client.post(NEXT, {"number": 1}, follow=True).text
+        assert "Ta réponse est juste." in client.post(NEXT, {"number": 1}, follow=True).text
 
     def test_word_order(self, client: Client, teacher: User) -> None:
         publish(teacher, **ORDER)
         assert "data-word-order" in start(client)
         assert client.session[views.SESSION_KEY]["words"] == ["suis", "Je"]
         assert "Place tous les mots." in reply(client, "1")
-        assert "Juste" in reply(client, "2,1")
+        page = reply(client, "2,1")
+        assert "Juste" in page
+        assert "complète\N{NO-BREAK SPACE}: <strong" in page and ">Je suis</strong>" in page
 
     def test_accent_mistake(self, client: Client, teacher: User) -> None:
         publish(teacher, **TEXT)
         start(client)
-        assert "Attention aux accents" in reply(client, "ete")
+        page = reply(client, "ete")
+        assert "Attention aux accents" in page
+        assert ">été</strong>" in page
 
     def test_only_published_questions_of_the_level(self, client: Client, teacher: User) -> None:
         make_question(teacher)

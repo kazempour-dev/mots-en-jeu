@@ -1,5 +1,7 @@
 """« Apprendre »: a short public lesson for each topic, for visitors and for search engines."""
 
+from dataclasses import dataclass
+
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -9,13 +11,23 @@ from django.views.decorators.http import require_safe
 from apps.core.lessons import all_lessons, lessons_of
 from apps.core.public_pages import PublicPage
 from apps.practice.selectors import find_topic
-from apps.questions.domain.cards import LEVEL_CARDS, LevelCard
+from apps.questions.domain.cards import LEVEL_CARDS, LevelCard, TopicCard, find_card
+
+
+@dataclass(frozen=True)
+class LessonTile:
+    """What `components/topic_card.html` shows."""
+
+    slug: str
+    name: str
+    card: TopicCard
+    text: str = ""
 
 
 @login_not_required
 @require_safe
 def lesson_list(request: HttpRequest) -> HttpResponse:
-    levels = [(card, lessons_of(card.level)) for card in LEVEL_CARDS]
+    levels = [(card, _tiles(card.level)) for card in LEVEL_CARDS]
     return render(request, "practice/lessons.html", {"levels": levels})
 
 
@@ -25,7 +37,7 @@ def level_lessons(request: HttpRequest, level: str) -> HttpResponse:
     card = _find_level(level)
     context = {
         "level": card,
-        "lessons": lessons_of(card.level),
+        "lessons": _tiles(card.level, with_text=True),
         "public_page": PublicPage(
             f"Leçons de français {card.level} : {card.title.lower()}",
             f"Toutes les leçons du niveau {card.level} : une explication courte, des exemples, "
@@ -58,6 +70,18 @@ def lesson(request: HttpRequest, level: str, slug: str) -> HttpResponse:
         ],
     }
     return render(request, "practice/lesson.html", context)
+
+
+def _tiles(level: str, *, with_text: bool = False) -> list[LessonTile]:
+    return [
+        LessonTile(
+            slug=one.slug,
+            name=one.topic,
+            card=find_card(one.topic),
+            text=one.description if with_text else "",
+        )
+        for one in lessons_of(level)
+    ]
 
 
 def _first_step() -> tuple[str, str]:

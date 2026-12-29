@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from apps.core.praise import all_right
 from apps.games.domain.awards import MIN_PROGRESS, MIN_STREAK, accuracy, longest_streak, progress
 
 # The class reaches its goal together, whatever the ranking.
@@ -26,7 +27,7 @@ def positive_fact(questions: Sequence[Played]) -> str:
     qualities = [question.quality for question in questions]
     answered = sum(question.has_answer for question in questions)
     if qualities and min(qualities) == 1:
-        return "Tu as tout réussi !"
+        return all_right(len(qualities))
     if (length := longest_streak(qualities)) >= MIN_STREAK:
         return f"Tu as donné {length} bonnes réponses de suite."
     if len(qualities) >= 4 and progress(qualities) >= MIN_PROGRESS:

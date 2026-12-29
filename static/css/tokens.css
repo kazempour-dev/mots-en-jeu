@@ -1,6 +1,6 @@
 /* Petrol, ink and light paper. Yellow is only an accent. The live game has its own dark petrol. */
 @font-face { font-family: Outfit; src: url("../fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: optional; }
-/* On a slow first visit the page keeps this font: a late change would move the lines (CLS). It has the width of Outfit. */
+/* Every page loads the font first, so it is there for the first drawing. If it still comes late, the page keeps this font of the same width: a change would move the lines (CLS). */
 @font-face { font-family: "Outfit Wait"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Liberation Sans"); font-weight: 100 500; size-adjust: 97%; ascent-override: 103%; descent-override: 25.8%; line-gap-override: 0%; }
 @font-face { font-family: "Outfit Wait"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Liberation Sans Bold"); font-weight: 501 900; size-adjust: 94%; ascent-override: 106.4%; descent-override: 26.6%; line-gap-override: 0%; }
 

@@ -1,7 +1,7 @@
 """Bring corrected question files to a site that already has the questions.
 
-A field changes only if it still has the value of the former file. What somebody corrected on
-the site stays, and is reported.
+A question changes only if it still has the values of the former file. What somebody corrected
+on the site stays, and is reported.
 """
 
 from dataclasses import dataclass, field, replace
@@ -10,8 +10,10 @@ from django.db import transaction
 
 from apps.questions.domain import csv_file
 from apps.questions.domain.csv_question import ParsedQuestion, parse_question
-from apps.questions.models import MediaFile
+from apps.questions.domain.drafts import Kind, QuestionDraft
+from apps.questions.models import AcceptedAnswer, Choice, MediaFile
 from apps.questions.selectors import official_questions
+from apps.questions.services.questions import apply_draft, build_answers, build_choices
 
 
 @dataclass
@@ -35,7 +37,10 @@ def read_questions(data: bytes) -> dict[str, ParsedQuestion]:
 
 @transaction.atomic
 def update_questions(before: bytes, after: bytes) -> UpdateResult:
-    """Change the statement, the explanation and the image. Safe to run again."""
+    """Change the texts, the choices, the accepted answers and the image. Safe to run again.
+
+    The games already played keep their own copy, and the level and the topic never change here.
+    """
     former, result = read_questions(before), UpdateResult()
     images = {
         media.name.lower(): media
@@ -43,9 +48,14 @@ def update_questions(before: bytes, after: bytes) -> UpdateResult:
     }
     for external_id, new in read_questions(after).items():
         old = former[external_id]
+        if new.draft.kind is not old.draft.kind:
+            raise ValueError(f"{external_id}: the type of a question cannot change.")
+        if new.draft.kind is Kind.QCM_IMAGE and new.draft.choices != old.draft.choices:
+            raise ValueError(f"{external_id}: correct the pictures on the site.")
         question = (
             official_questions()
             .select_related("image", "source")
+            .prefetch_related("choices", "accepted_answers")
             .filter(external_id=external_id, source__name__iexact=new.source)
             .first()
         )
@@ -53,21 +63,29 @@ def update_questions(before: bytes, after: bytes) -> UpdateResult:
             result.missing.append(external_id)
             continue
         image_name = question.image.name if question.image else ""
-        current = (question.statement, question.explanation, image_name.lower())
-        wanted = (new.draft.statement, new.draft.explanation, new.image.lower())
-        expected = (old.draft.statement, old.draft.explanation, old.image.lower())
+        current = (_comparable(question.to_draft()), image_name.lower())
+        wanted = (_comparable(new.draft), new.image.lower())
         if current == wanted:
             result.unchanged += 1
             continue
-        if current != expected:
+        if current != (_comparable(old.draft), old.image.lower()):
             result.kept.append(external_id)
             continue
-        question.statement, question.explanation = wanted[:2]
-        question.image = images[wanted[2]] if wanted[2] else None
-        draft = replace(question.to_draft(), statement=question.statement)
-        question.fingerprint = draft.fingerprint
-        question.save(
-            update_fields=["statement", "explanation", "image", "fingerprint", "updated_at"]
-        )
+        apply_draft(question, new.draft)
+        question.image = images[new.image.lower()] if new.image else None
+        question.save()
+        if new.draft.kind is not Kind.QCM_IMAGE and new.draft.choices != old.draft.choices:
+            question.choices.all().delete()
+            Choice.objects.bulk_create(build_choices(question, new.draft))
+        if new.draft.answers != old.draft.answers:
+            question.accepted_answers.all().delete()
+            AcceptedAnswer.objects.bulk_create(build_answers(question, new.draft))
         result.updated += 1
     return result
+
+
+def _comparable(draft: QuestionDraft) -> QuestionDraft:
+    """The site shows a picture under its label, the file under its name: they are not compared."""
+    if draft.kind is Kind.QCM_IMAGE:
+        return replace(draft, choices=())
+    return replace(draft, choices=tuple(text for text in draft.choices if text))

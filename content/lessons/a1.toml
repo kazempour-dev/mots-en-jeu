@@ -45,7 +45,7 @@ examples = [
 ]
 mistake = { wrong = "J'aime du café.", right = "J'aime le café.", why = "Après aimer, adorer, préférer et détester, on parle du café en général : on utilise le, la, les." }
 exercise = [
-  { sentence = "J'achète ___ pain et du lait.", choices = ["le", "du", "un"], answer = "du", why = "On parle d'une quantité qu'on ne compte pas." },
+  { sentence = "J'achète ___ pain et du lait.", choices = ["de la", "du", "des"], answer = "du", why = "On parle d'une quantité qu'on ne compte pas, et « pain » est masculin." },
   { sentence = "___ amie de Karim habite ici.", choices = ["La", "L'", "Le"], answer = "L'", why = "« Amie » commence par une voyelle." },
   { sentence = "Mes enfants détestent ___ carottes.", choices = ["des", "les", "de"], answer = "les", why = "Après « détester », on parle de toutes les carottes en général." },
 ]
@@ -97,7 +97,7 @@ mistake = { wrong = "Voici mes parents : ma femme et mes fils.", right = "Voici 
 exercise = [
   { sentence = "Le père de ma mère est mon ___.", choices = ["oncle", "grand-père", "cousin"], answer = "grand-père", why = "Les parents de mes parents sont mes grands-parents." },
   { sentence = "La fille de mon oncle est ma ___.", choices = ["nièce", "cousine", "tante"], answer = "cousine", why = "La nièce est la fille de mon frère ou de ma sœur." },
-  { sentence = "Paul n'a pas de femme, il est ___.", choices = ["célibataire", "marié", "veuf"], answer = "célibataire", why = "Un veuf avait une femme, mais elle est morte." },
+  { sentence = "Paul n'a jamais été marié : il est ___.", choices = ["célibataire", "marié", "veuf"], answer = "célibataire", why = "Un veuf a été marié, mais sa femme est morte." },
 ]
 related = ["possessifs", "etre-et-avoir", "adjectifs"]
 

@@ -144,7 +144,7 @@ def test_a_lesson_leads_to_its_practice(context: BrowserContext, bank: None) -> 
     check_page(page, "lecons-niveau")
     page.get_by_role("link", name="Articles").click()
     page.get_by_text("Voir la réponse 1").click()
-    expect(page.get_by_text("On parle d'une quantité qu'on ne compte pas.")).to_be_visible()
+    expect(page.get_by_text("ne compte pas, et « pain » est masculin.")).to_be_visible()
     check_page(page, "lecon")
     page.get_by_role("link", name="S'entraîner : Articles").click()
     expect(page.get_by_role("radio", name="Articles")).to_be_checked()
@@ -190,7 +190,7 @@ def test_any_number_of_questions(context: BrowserContext, bank: None) -> None:
     check_page(page, "terminer-maintenant")
     page.get_by_role("button", name="Terminer maintenant").click()
     expect(page.get_by_role("heading", name="Bilan de ton entraînement")).to_be_visible()
-    expect(page.get_by_text("Tu as tout réussi")).to_be_visible()
+    expect(page.get_by_text("Ta réponse est juste.")).to_be_visible()
 
 
 def test_the_number_without_javascript(browser: Browser, live_site: str, bank: None) -> None:

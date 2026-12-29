@@ -11,6 +11,7 @@
   <meta name="theme-color" content="#0b5c68">
   <meta name="color-scheme" content="light dark">
   <meta name="service-worker" content="{% if site_settings.app_is_on %}{% url 'core:worker' %}{% endif %}">
+  <link rel="preload" href="{% static 'fonts/outfit.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block styles %}{% endblock %}
@@ -22,7 +23,7 @@
 </head>
 <body{% block body %}{% endblock %}>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  {% block site_header %}<header class="site-header">
+  {% block site_header %}<header class="site-header{% if not user.is_authenticated %} site-header--visitor{% endif %}">
     <div class="site-header__inner">
       <a class="site-name" href="{% url 'core:home' %}">{{ site_settings.site_name }}</a>
       <div class="theme-menu"><details><summary><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg><span class="visually-hidden">Apparence</span></summary>{% include "components/theme_choice.html" with name="apparence-menu" is_quiet=True %}</details></div>
@@ -56,7 +57,7 @@
             <li><a href="{% url 'practice:choose' %}"{% if request.resolver_match.app_name == "practice" and "/entrainement/" in request.path %} aria-current="true"{% endif %}>S'entraîner</a></li>
             <li><a href="{% url 'practice:lessons' %}"{% if "/apprendre/" in request.path %} aria-current="true"{% endif %}>Apprendre</a></li>
             <li><a href="{% url 'accounts:login' %}">Se connecter</a></li>
-            {% if site_settings.registration_is_open %}<li><a class="nav__account" href="{% url 'accounts:register' %}">Créer un compte</a></li>{% endif %}
+            {% if site_settings.registration_is_open %}<li class="nav__first"><a class="nav__account" href="{% url 'accounts:register' %}">Créer un compte</a></li>{% endif %}
           {% endif %}
         </ul>
       </nav>

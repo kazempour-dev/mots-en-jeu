@@ -16,6 +16,8 @@ _SHORT_LINE = 4
 class Group(StrEnum):
     VOCABULARY = "Vocabulaire"
     GRAMMAR = "Grammaire"
+    # Ways to say something, beyond the rules: they come with the level C1.
+    EXPRESSION = "Expression et style"
     # Topics added later by an administrator, until they get a card here.
     OTHER = "Autres thèmes"
 
@@ -121,6 +123,9 @@ _WRITTEN = {
 }
 
 
+_EXPRESSION = {"Argumentation", "Collocations", "Nuances et registres", "Sens implicite"}
+
+
 def _all_cards() -> dict[str, TopicCard]:
     cards = {
         name: TopicCard(Group.VOCABULARY, example, drawing=drawing)
@@ -128,7 +133,8 @@ def _all_cards() -> dict[str, TopicCard]:
     }
     for number, (name, (lines, example)) in enumerate(_WRITTEN.items()):
         tone = number % TONES + 1
-        cards[name] = TopicCard(Group.GRAMMAR, example, lines=lines, tone=tone)
+        group = Group.EXPRESSION if name in _EXPRESSION else Group.GRAMMAR
+        cards[name] = TopicCard(group, example, lines=lines, tone=tone)
     return cards
 
 

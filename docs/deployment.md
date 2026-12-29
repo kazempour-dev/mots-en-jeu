@@ -189,6 +189,8 @@ docker compose exec -T web python manage.py load_pictures
 docker compose exec -T web python manage.py update_questions BEFORE.csv AFTER.csv   # imported file, corrected file
 ```
 
+`update_questions` changes the texts, choices, accepted answers and image of questions that still have the values of the first file. Everything else stays and is reported.
+
 The complete set is not in the public repository (A41): copy both versions of its files into the container first, for example with `docker compose cp`, and remove them afterwards.
 
 ### Go back

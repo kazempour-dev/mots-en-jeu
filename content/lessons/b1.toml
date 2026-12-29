@@ -20,7 +20,7 @@ examples = [
 mistake = { wrong = "Si je pourrais, je viendrais.", right = "Si je pouvais, je viendrais.", why = "Le conditionnel ne se met pas juste après « si » dans une hypothèse. On y met l'imparfait." }
 exercise = [
   { sentence = "Bonjour, j'___ savoir si le poste est encore libre.", choices = ["aimerai", "aimerais", "aimais"], answer = "aimerais", why = "Une demande polie : conditionnel, avec -ais." },
-  { sentence = "Tu as l'air fatigué, tu ___ te reposer.", choices = ["devrais", "devras", "devais"], answer = "devrais", why = "C'est un conseil." },
+  { sentence = "Tu as l'air fatigué, tu ___ te reposer.", choices = ["devrais", "devrait", "devrez"], answer = "devrais", why = "C'est un conseil, au conditionnel : je devrais, tu devrais." },
   { sentence = "À votre place, nous ___ un avocat.", choices = ["appellerons", "appelions", "appellerions"], answer = "appellerions", why = "« À votre place » introduit une situation imaginée." },
 ]
 related = ["hypothese-avec-si", "futur", "imparfait"]
@@ -144,7 +144,7 @@ examples = [
 mistake = { wrong = "Quand je suis arrivé, le bus est déjà parti.", right = "Quand je suis arrivé, le bus était déjà parti.", why = "Le bus est parti avant mon arrivée. Avec deux passés composés, on ne voit pas cet ordre." }
 exercise = [
   { sentence = "Il avait faim parce qu'il n'___ pas mangé depuis la veille.", choices = ["avait", "a", "aurait"], answer = "avait", why = "Ne pas manger se passe avant : plus-que-parfait." },
-  { sentence = "Elles étaient fatiguées : elles ___ levées à quatre heures.", choices = ["s'étaient", "s'avaient", "se sont"], answer = "s'étaient", why = "Un verbe avec « se » prend être, ici à l'imparfait." },
+  { sentence = "Elles étaient fatiguées : elles ___ levées à quatre heures.", choices = ["s'étaient", "s'avaient", "s'était"], answer = "s'étaient", why = "Un verbe avec « se » prend être, ici à l'imparfait pluriel." },
   { sentence = "J'ai retrouvé le parapluie que j'avais ___ dans le tram.", choices = ["perdre", "perdu", "perdais"], answer = "perdu", why = "Après avoir ou être, on met le participe passé." },
 ]
 related = ["passe-compose", "imparfait", "discours-rapporte"]
@@ -168,7 +168,7 @@ examples = [
 ]
 mistake = { wrong = "la personne que m'a aidé", right = "la personne qui m'a aidé", why = "C'est la personne qui fait l'action d'aider : « qui ». Le petit mot « m' » n'est pas le sujet." }
 exercise = [
-  { sentence = "Le quartier ___ j'habite est tranquille.", choices = ["que", "où", "dont"], answer = "où", why = "J'habite dans ce quartier : un lieu." },
+  { sentence = "Le café ___ nous déjeunons est tranquille.", choices = ["que", "où", "dont"], answer = "où", why = "Nous déjeunons dans ce café : un lieu." },
   { sentence = "Les photos ___ tu m'as montrées sont magnifiques.", choices = ["qui", "dont", "que"], answer = "que", why = "Tu m'as montré les photos : objet sans préposition." },
   { sentence = "Voilà le médecin ___ je t'ai parlé.", choices = ["dont", "que", "qui"], answer = "dont", why = "Parler de quelqu'un : dont." },
 ]
@@ -220,7 +220,7 @@ mistake = { wrong = "J'ai appliqué pour ce poste.", right = "J'ai postulé pour
 exercise = [
   { sentence = "Elle a trouvé mieux ailleurs, alors elle a ___.", choices = ["démissionné", "embauché", "licencié"], answer = "démissionné", why = "Elle part par choix." },
   { sentence = "Pouvez-vous commencer lundi ? – Oui, je suis ___.", choices = ["absent", "disponible", "occupé"], answer = "disponible", why = "Disponible : libre pour commencer." },
-  { sentence = "L'employeur m'a demandé une copie de mes ___.", choices = ["entretiens", "horaires", "certificats"], answer = "certificats", why = "On joint les certificats au dossier." },
+  { sentence = "Pour montrer ma formation, j'ai envoyé une copie de mes ___.", choices = ["entretiens", "horaires", "certificats"], answer = "certificats", why = "On joint les certificats au dossier." },
 ]
 related = ["conditionnel", "connecteurs", "discours-rapporte"]
 
@@ -245,6 +245,6 @@ mistake = { wrong = "La lettre a envoyé hier.", right = "La lettre a été envo
 exercise = [
   { sentence = "Le rendez-vous ___ annulé ce matin.", choices = ["a été", "a", "est été"], answer = "a été", why = "Passé composé de être : a été." },
   { sentence = "Les nouvelles machines ont été ___ hier.", choices = ["installé", "installées", "installer"], answer = "installées", why = "« Machines » est féminin pluriel." },
-  { sentence = "Ce plat est préparé ___ les élèves.", choices = ["de", "pour", "par"], answer = "par", why = "« Par » dit qui fait l'action." },
+  { sentence = "Ce plat est préparé ___ les élèves.", choices = ["de", "à", "par"], answer = "par", why = "« Par » dit qui fait l'action." },
 ]
 related = ["passe-compose", "pronoms-relatifs", "environnement"]

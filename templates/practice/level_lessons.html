@@ -1,13 +1,13 @@
 {% extends "play_base.html" %}
 {% load static %}
 {% block title %}{{ public_page.title }}{% endblock %}
-{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/lessons.css' %}">{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/lessons.css' %}"><link rel="stylesheet" href="{% static 'css/cards.css' %}">{% endblock %}
 {% block content %}
 {% include "components/breadcrumb.html" %}
 <h1>Leçons de français {{ level.level }}</h1>
 <p>{{ level.title }} : « {{ level.example }} » Choisis un thème.</p>
-<ul class="lesson-cards">{% for item in lessons %}
-  <li><h2><a href="{% url 'practice:lesson' level.level|lower item.slug %}">{{ item.topic }}</a></h2><p>{{ item.description }}</p></li>{% endfor %}
+<ul class="tiles tiles--levels">{% for tile in lessons %}
+  <li><a class="tile" href="{% url 'practice:lesson' level.level|lower tile.slug %}"><span class="tile__body">{% include "components/topic_card.html" %}</span></a></li>{% endfor %}
 </ul>
-<p><a class="button" href="{% url 'practice:choose' %}?niveau={{ level.level }}">S'entraîner au niveau {{ level.level }}</a></p>
+<p class="lesson__go"><a class="button" href="{% url 'practice:choose' %}?niveau={{ level.level }}">S'entraîner au niveau {{ level.level }}</a></p>
 {% endblock %}

@@ -68,7 +68,7 @@ examples = [
 ]
 mistake = { wrong = "Si j'aurais su, je serais resté.", right = "Si j'avais su, je serais resté.", why = "Le conditionnel ne se met pas après ce « si ». On utilise le plus-que-parfait." }
 exercise = [
-  { sentence = "Avec un peu de chance, nous ___ le dernier train.", choices = ["aurions eu", "avions eu", "aurons"], answer = "aurions eu", why = "Un passé imaginé : conditionnel passé." },
+  { sentence = "Avec un peu plus de chance hier, nous ___ le dernier train.", choices = ["aurions eu", "avions eu", "aurons"], answer = "aurions eu", why = "Un passé imaginé : conditionnel passé." },
   { sentence = "Tu ___ me le dire plus tôt, maintenant c'est trop tard !", choices = ["devras", "aurais dû", "dois"], answer = "aurais dû", why = "Un reproche sur le passé." },
   { sentence = "S'ils ___ la notice, ils auraient monté l'armoire correctement.", choices = ["auraient lu", "liraient", "avaient lu"], answer = "avaient lu", why = "Après « si », on met le plus-que-parfait." },
 ]
@@ -119,7 +119,7 @@ mistake = { wrong = "Je suis tombé dans les nuages quand j'ai appris la nouvell
 exercise = [
   { sentence = "J'ai attendu une heure au café : il m'a posé un ___.", choices = ["chat", "lapin", "canard"], answer = "lapin", why = "Poser un lapin : ne pas venir à un rendez-vous." },
   { sentence = "Demande-lui, son oncle a le bras ___.", choices = ["long", "lourd", "large"], answer = "long", why = "Avoir le bras long : avoir de l'influence." },
-  { sentence = "Après le repas de midi, j'ai toujours un coup de ___.", choices = ["fil", "main", "barre"], answer = "barre", why = "Avoir un coup de barre : être soudain très fatigué." },
+  { sentence = "Tout à coup, je tombe de sommeil : c'est le coup de ___.", choices = ["fil", "main", "barre"], answer = "barre", why = "Avoir un coup de barre : être soudain très fatigué." },
 ]
 related = ["medias", "verbes-et-prepositions", "travail"]
 
@@ -192,7 +192,7 @@ mistake = { wrong = "Le fermage du magasin est à dix-neuf heures.", right = "La
 exercise = [
   { sentence = "Le train part à midi. → Le ___ du train est à midi.", choices = ["partage", "départ", "partement"], answer = "départ", why = "Partir → le départ." },
   { sentence = "On a signé l'accord. → La ___ de l'accord a eu lieu hier.", choices = ["signature", "signation", "signage"], answer = "signature", why = "Signer → la signature." },
-  { sentence = "Il faut nettoyer la cour. → Le ___ de la cour est prévu mardi.", choices = ["nettoyement", "nettoyure", "nettoyage"], answer = "nettoyage", why = "Nettoyer → le nettoyage." },
+  { sentence = "Il faut nettoyer la cour. → Le ___ de la cour est prévu mardi.", choices = ["nettoyation", "nettoyure", "nettoyage"], answer = "nettoyage", why = "Nettoyer → le nettoyage." },
 ]
 related = ["medias", "demarches-et-societe", "voix-passive"]
 
