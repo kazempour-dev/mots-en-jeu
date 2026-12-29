@@ -63,11 +63,12 @@ def test_practice_from_the_cards_to_the_result(
         page.goto("/entrainement/")
         page.get_by_role("link", name=level).click()
         expect(page.get_by_role("radio", name="Tous les thèmes")).to_be_checked()
-        # The browser remembers the last number, and nothing without JavaScript.
-        count = "5" if has_script and name != PLACES[1][1] else "10"
-        expect(page.get_by_role("radio", name=count, exact=True)).to_be_checked()
+        # The browser remembers the last number, here the four questions of the topic before.
+        number = page.get_by_label("Nombre de questions", exact=True)
+        if has_script and name != PLACES[1][1]:
+            expect(number).to_have_value("4")
         page.get_by_role("radio", name=name).check()
-        page.get_by_role("radio", name="5", exact=True).check()
+        page.get_by_label("Nombre de questions", exact=True).fill("5")
         start = page.get_by_role("button", name="Commencer")
         # Visible without scrolling, wherever the pupil is on the page.
         expect(start).to_be_in_viewport()
@@ -125,7 +126,7 @@ def test_automatic_quiz_is_checked_then_played(
     for name in ("Nourriture", "Santé"):
         host.get_by_role("checkbox", name=name).check()
     expect(everything).not_to_be_checked()
-    host.get_by_role("radio", name="5", exact=True).check()
+    host.get_by_label("Nombre de questions", exact=True).fill("5")
     host.get_by_role("button", name="Créer le quiz").click()
 
     see(host, "Vérifier le quiz")

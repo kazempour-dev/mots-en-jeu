@@ -140,6 +140,34 @@ class SiteSettings(models.Model):
         "Attention : n'ajoutez jamais un domaine que des élèves utilisent aussi. Ils verraient "
         "les réponses des questions officielles.",
     )
+    # How many questions a person may ask for, see core/question_count.py.
+    practice_min_questions = models.PositiveSmallIntegerField(
+        "questions au minimum, en entraînement",
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    practice_max_questions = models.PositiveSmallIntegerField(
+        "questions au maximum, en entraînement",
+        default=100,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    game_min_questions = models.PositiveSmallIntegerField(
+        "questions au minimum, dans un quiz automatique ou une partie",
+        default=3,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        help_text="Un quiz plus court se joue quand même en entier.",
+    )
+    game_max_questions = models.PositiveSmallIntegerField(
+        "questions au maximum, dans une partie",
+        default=100,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    quiz_max_questions = models.PositiveSmallIntegerField(
+        "questions au maximum, dans un quiz",
+        default=100,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+        help_text="Les quiz déjà enregistrés gardent leurs questions.",
+    )
     # The parties of members, who are not verified teachers.
     member_games_are_open = models.BooleanField(default=True, editable=False)
     member_running_games = models.PositiveSmallIntegerField(
@@ -183,6 +211,17 @@ class SiteSettings(models.Model):
             models.CheckConstraint(
                 condition=Q(nickname_retention_days__range=(1, 365)),
                 name="site_settings_retention_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    practice_min_questions__gte=1,
+                    practice_max_questions__range=(F("practice_min_questions"), 100),
+                    game_min_questions__gte=1,
+                    game_max_questions__range=(F("game_min_questions"), 100),
+                    quiz_max_questions__range=(F("game_min_questions"), 100),
+                ),
+                name="site_settings_question_counts",
+                violation_error_message="Le minimum de questions dépasse le maximum.",
             ),
             models.CheckConstraint(
                 condition=Q(items_first_week__range=(1, 100), items_per_day__range=(1, 100)),

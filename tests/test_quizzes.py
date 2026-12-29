@@ -4,6 +4,8 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
+from apps.core.models import SiteSettings
+from apps.core.selectors import get_site_settings
 from apps.questions.models import Question, Status
 from apps.quizzes import services
 from apps.quizzes.models import Quiz
@@ -78,11 +80,12 @@ def test_archived_question_is_flagged(teacher_client: Client, teacher: User) -> 
     assert "Ne sera pas jouée" in page.text
 
 
-def test_quiz_size_is_limited(teacher: User, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(services, "MAX_QUESTIONS", 1)
+def test_quiz_size_is_limited(teacher: User) -> None:
+    get_site_settings()
+    SiteSettings.objects.update(quiz_max_questions=3)
     quiz = make_quiz(teacher)
-    with pytest.raises(BusinessError, match="1 questions au maximum"):
-        services.add_questions(quiz, [question.pk for question in published(teacher, 2)])
+    with pytest.raises(BusinessError, match="3 questions au maximum"):
+        services.add_questions(quiz, [question.pk for question in published(teacher, 4)])
     assert not quiz.items.exists()
 
 

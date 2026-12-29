@@ -104,6 +104,7 @@
 @keyframes grow { from { transform: scale(0.4); } }
 
 /* Practice */
+.stop { margin-top: var(--space-3); }
 .page--question { max-width: 46rem; padding-top: var(--space-3); }
 .levels .button { min-width: 6.5rem; padding-block: 1rem; font-size: 1.8rem; font-weight: 800; text-align: center; }
 .page--question .solution { border: 1px solid var(--rule); }

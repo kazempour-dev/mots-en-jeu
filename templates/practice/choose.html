@@ -13,15 +13,15 @@
   <form method="post" id="practice-start" novalidate>
     {% csrf_token %}
     <input type="hidden" name="niveau" value="{{ level.level }}">
-    {% if form.errors %}<div class="form-errors" role="alert"><p class="errorlist">Ce choix n'est plus possible. Choisis à nouveau.</p></div>{% endif %}
-    {% include "components/count_choice.html" %}
+    {% if form.errors and not choice.error %}<div class="form-errors" role="alert"><p class="errorlist">Ce choix n'est plus possible. Choisis à nouveau.</p></div>{% endif %}
+    {% include "components/question_count.html" %}
     <fieldset class="choice">
       <legend>Quel thème ?</legend>
-      <div class="tiles tiles--all"><label class="tile tile--wide"><input type="radio" name="topic" value=""{% if not chosen %} checked{% endif %}><span class="tile__body">{% with total|stringformat:"d"|add:" questions" as detail %}{% include "components/all_topics_card.html" %}{% endwith %}</span></label></div>
+      <div class="tiles tiles--all"><label class="tile tile--wide"><input type="radio" name="topic" value="" data-count="{{ total }}"{% if not chosen %} checked{% endif %}><span class="tile__body">{% with total|stringformat:"d"|add:" questions" as detail %}{% include "components/all_topics_card.html" %}{% endwith %}</span></label></div>
       {% for group, tiles in groups %}
         <h2>{{ group }}</h2>
         <ul class="tiles">{% for tile in tiles %}
-          <li><label class="tile"><input type="radio" name="topic" value="{{ tile.pk }}"{% if tile.pk == chosen %} checked{% endif %} data-name="{{ tile.name }}"><span class="tile__body">{% include "components/topic_card.html" %}</span></label></li>{% endfor %}
+          <li><label class="tile"><input type="radio" name="topic" value="{{ tile.pk }}"{% if tile.pk == chosen %} checked{% endif %} data-name="{{ tile.name }}" data-count="{{ tile.count }}"><span class="tile__body">{% include "components/topic_card.html" %}</span></label></li>{% endfor %}
         </ul>
       {% endfor %}
     </fieldset>

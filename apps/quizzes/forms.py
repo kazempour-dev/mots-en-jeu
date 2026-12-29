@@ -5,6 +5,8 @@ from django.http import QueryDict
 
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
+from apps.core.forms import QuestionCountField
+from apps.core.selectors import quiz_limits
 from apps.questions.forms import QuestionFilterForm
 from apps.questions.models import Level, Topic
 from apps.questions.selectors import practice_questions
@@ -31,9 +33,6 @@ class QuizForm(forms.ModelForm):
 class NewQuizForm(forms.Form):
     """An automatic quiz. The template draws the choices itself, as cards."""
 
-    COUNTS = (5, 10, 15, 20)
-    DEFAULT_COUNT = 10
-
     levels = forms.MultipleChoiceField(label="Niveaux", required=False, choices=Level)
     topics = forms.ModelMultipleChoiceField(
         label="Thèmes",
@@ -41,15 +40,10 @@ class NewQuizForm(forms.Form):
         queryset=Topic.objects.none(),
         error_messages={"invalid_choice": "Ce thème n'a plus de question. Choisissez à nouveau."},
     )
-    count = forms.TypedChoiceField(
-        label="Nombre de questions",
-        coerce=int,
-        choices=[(count, str(count)) for count in COUNTS],
-        initial=DEFAULT_COUNT,
-    )
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.fields["count"] = QuestionCountField(quiz_limits())
         with_questions = Topic.objects.filter(question__in=practice_questions()).distinct()
         self.fields["topics"].queryset = with_questions  # type: ignore[attr-defined]
 

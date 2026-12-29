@@ -12,15 +12,14 @@ from django.urls import reverse
 from apps.accounts.models import User
 from apps.core.ratelimit import RateLimit
 from apps.questions.domain.cards import LEVEL_CARDS, TONES, Group, find_card, sorting_key
+from apps.questions.domain.drawing import Candidate, balanced_mix
 from apps.questions.models import Question, Status, Topic
 from apps.questions.selectors import list_topic_tiles
 from apps.questions.views import bank
 from apps.quizzes import services, views
 from apps.quizzes.domain.mix import (
     MAX_TITLE,
-    Candidate,
     QuizDraft,
-    balanced_mix,
     propose_title,
 )
 from apps.quizzes.models import Quiz
@@ -236,7 +235,7 @@ class TestAutomaticQuiz:
         assert "Aucune question à ce niveau pour : Articles" in page
         assert "pas encore de question" in ask(teacher_client, levels="B1")
         assert "plus de question" in ask(teacher_client, topics="999999")
-        assert "Questions disponibles pour ce choix : 2." in ask(teacher_client, levels="A2")
+        assert "Nombre réduit à 2" in ask(teacher_client, levels="A2")
         # Without the script, « Tous les thèmes » may stay checked next to a topic.
         page = ask(teacher_client, all_topics="on", topics=official[0].topic_id)
         assert "A1 – Articles" in page
@@ -292,14 +291,14 @@ class TestPracticeCards:
         assert "Je débute" in page and "?niveau=B1" in page
         page = client.get("/entrainement/", {"niveau": "A1"}).text
         assert "Grammaire" in page and "Vocabulaire" not in page
-        assert 'value="10" checked' in page
-        assert 'name="topic" value="" checked' in page
+        assert "data-question-count" in page
+        assert 'name="topic" value="" data-count="6" checked' in page
         topic: int = official[0].topic_id
         page = client.get("/entrainement/", {"niveau": "A1", "theme": str(topic)}).text
         assert f'value="{topic}" checked' in page
         # A topic without a question at this level leaves « Tous les thèmes » chosen.
         page = client.get("/entrainement/", {"niveau": "A2", "theme": str(topic)}).text
-        assert 'name="topic" value="" checked' in page
+        assert 'name="topic" value="" data-count="2" checked' in page
 
     def test_topic_of_another_level_is_refused(
         self, client: Client, official: list[Question]

@@ -51,6 +51,11 @@ class Run:
         self.answer = ""
         self.words = []
 
+    def stop(self) -> None:
+        """« Terminer maintenant »: the result counts only what was answered."""
+        del self.questions[len(self.qualities) :]
+        self.current = len(self.questions)
+
     def drop_current(self) -> None:
         """Forget a question that was archived in the meantime."""
         del self.questions[self.current]

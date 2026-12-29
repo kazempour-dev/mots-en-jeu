@@ -36,7 +36,7 @@ STORED_ITEMS = (
     ),
     StoredItem(
         "mej-choix",
-        "Le dernier niveau, le dernier thème et le nombre de questions de l'entraînement",
+        "Le dernier niveau et le dernier thème de l'entraînement, le dernier nombre de questions",
         NINETY_DAYS,
         BROWSER,
     ),

@@ -4,6 +4,7 @@ from django.conf import settings
 
 from apps.core.legal_defaults import LEGAL_NOTICE, PRIVACY_POLICY
 from apps.core.models import SITE_NAME_TO_CHANGE, BlockedWord, SiteSettings
+from apps.core.question_count import CountLimits
 
 TO_COMPLETE = "[À compléter"
 CONTACT_PLACE = "{contact}"
@@ -17,6 +18,22 @@ def get_site_settings() -> SiteSettings:
         defaults={"legal_notice": LEGAL_NOTICE, "privacy_policy": PRIVACY_POLICY},
     )
     return site_settings
+
+
+def practice_limits() -> CountLimits:
+    site = get_site_settings()
+    return CountLimits(site.practice_min_questions, site.practice_max_questions)
+
+
+def quiz_limits() -> CountLimits:
+    """An automatic quiz is made for a game, so it starts at the same minimum."""
+    site = get_site_settings()
+    return CountLimits(site.game_min_questions, site.quiz_max_questions)
+
+
+def game_limits() -> CountLimits:
+    site = get_site_settings()
+    return CountLimits(site.game_min_questions, site.game_max_questions)
 
 
 def get_displayed_settings() -> SiteSettings:

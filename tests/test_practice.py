@@ -65,7 +65,7 @@ class TestJourney:
     def test_answer_retry_and_finish(self, client: Client, teacher: User) -> None:
         publish(teacher, explanation="Explication test")
         before = start(client)
-        assert "Il n'y a qu'une question" in before.replace("&#x27;", "'")
+        assert "Nombre réduit à 1" in before
         assert "Explication test" not in before
         assert "Bonne réponse" not in before
         # During a question, only « Arrêter » leads away from it.

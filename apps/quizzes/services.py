@@ -5,7 +5,7 @@ from django.db.models import Max, Q
 
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
-from apps.core.selectors import list_blocked_words
+from apps.core.selectors import list_blocked_words, quiz_limits
 from apps.core.wording import contains_blocked_word
 from apps.questions.models import Collection
 from apps.questions.selectors import practice_questions
@@ -17,7 +17,6 @@ from apps.quizzes.selectors import (
     usable_questions,
 )
 
-MAX_QUESTIONS = 100
 # As many as a game plays by default.
 REVIEW_SIZE = 10
 
@@ -43,8 +42,9 @@ def add_questions(quiz: Quiz, question_ids: Iterable[int]) -> int:
     """Add playable questions at the end, and ignore those already in the quiz."""
     _lock(quiz)
     questions = addable_questions(quiz).filter(pk__in=question_ids).order_by("pk")
-    if quiz.items.count() + len(questions) > MAX_QUESTIONS:
-        raise BusinessError(f"Un quiz contient {MAX_QUESTIONS} questions au maximum.")
+    highest = quiz_limits().maximum
+    if quiz.items.count() + len(questions) > highest:
+        raise BusinessError(f"Un quiz contient {highest} questions au maximum.")
     last = quiz.items.aggregate(last=Max("position"))["last"] or 0
     QuizQuestion.objects.bulk_create(
         QuizQuestion(quiz=quiz, question=question, position=position)
@@ -57,7 +57,7 @@ def add_questions(quiz: Quiz, question_ids: Iterable[int]) -> int:
 def save_draft(*, title: str, owner: User, question_ids: Sequence[int]) -> Quiz:
     """Save an automatic quiz in the order the teacher chose. Only official questions enter it."""
     allowed = set(practice_questions().filter(pk__in=question_ids).values_list("pk", flat=True))
-    chosen = [pk for pk in dict.fromkeys(question_ids) if pk in allowed][:MAX_QUESTIONS]
+    chosen = [pk for pk in dict.fromkeys(question_ids) if pk in allowed][: quiz_limits().maximum]
     if not chosen:
         raise BusinessError("Il ne reste aucune question dans ce quiz.")
     quiz = create_quiz(title=title, owner=owner)

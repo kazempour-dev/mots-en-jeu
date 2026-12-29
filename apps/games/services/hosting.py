@@ -34,6 +34,7 @@ from apps.games.services.limits import check_member_game
 from apps.games.tokens import generate_pin
 from apps.questions.domain.checking import WRONG, check_choice, check_order, check_text
 from apps.questions.domain.drafts import Kind
+from apps.questions.domain.drawing import Candidate
 from apps.questions.domain.word_order import arrange, shuffle_words
 from apps.questions.models import Question
 from apps.quizzes.models import Quiz
@@ -227,7 +228,8 @@ def _choose_questions(
     questions: list[Question], count: int, *, is_shuffled: bool
 ) -> list[Question]:
     kinds = [question.type for question in questions]
-    places = choose_places(kinds, count, _random.shuffle)
+    candidates = [Candidate(one.pk, one.level, one.topic_id, one.type) for one in questions]
+    places = choose_places(candidates, count, _random.shuffle)
     if is_shuffled:
         _random.shuffle(places)
     return [questions[place] for place in mix_kinds(places, kinds)]

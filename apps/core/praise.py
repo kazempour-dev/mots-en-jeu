@@ -48,7 +48,7 @@ SENTENCES: dict[Group, tuple[str, ...]] = {
         "Le français te réussit bien aujourd'hui !",
     ),
     Group.WARM: (
-        "Merci d'avoir joué ! Chaque partie t'apprend quelque chose.",
+        "Chaque partie t'apprend quelque chose.",
         "Une erreur montre quoi apprendre : c'est utile.",
         "Apprendre une langue prend du temps. Tu es en chemin.",
         "Tu as osé jouer, et c'est comme ça qu'on avance.",

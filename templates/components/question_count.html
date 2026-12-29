@@ -1,0 +1,13 @@
+{# Needs `choice`, a CountChoice. question-count.js adds the buttons, the slider and the live text. #}
+<fieldset class="choice count" data-question-count data-minimum="{{ choice.limits.minimum }}" data-maximum="{{ choice.limits.maximum }}" data-available="{{ choice.available }}" data-seconds="{{ choice.seconds }}">
+  <legend>Combien de questions ?</legend>
+  {% if choice.error %}<p class="errorlist" id="count-error">{{ choice.error }}</p>{% endif %}
+  <div class="count__row">
+    <button class="count__step" type="button" data-step="-1" aria-label="Une question de moins">−</button>
+    <input class="count__number" type="number" inputmode="numeric" name="{{ choice.name }}" id="id_{{ choice.name }}" value="{{ choice.shown }}" min="{{ choice.possible.minimum }}" max="{{ choice.possible.maximum }}" step="1" aria-label="Nombre de questions" aria-describedby="count-available{% if choice.error %} count-error{% endif %}"{% if choice.error %} aria-invalid="true"{% endif %}>
+    <button class="count__step" type="button" data-step="1" aria-label="Une question de plus">+</button>
+  </div>
+  <input class="count__slider" type="range" aria-label="Nombre de questions, avec un curseur" min="{{ choice.possible.minimum }}" max="{{ choice.possible.maximum }}" step="1">
+  <p class="count__available" id="count-available"><strong data-available-text>{{ choice.available }} question{{ choice.available|pluriel }} disponible{{ choice.available|pluriel }}</strong><span data-time>, environ {{ choice.minutes }} minute{{ choice.minutes|pluriel }}</span></p>
+  <p class="count__lowered" role="status" data-lowered></p>
+</fieldset>

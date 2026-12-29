@@ -5,6 +5,7 @@ from django import forms
 from django.forms.renderers import TemplatesSetting
 
 from apps.core.models import BlockedWord, SiteSettings
+from apps.core.question_count import DEFAULT_COUNT, CountChoice, CountLimits
 from apps.core.school_domains import PUBLIC_SERVICES
 from apps.core.selectors import list_blocked_words
 
@@ -21,6 +22,38 @@ class HttpsURLField(forms.URLField):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(assume_scheme="https", **kwargs)
+
+
+class QuestionCountField(forms.IntegerField):
+    """Any whole number within the limits of the site."""
+
+    def __init__(self, limits: CountLimits, **kwargs: Any) -> None:
+        refusal = dict.fromkeys(("required", "invalid", "max_value", "min_value"), limits.sentence)
+        super().__init__(
+            label="Nombre de questions",
+            initial=DEFAULT_COUNT,
+            min_value=1,
+            max_value=limits.maximum,
+            error_messages=refusal,
+            **kwargs,
+        )
+        self.limits = limits
+
+
+def draw_count(form: forms.Form, name: str, *, available: int, seconds: int) -> CountChoice:
+    """The control for a form that is not sent yet, or that was refused."""
+    field = form.fields[name]
+    assert isinstance(field, QuestionCountField)  # noqa: S101 - for the types only
+    value = form[name].value()
+    errors = form.errors.get(name)
+    return CountChoice(
+        name=name,
+        value="" if value is None else str(value),
+        limits=field.limits,
+        available=available,
+        seconds=seconds,
+        error=str(errors[0]) if errors else "",
+    )
 
 
 class SectionForm(forms.ModelForm):
@@ -107,6 +140,28 @@ class GameSettingsForm(SectionForm):
         return words
 
 
+class QuestionCountForm(SectionForm):
+    title = "Nombre de questions"
+    summary = "Minimum et maximum pour l'entraînement, les quiz et les parties."
+    for_owner_only = (
+        "practice_min_questions",
+        "practice_max_questions",
+        "game_min_questions",
+        "game_max_questions",
+        "quiz_max_questions",
+    )
+
+    class Meta:
+        model = SiteSettings
+        fields = (
+            "practice_min_questions",
+            "practice_max_questions",
+            "game_min_questions",
+            "game_max_questions",
+            "quiz_max_questions",
+        )
+
+
 class CommunityForm(SectionForm):
     title = "Comptes et communauté"
     summary = "Inscriptions, publications, limites, sites autorisés et règles."
@@ -181,4 +236,5 @@ SECTIONS: dict[str, type[SectionForm]] = {
     "jeu": GameSettingsForm,
     "communaute": CommunityForm,
     "parties": HostsForm,
+    "questions": QuestionCountForm,
 }

@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from django.db import IntegrityError, transaction
+from django.http import QueryDict
 from django.test import Client
 
 from apps.accounts.models import User
@@ -22,6 +23,7 @@ from apps.games.forms import LaunchForm
 from apps.games.models import Game, Player
 from apps.games.selectors import awards_of, personal_state, public_state
 from apps.games.services import hosting
+from apps.questions.domain.drawing import Candidate
 from tests.factories import add_player, make_game
 from tests.test_game_services import TEXT, answer, command
 
@@ -41,12 +43,20 @@ def longest_run(kinds: list[str]) -> int:
 
 def test_ten_questions_are_drawn_from_every_kind() -> None:
     kinds = ["qcm"] * 20 + ["texte"] * 5 + ["ordre"] * 2
-    places = choose_places(kinds, 10, Random(1).shuffle)
+    quiz = [Candidate(9, "A1", 1, kind) for kind in kinds]
+    places = choose_places(quiz, 10, Random(1).shuffle)
     assert len(set(places)) == 10
     assert places == sorted(places)
     assert Counter(kinds[place] for place in places) == {"qcm": 4, "texte": 4, "ordre": 2}
-    assert choose_places(kinds, 0, Random(1).shuffle) == list(range(27))
-    assert choose_places(["qcm"] * 3, 10, Random(1).shuffle) == [0, 1, 2]
+    assert choose_places(quiz, 0, Random(1).shuffle) == list(range(27))
+    assert choose_places(quiz[:3], 10, Random(1).shuffle) == [0, 1, 2]
+
+
+def test_the_number_is_shared_between_levels_and_topics() -> None:
+    quiz = [Candidate(0, "A1", 1, "qcm")] * 20 + [Candidate(0, "A1", 2, "qcm")] * 4
+    quiz += [Candidate(0, "B1", 3, "qcm")] * 6
+    drawn = choose_places(quiz, 12, Random(1).shuffle)
+    assert Counter(quiz[place].topic for place in drawn) == {1: 3, 2: 3, 3: 6}
 
 
 def test_a_kind_never_comes_more_than_three_times_in_a_row() -> None:
@@ -282,7 +292,8 @@ def test_assessment_keeps_the_answers_until_the_end(teacher: User) -> None:
 
 @pytest.mark.django_db
 def test_launch_form_ignores_the_options_of_other_modes(teacher: User) -> None:
-    form = LaunchForm({"mode": "precision", "team_count": 3, "is_shuffled": "on"}, teacher=teacher)  # type: ignore[arg-type]
+    data = QueryDict("mode=precision&team_count=3&is_shuffled=on&question_count=10")
+    form = LaunchForm(data, teacher=teacher, available=40)
     assert form.is_valid()
     assert form.cleaned_data == {
         "mode": Mode.PRECISION,
@@ -300,7 +311,7 @@ def test_a_long_quiz_is_cut_to_ten_questions(teacher: User, teacher_client: Clie
     launch = f"/quiz/{quiz.pk}/lancer/"
     teacher_client.post(launch, {"mode": "classique"})
     assert Game.objects.latest("pk").questions.count() == 10
-    teacher_client.post(launch, {"mode": "evaluation", "question_count": 0, "is_shuffled": "on"})
+    teacher_client.post(launch, {"mode": "evaluation", "whole_quiz": "on", "is_shuffled": "on"})
     game = Game.objects.latest("pk")
     assert (game.mode, game.questions.count()) == ("evaluation", 12)
 

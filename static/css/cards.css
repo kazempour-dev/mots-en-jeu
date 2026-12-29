@@ -56,13 +56,6 @@ a.tile:focus-visible { outline: none; }
 .cover--5 { --back: var(--yellow); --shape: var(--paper); --words: var(--petrol-deep); --mark: var(--petrol); --on-mark: #fff; }
 
 /* How many questions */
-.numbers { display: flex; gap: var(--space-2); max-width: 30rem; }
-.number { position: relative; flex: 1; cursor: pointer; }
-.number input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.number span { display: grid; place-items: center; min-height: 3.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 1.6rem; font-weight: 800; }
-.number input:checked + span { border-color: var(--petrol); background: var(--petrol); color: #fff; box-shadow: 0 0 0 2px var(--petrol); }
-.number input:checked + span::before { content: "✓"; content: "✓" / ""; position: absolute; top: 0.25rem; right: 0.5rem; font-size: 1rem; }
-.number input:focus-visible + span { outline: 3px solid var(--petrol); outline-offset: 5px; }
 
 /* The main button stays in view */
 .go { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-3); border-top: 1px solid var(--rule); background: var(--paper); /* No line of the cards shows below on screens with fractional pixels. */ box-shadow: 0 1rem 0 var(--paper); }

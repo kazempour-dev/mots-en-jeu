@@ -11,10 +11,19 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from apps.core.forms import draw_count
+from apps.core.question_count import PRACTICE_SECONDS, describe_lowering
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt, take_turn
+from apps.core.selectors import practice_limits
 from apps.practice.domain.run import Run, read_answer
-from apps.practice.forms import COUNTS, StartForm
-from apps.practice.selectors import describe_result, draw_questions, find_question, results_by_topic
+from apps.practice.forms import StartForm
+from apps.practice.selectors import (
+    count_questions,
+    describe_result,
+    draw_questions,
+    find_question,
+    results_by_topic,
+)
 from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
@@ -44,20 +53,26 @@ def choose(request: HttpRequest) -> HttpResponse:
     if form.is_valid():
         count = form.cleaned_data["count"]
         topic = form.cleaned_data["topic"]
-        questions = draw_questions(level, [topic] if topic else form.cleaned_data["mix"], count)
-        if questions:
+        topics = [topic] if topic else form.cleaned_data["mix"]
+        questions = draw_questions(level, topics, count)
+        limits = practice_limits()
+        if limits.refuses(count, count_questions(level, topics)):
+            form.add_error("count", limits.sentence)
+        elif questions:
             if len(questions) < count:
-                messages.info(request, _shortage(len(questions)))
+                messages.info(request, describe_lowering(len(questions)))
             return _start(request, Run(level=level, questions=questions))
     groups = list_topic_tiles([level])
+    total = sum(tile.count for _, tiles in groups for tile in tiles)
+    chosen = _chosen_topic(form, groups)
+    available = next((t.count for _, tiles in groups for t in tiles if t.pk == chosen), total)
     context = {
         "form": form,
         "level": next(card for card in LEVEL_CARDS if card.level == level),
         "groups": groups,
-        "total": sum(tile.count for _, tiles in groups for tile in tiles),
-        "chosen": _chosen_topic(form, groups),
-        "counts": COUNTS,
-        "count": str(form["count"].value()),
+        "total": total,
+        "chosen": chosen,
+        "choice": draw_count(form, "count", available=available, seconds=PRACTICE_SECONDS),
     }
     return render(request, "practice/choose.html", context)
 
@@ -115,6 +130,20 @@ def go_on(request: HttpRequest) -> HttpResponse:
 
 
 @login_not_required
+@require_POST
+def finish(request: HttpRequest) -> HttpResponse:
+    """« Terminer maintenant »: a result for the questions already answered."""
+    run = _load(request)
+    if run is None:
+        return _expired(request)
+    if not run.qualities:
+        return redirect("practice:question")
+    run.stop()
+    _save(request, run)
+    return redirect("practice:summary")
+
+
+@login_not_required
 @require_safe
 def summary(request: HttpRequest) -> HttpResponse:
     run = _load(request)
@@ -169,12 +198,6 @@ def _chosen_topic(form: StartForm, groups: list[tuple[str, list[TopicTile]]]) ->
     """An old link may name a topic that has nothing left: « Tous les thèmes » is then chosen."""
     value = str(form["topic"].value() or "")
     return next((t.pk for _, tiles in groups for t in tiles if str(t.pk) == value), None)
-
-
-def _shortage(count: int) -> str:
-    if count == 1:
-        return "Il n'y a qu'une question sur ce thème pour le moment."
-    return f"Il n'y a que {count} questions sur ce thème pour le moment."
 
 
 def _start(request: HttpRequest, run: Run) -> HttpResponse:

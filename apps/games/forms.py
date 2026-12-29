@@ -6,11 +6,11 @@ from django.http import QueryDict
 from apps.accounts.models import User
 from apps.classrooms.models import Classroom
 from apps.classrooms.selectors import classrooms_taught_by
+from apps.core.forms import QuestionCountField
+from apps.core.question_count import DEFAULT_COUNT
+from apps.core.selectors import game_limits
 from apps.games.domain.modes import Mode
 from apps.games.models import MAX_TEAMS, MIN_TEAMS, Game, GameReport
-
-QUESTION_COUNTS = (5, 10, 15, 20)
-DEFAULT_COUNT = 10
 
 
 class GameClassroomForm(forms.Form):
@@ -46,19 +46,16 @@ class LaunchForm(GameClassroomForm):
         help_text="Pour le mode Évaluation.",
         required=False,
     )
-    question_count = forms.TypedChoiceField(
-        label="Nombre de questions",
-        help_text="Si le quiz en contient plus, le site en tire au hasard, de types variés.",
-        coerce=int,
-        required=False,
-        empty_value=DEFAULT_COUNT,  # type: ignore[arg-type]
-        initial=DEFAULT_COUNT,
-        choices=[*((count, str(count)) for count in QUESTION_COUNTS), (0, "Tout le quiz")],
-    )
-    field_order = ("mode", "team_count", "is_shuffled", "question_count", "classroom")
+    whole_quiz = forms.BooleanField(label="Tout le quiz", required=False)
+    field_order = ("mode", "team_count", "is_shuffled", "question_count", "whole_quiz", "classroom")
 
-    def __init__(self, data: QueryDict | None, *, teacher: User) -> None:
+    def __init__(self, data: QueryDict | None, *, teacher: User, available: int) -> None:
         super().__init__(data, teacher=teacher)
+        self.available = available
+        # Nothing to type when the whole quiz is played, or on a page opened before the change.
+        is_needed = bool(data and "question_count" in data and not data.get("whole_quiz"))
+        self.fields["question_count"] = QuestionCountField(game_limits(), required=is_needed)
+        self.order_fields(self.field_order)
         if not teacher.is_teacher:
             for name in ("classroom", "is_shuffled"):
                 del self.fields[name]
@@ -72,7 +69,20 @@ class LaunchForm(GameClassroomForm):
             data["team_count"] = 0
         if data.get("mode") != Mode.EVALUATION:
             data["is_shuffled"] = False
+        self._check_count(data)
         return data
+
+    def _check_count(self, data: dict[str, Any]) -> None:
+        limits = game_limits()
+        if data.pop("whole_quiz", False):
+            self.errors.pop("question_count", None)
+            data["question_count"] = limits.lower(self.available, self.available)
+        elif "question_count" not in self.errors:
+            count = data.get("question_count") or DEFAULT_COUNT
+            if limits.refuses(count, self.available):
+                self.add_error("question_count", limits.sentence)
+            else:
+                data["question_count"] = limits.lower(count, self.available)
 
 
 class GameReportForm(forms.ModelForm):

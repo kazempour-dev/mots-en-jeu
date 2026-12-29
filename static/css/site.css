@@ -247,6 +247,19 @@ audio { max-width: 100%; }
 .checklist legend { font-weight: 600; }
 .checklist label { display: flex; align-items: center; gap: var(--space-2); }
 
+/* The number of questions: question-count.js adds the buttons and the slider. */
+.count { max-width: 26rem; }
+.count__row { display: flex; align-items: stretch; gap: var(--space-2); }
+.count__step { flex: none; width: 4rem; min-height: 3.8rem; border: 2px solid var(--petrol); border-radius: var(--radius); background: var(--card); color: var(--petrol); font: 700 2rem/1 var(--font); cursor: pointer; touch-action: manipulation; }
+.count__step:hover { background: var(--petrol-soft); }
+.count__step[aria-disabled="true"], .count__step:disabled { border-color: var(--rule); color: var(--border); cursor: default; }
+.count input.count__number { flex: 1; width: 100%; min-width: 0; min-height: 3.8rem; font-size: 1.9rem; font-weight: 800; text-align: center; appearance: textfield; }
+.count__number::-webkit-inner-spin-button, .count__number::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.count input.count__slider { width: 100%; min-height: 2.75rem; margin: var(--space-1) 0 0; padding: 0; accent-color: var(--petrol); cursor: pointer; }
+:root:not([data-motion]) :is(.count__step, .count__slider) { display: none; } /* Without scripts. */
+.count p { margin: var(--space-1) 0 0; }
+.count__lowered:not(:empty) { padding: var(--space-2); border-radius: var(--radius-s); background: var(--yellow-soft); }
+
 /* Tables of the reports */
 .table { overflow-x: auto; margin-bottom: var(--space-4); }
 table { width: 100%; border-collapse: collapse; }

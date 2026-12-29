@@ -1,13 +1,14 @@
+import random
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
-from itertools import zip_longest
 
 from django.db.models import QuerySet
 
 from apps.core import praise
 from apps.practice.domain.run import Run
+from apps.questions.domain.drawing import balanced_mix
 from apps.questions.models import Question, Topic
-from apps.questions.selectors import practice_questions, questions_with_content
+from apps.questions.selectors import list_candidates, practice_questions, questions_with_content
 
 
 def practice_topics(level: str) -> QuerySet[Topic]:
@@ -20,16 +21,14 @@ def find_topic(name: str, level: str) -> Topic | None:
     return practice_topics(level).filter(name=name).first()
 
 
+def count_questions(level: str, topics: Collection[Topic]) -> int:
+    return len(list_candidates([level], [topic.pk for topic in topics]))
+
+
 def draw_questions(level: str, topics: Collection[Topic], count: int) -> list[int]:
-    """Without a topic, all of them. Several topics share the questions."""
-    questions = practice_questions().filter(level=level).order_by("?")
-    if not topics:
-        return list(questions.values_list("pk", flat=True)[:count])
-    drawn = [
-        list(questions.filter(topic=topic).values_list("pk", flat=True)[:count]) for topic in topics
-    ]
-    turns = zip_longest(*drawn)
-    return [pk for turn in turns for pk in turn if pk is not None][:count]
+    """Without a topic, all of them. They share the questions fairly, and so do the types."""
+    candidates = list_candidates([level], [topic.pk for topic in topics])
+    return balanced_mix(candidates, count, random.shuffle)
 
 
 @dataclass(frozen=True)

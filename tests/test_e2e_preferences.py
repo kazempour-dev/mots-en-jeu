@@ -41,7 +41,7 @@ def bank(transactional_db: None, teacher: User) -> None:
 def practise(page: Page, topic: str, choice: str) -> None:
     page.goto("/entrainement/?niveau=A1")
     page.get_by_role("radio", name=topic).check()
-    page.locator('[name="count"][value="5"]').check()
+    page.get_by_label("Nombre de questions", exact=True).fill("5")
     page.get_by_role("button", name="Commencer").click()
     for _ in range(5):
         page.get_by_role("button", name=choice).click()
@@ -81,7 +81,7 @@ def test_yes_helps_then_everything_is_erased(context: BrowserContext, bank: None
     check_page(page, "pour-toi")
     page.get_by_role("link", name="Reprendre : A1 · Nourriture").click()
     expect(page.get_by_role("radio", name="Nourriture")).to_be_checked()
-    expect(page.locator('[name="count"][value="5"]')).to_be_checked()
+    expect(page.get_by_label("Nombre de questions", exact=True)).to_have_value("5")
     page.goto("/entrainement/")
     page.get_by_role("button", name="Un mélange pour toi").click()
     expect(page.get_by_text("Question 1 sur 10")).to_be_visible()
@@ -148,3 +148,60 @@ def test_a_lesson_leads_to_its_practice(context: BrowserContext, bank: None) -> 
     check_page(page, "lecon")
     page.get_by_role("link", name="S'entraîner : Articles").click()
     expect(page.get_by_role("radio", name="Articles")).to_be_checked()
+
+
+def test_any_number_of_questions(context: BrowserContext, bank: None) -> None:
+    page = context.new_page()
+    page.goto("/entrainement/?niveau=A1")
+    number = page.get_by_label("Nombre de questions", exact=True)
+    expect(number).to_have_value("10")
+    expect(page.get_by_text("10 questions disponibles, environ 3 minutes")).to_be_visible()
+    check_page(page, "nombre-de-questions")
+    page.get_by_role("button", name="Une question de moins").click()
+    expect(number).to_have_value("9")
+    page.get_by_role("button", name="Une question de plus").click()
+    expect(number).to_have_value("10")
+    slider = page.get_by_label("Nombre de questions, avec un curseur")
+    slider.focus()
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("ArrowLeft")
+    expect(number).to_have_value("8")
+
+    # A topic with fewer questions lowers the number and says so. The wish comes back.
+    page.get_by_role("radio", name="Articles").check()
+    expect(number).to_have_value("5")
+    expect(page.get_by_text("Nombre réduit à 5")).to_be_visible()
+    page.get_by_role("radio", name="Tous les thèmes").check()
+    expect(number).to_have_value("8")
+    expect(page.get_by_text("Nombre réduit")).to_have_count(0)
+    # Typed: too large, empty, then right.
+    number.fill("500")
+    number.press("Tab")
+    expect(number).to_have_value("10")
+    expect(page.get_by_text("Nombre réduit à 10")).to_be_visible()
+    number.fill("")
+    number.press("Tab")
+    expect(number).to_have_value("1")
+    number.fill("7")
+    page.get_by_role("button", name="Commencer").click()
+    expect(page.get_by_text("Question 1 sur 7")).to_be_visible()
+
+    page.get_by_role("button", name="Choix B").click()
+    check_page(page, "terminer-maintenant")
+    page.get_by_role("button", name="Terminer maintenant").click()
+    expect(page.get_by_role("heading", name="Bilan de ton entraînement")).to_be_visible()
+    expect(page.get_by_text("Tu as tout réussi")).to_be_visible()
+
+
+def test_the_number_without_javascript(browser: Browser, live_site: str, bank: None) -> None:
+    context = browser.new_context(base_url=live_site, java_script_enabled=False)
+    page = context.new_page()
+    page.goto("/entrainement/?niveau=A1")
+    expect(page.get_by_role("button", name="Une question de plus")).to_have_count(0)
+    page.get_by_label("Nombre de questions", exact=True).fill("0")
+    page.get_by_role("button", name="Commencer").click()
+    expect(page.get_by_text("Le nombre de questions doit être")).to_be_visible()
+    page.get_by_label("Nombre de questions", exact=True).fill("3")
+    page.get_by_role("button", name="Commencer").click()
+    expect(page.get_by_text("Question 1 sur 3")).to_be_visible()
+    context.close()

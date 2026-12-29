@@ -371,6 +371,10 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D166 | The phone shows a place only after the big screen: `ended_at` plus 1.6, 3.2 or 5 seconds, 5.4 for the others. Also without movement: before, such a phone came first. |
 | D167 | Winners are places 1 to 3 with at least one point. The third of three reads « 3e place », because the podium already shows it, but never « sur 3 ». In a team game, the members of the first team who scored. An assessment has no place, only « good » from 80 % or « warm ». |
 | D168 | A sentence of the card must be true for everybody in its group (`core/praise.py`). What the person did well is a separate line, computed from the answers. |
+| D169 | Any whole number of questions, instead of D66 and A58. One rule (`core/question_count.py`), one form field, one control (`components/question_count.html`, `js/question-count.js`). Five limits in the settings, for the owner only: practice 1 to 100, game and automatic quiz from 3, game and quiz up to 100. |
+| D170 | Too small, empty or not a whole number is refused with a sentence. Larger than what is available is lowered and said. A saved quiz of two questions still plays: the minimum is never above what exists. |
+| D171 | The number the person asked for comes back when a larger choice allows it again. Without this, touching a small topic by mistake would lower it for good. |
+| D172 | One drawing for all three (`questions/domain/drawing.py`): levels in turn, then topics, then the type used least. Practice was a pure chance before. |
 
 ### Rate limits (confirmed by the load test)
 

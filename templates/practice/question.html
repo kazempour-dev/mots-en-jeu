@@ -47,4 +47,5 @@
     {% include "practice/_answer.html" with pictures=question.pictures words=run.words %}
   </form>
 {% endif %}
+{% if run.qualities and run.number < run.questions|length %}<form method="post" action="{% url 'practice:finish' %}" class="stop">{% csrf_token %}<button class="button button--quiet">Terminer maintenant</button></form>{% endif %}
 {% endblock %}

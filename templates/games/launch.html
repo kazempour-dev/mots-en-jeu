@@ -11,7 +11,8 @@
   <p>Affichez la page suivante au grand écran. Les élèves entrent avec le code PIN ou le code QR.</p>
   <form method="post" class="form" novalidate>
     {% csrf_token %}
-    {{ form }}
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% if field.name == "question_count" %}{% include "components/question_count.html" %}{% else %}{{ field.as_field_group }}{% endif %}{% endfor %}
     <dl class="modes">
       <div data-mode="classique"><dt>Classique</dt><dd>Chacun pour soi. Répondre vite rapporte plus de points.</dd></div>
       <div data-mode="precision"><dt>Précision</dt><dd>La vitesse ne compte pas. Chacun prend le temps de lire.</dd></div>

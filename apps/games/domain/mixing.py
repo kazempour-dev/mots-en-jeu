@@ -1,28 +1,20 @@
 """Which questions of a quiz are played, and in which order."""
 
-from collections import Counter, defaultdict
-from collections.abc import Callable, Sequence
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import replace
+
+from apps.questions.domain.drawing import Candidate, Shuffle, balanced_mix
 
 MAX_IN_A_ROW = 3
 
-type Shuffle = Callable[[list[int]], None]
 
-
-def choose_places(kinds: Sequence[str], count: int, shuffle: Shuffle) -> list[int]:
-    """Draw `count` places among the questions, taking each kind in turn. 0 keeps them all."""
-    if not count or count >= len(kinds):
-        return list(range(len(kinds)))
-    waiting: dict[str, list[int]] = defaultdict(list)
-    for place, kind in enumerate(kinds):
-        waiting[kind].append(place)
-    for places in waiting.values():
-        shuffle(places)
-    chosen: list[int] = []
-    while len(chosen) < count:
-        for places in waiting.values():
-            if places and len(chosen) < count:
-                chosen.append(places.pop())
-    return sorted(chosen)
+def choose_places(questions: Sequence[Candidate], count: int, shuffle: Shuffle) -> list[int]:
+    """Draw `count` places, fairly among levels, topics and types. 0 keeps them all."""
+    if not count or count >= len(questions):
+        return list(range(len(questions)))
+    places = [replace(question, pk=place) for place, question in enumerate(questions)]
+    return sorted(balanced_mix(places, count, shuffle))
 
 
 def mix_kinds(places: Sequence[int], kinds: Sequence[str]) -> list[int]:

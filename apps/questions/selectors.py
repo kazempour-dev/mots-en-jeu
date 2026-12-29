@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from django.contrib.postgres.aggregates import StringAgg
@@ -7,6 +7,7 @@ from django.db.models import Count, Q, QuerySet
 from apps.accounts.models import User
 from apps.questions.domain.cards import Group, TopicCard, find_card, sorting_key
 from apps.questions.domain.drafts import clean_sentence
+from apps.questions.domain.drawing import Candidate
 from apps.questions.models import (
     Collection,
     ErrorReport,
@@ -102,6 +103,13 @@ class TopicTile:
     count: int
     levels: tuple[str, ...]
     card: TopicCard
+    # The same number, level by level, for « 34 questions disponibles ».
+    counts: tuple[int, ...] = ()
+
+    @property
+    def counts_by_level(self) -> str:
+        pairs = zip(self.levels, self.counts, strict=True)
+        return " ".join(f"{level}:{count}" for level, count in pairs)
 
 
 def list_topic_tiles(levels: Iterable[str]) -> list[tuple[str, list[TopicTile]]]:
@@ -122,10 +130,25 @@ def list_topic_tiles(levels: Iterable[str]) -> list[tuple[str, list[TopicTile]]]
             count=count + (before.count if before else 0),
             levels=(*(before.levels if before else ()), level),
             card=find_card(name),
+            counts=(*(before.counts if before else ()), count),
         )
     tiles = sorted(found.values(), key=lambda tile: sorting_key(tile.name))
     groups = [(group, [tile for tile in tiles if tile.card.group == group]) for group in Group]
     return [(group.value, tiles) for group, tiles in groups if tiles]
+
+
+def list_candidates(levels: Sequence[str], topic_ids: Sequence[int]) -> list[Candidate]:
+    """What practice and an automatic quiz draw from: official questions only, never the community.
+
+    An empty choice means « all ».
+    """
+    questions = practice_questions()
+    if levels:
+        questions = questions.filter(level__in=levels)
+    if topic_ids:
+        questions = questions.filter(topic__in=topic_ids)
+    rows = questions.order_by("pk").values_list("pk", "level", "topic_id", "type")
+    return [Candidate(*row) for row in rows]
 
 
 def questions_with_content() -> QuerySet[Question]:

@@ -10,7 +10,6 @@ from apps.questions.selectors import (
     practice_questions,
     questions_with_content,
 )
-from apps.quizzes.domain.mix import Candidate
 from apps.quizzes.models import Quiz, QuizQuestion
 
 
@@ -64,20 +63,6 @@ def addable_questions(quiz: Quiz) -> QuerySet[Question]:
 def offered_questions(quiz: Quiz) -> QuerySet[Question]:
     """The list where a teacher picks questions. The community has its own space."""
     return addable_questions(quiz).exclude(collection=Collection.COMMUNITY)
-
-
-def mix_candidates(levels: Sequence[str], topic_ids: Sequence[int]) -> list[Candidate]:
-    """What an automatic quiz may use: official questions only, never the community.
-
-    An empty choice means « all ».
-    """
-    questions = practice_questions()
-    if levels:
-        questions = questions.filter(level__in=levels)
-    if topic_ids:
-        questions = questions.filter(topic__in=topic_ids)
-    rows = questions.order_by("pk").values_list("pk", "level", "topic_id", "type")
-    return [Candidate(*row) for row in rows]
 
 
 def draft_questions(question_ids: Sequence[int]) -> list[Question]:

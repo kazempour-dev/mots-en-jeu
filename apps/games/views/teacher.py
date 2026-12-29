@@ -13,8 +13,10 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.errors import BusinessError
+from apps.core.forms import draw_count
 from apps.core.middleware import allow_own_frame
 from apps.core.permissions import current_user, signed_in_required, teacher_required
+from apps.core.question_count import GAME_SECONDS
 from apps.core.ratelimit import RateLimit, take_turn
 from apps.games.domain import sounds
 from apps.games.domain.fun import Reaction
@@ -47,7 +49,9 @@ def game_list(request: HttpRequest) -> HttpResponse:
 def launch(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
     quiz = get_object_or_404(visible_quizzes(user), pk=quiz_id)
-    form = LaunchForm(request.POST if request.method == "POST" else None, teacher=user)
+    questions = [item.question for item in playable_items(quiz)]
+    data = request.POST if request.method == "POST" else None
+    form = LaunchForm(data, teacher=user, available=len(questions))
     if form.is_valid():
         try:
             game = create_game(quiz, teacher=user, **form.cleaned_data)
@@ -55,11 +59,13 @@ def launch(request: HttpRequest, quiz_id: int) -> HttpResponse:
             messages.error(request, str(error))
             return redirect("quizzes:detail", quiz_id)
         return redirect("games:host", game.public_id)
-    questions = [item.question for item in playable_items(quiz)]
     context = {
         "quiz": quiz,
         "form": form,
         "question_count": len(questions),
+        "choice": draw_count(
+            form, "question_count", available=len(questions), seconds=GAME_SECONDS
+        ),
         "skipped_count": quiz.items.count() - len(questions),
         # Answer time only: explanations and rankings depend on the teacher.
         "minutes": -(-sum(question.time_limit for question in questions) // 60),

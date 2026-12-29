@@ -400,8 +400,8 @@ def test_free_practice(
     check_page(page, "entrainement-niveau")
     page.get_by_role("link", name="A1").click()
     check_page(page, "entrainement-choix")
+    expect(page.get_by_text("4 questions disponibles")).to_be_visible()
     page.get_by_role("button", name="Commencer").click()
-    expect(page.get_by_text("Il n'y a que 4 questions")).to_be_visible()
     for number in range(1, 5):
         expect(page.get_by_text(f"Question {number} sur 4")).to_be_visible()
         if page.locator("[data-word-order]").count():

@@ -108,7 +108,7 @@ def test_new_teacher_follows_the_help(
     page.get_by_role("link", name="Nouveau quiz").click()
     page.get_by_role("checkbox", name="A1 Je débute").check()
     page.get_by_role("checkbox", name="Nourriture").check()
-    page.get_by_role("radio", name="5", exact=True).check()
+    page.get_by_label("Nombre de questions", exact=True).fill("5")
     picture(page, "quiz-cartes")
     click("Créer le quiz")
     page.get_by_label("Titre").fill("A1 – Les bases")

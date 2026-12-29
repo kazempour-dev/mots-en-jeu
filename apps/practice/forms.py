@@ -2,11 +2,10 @@ from typing import Any
 
 from django import forms
 
+from apps.core.forms import QuestionCountField
+from apps.core.selectors import practice_limits
 from apps.practice.selectors import practice_topics
 from apps.questions.models import Topic
-
-COUNTS = (5, 10, 20)
-DEFAULT_COUNT = 10
 
 
 class StartForm(forms.Form):
@@ -17,14 +16,9 @@ class StartForm(forms.Form):
     )
     # Several topics: the mix that the browser proposes from the results it keeps.
     mix = forms.ModelMultipleChoiceField(required=False, queryset=Topic.objects.none())
-    count = forms.TypedChoiceField(
-        label="Nombre de questions",
-        coerce=int,
-        choices=[(count, str(count)) for count in COUNTS],
-        initial=DEFAULT_COUNT,
-    )
 
     def __init__(self, *args: Any, level: str, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.fields["count"] = QuestionCountField(practice_limits())
         for name in ("topic", "mix"):
             self.fields[name].queryset = practice_topics(level)  # type: ignore[attr-defined]

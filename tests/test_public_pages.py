@@ -31,6 +31,7 @@ WITHOUT_DESCRIPTION = {
     "core:sitemap",
     "games:play",
     "games:report",
+    "practice:finish",
     "practice:go_on",
     "practice:question",
     "practice:report",

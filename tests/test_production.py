@@ -43,6 +43,7 @@ PUBLIC_VIEWS = {
     "practice:lessons",
     "practice:level_lessons",
     "practice:lesson",
+    "practice:finish",
     "practice:go_on",
     "practice:question",
     "practice:report",

@@ -10,14 +10,23 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.errors import BusinessError
+from apps.core.forms import draw_count
 from apps.core.permissions import current_user, signed_in_required, teacher_required
+from apps.core.question_count import GAME_SECONDS, describe_lowering
 from apps.core.ratelimit import RateLimit, take_turn
+from apps.core.selectors import quiz_limits
 from apps.questions.domain.cards import LEVEL_CARDS
+from apps.questions.domain.drawing import balanced_mix
 from apps.questions.models import Level
-from apps.questions.selectors import list_topic_tiles, playable_questions, search_questions
+from apps.questions.selectors import (
+    list_candidates,
+    list_topic_tiles,
+    playable_questions,
+    search_questions,
+)
 from apps.questions.views import bank
 from apps.quizzes import selectors, services
-from apps.quizzes.domain.mix import MAX_TITLE, QuizDraft, balanced_mix, propose_title
+from apps.quizzes.domain.mix import MAX_TITLE, QuizDraft, propose_title
 from apps.quizzes.forms import AddQuestionsFilterForm, NewQuizForm, QuizForm, ShareForm
 from apps.quizzes.models import Quiz
 
@@ -49,15 +58,17 @@ def new(request: HttpRequest) -> HttpResponse:
     if form.is_valid():
         count, levels = form.cleaned_data["count"], form.cleaned_data["levels"]
         topics = list(form.cleaned_data["topics"])
-        candidates = selectors.mix_candidates(levels, [topic.pk for topic in topics])
+        candidates = list_candidates(levels, [topic.pk for topic in topics])
         questions = balanced_mix(candidates, count, random.shuffle)
         if not questions:
             form.add_error(None, "Il n'y a pas encore de question pour ce choix.")
+        elif quiz_limits().refuses(count, len(candidates)):
+            form.add_error("count", quiz_limits().sentence)
         elif not _may_see_answers(request, len(questions)):
             return render(request, "questions/too_many.html", status=429)
         else:
             if len(questions) < count:
-                messages.info(request, f"Questions disponibles pour ce choix : {len(questions)}.")
+                messages.info(request, describe_lowering(len(questions)))
             used = sorted({candidate.level for candidate in candidates})
             draft = QuizDraft(
                 title=propose_title(used, [topic.name for topic in topics]),
@@ -69,14 +80,24 @@ def new(request: HttpRequest) -> HttpResponse:
             )
             _save_draft(request, draft)
             return redirect("quizzes:review_draft")
+    chosen_levels = form["levels"].value() or []
+    chosen_topics = {str(pk) for pk in form["topics"].value() or []}
+    groups = list_topic_tiles(Level.values)
+    available = sum(
+        count
+        for _, tiles in groups
+        for tile in tiles
+        for level, count in zip(tile.levels, tile.counts, strict=True)
+        if (not chosen_levels or level in chosen_levels)
+        and (not chosen_topics or str(tile.pk) in chosen_topics)
+    )
     context = {
         "form": form,
         "levels": LEVEL_CARDS,
-        "groups": list_topic_tiles(Level.values),
-        "chosen_levels": form["levels"].value() or [],
-        "chosen_topics": {str(pk) for pk in form["topics"].value() or []},
-        "counts": NewQuizForm.COUNTS,
-        "count": str(form["count"].value()),
+        "groups": groups,
+        "chosen_levels": chosen_levels,
+        "chosen_topics": chosen_topics,
+        "choice": draw_count(form, "count", available=available, seconds=GAME_SECONDS),
     }
     return render(request, "quizzes/new.html", context)
 
