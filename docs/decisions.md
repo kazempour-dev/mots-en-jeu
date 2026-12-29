@@ -366,6 +366,11 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D161 | « Un mélange pour toi »: up to five topics of one level, first those with mistakes the last time, then those not seen for 14 days. An accent to review counts as something to review. |
 | D162 | The public lessons are files (`content/lessons/*.toml`), read by `core/lessons.py`. A test refuses any sentence that exists in the question bank. The only structured data are the breadcrumb and the name of the site, as attributes on the visible text: an inline JSON script would add nothing and Google accepts both. No quiz or course mark: Google gives no result for our kind of page, or asks for information we do not have. |
 | D163 | Google calls pages made in number for the search « scaled content abuse », whatever wrote them. So a topic without something useful to explain gets no page, and no page repeats a sentence of another one. |
+| D164 | One rule for movement: `memory.js` writes `data-motion` on the page, from the choice of the person or else from the device. Style sheets and scripts read only that. The media query stays for browsers without JavaScript. |
+| D165 | Why the celebration was not seen: « Reduce Motion » removed every effect, and after a page was loaded again at the end (an iPhone does so after a lock) it never played. Now it is stored as played only when it was really shown. |
+| D166 | The phone shows a place only after the big screen: `ended_at` plus 1.6, 3.2 or 5 seconds, 5.4 for the others. Also without movement: before, such a phone came first. |
+| D167 | Winners are places 1 to 3 with at least one point. The third of three reads « 3e place », because the podium already shows it, but never « sur 3 ». In a team game, the members of the first team who scored. An assessment has no place, only « good » from 80 % or « warm ». |
+| D168 | A sentence of the card must be true for everybody in its group (`core/praise.py`). What the person did well is a separate line, computed from the answers. |
 
 ### Rate limits (confirmed by the load test)
 

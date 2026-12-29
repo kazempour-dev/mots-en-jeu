@@ -62,8 +62,48 @@
 @keyframes fall { from { opacity: 1; transform: translate(0, -5vh); } 85% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), 108vh) rotate(var(--r)); } }
 .play .confetti i:nth-child(3n + 1) { background: var(--petrol); } .play .confetti i:nth-child(3n + 2) { background: var(--coral); }
 
+/* The card at the end of a game and of a practice. Its drawing depends on `data-group`. */
+.feast { position: relative; isolation: isolate; display: grid; justify-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-3); overflow: hidden; border-radius: var(--radius); background: var(--card); color: var(--ink); text-align: center; }
+.page .feast { border: 1px solid var(--rule); }
+.feast p { margin: 0 0 var(--space-1); }
+.feast__art { position: relative; }
+.feast__art svg { display: none; width: auto; height: 8.5rem; }
+.feast[data-group="winner"] .feast__winner, .feast[data-group="good"] .feast__good, .feast[data-group="warm"] .feast__warm { display: block; }
+.feast__art::before { content: ""; position: absolute; z-index: -1; top: 50%; left: 50%; width: 44rem; height: 44rem; margin: -22rem 0 0 -22rem; border-radius: 50%; }
+.feast[data-group="winner"] .feast__art::before { background: repeating-conic-gradient(var(--yellow-soft) 0deg 12deg, transparent 12deg 24deg); }
+.feast[data-group="good"] .feast__art::before { background: radial-gradient(circle, var(--yellow-soft) 0 6rem, transparent 6.1rem); }
+.feast[data-group="warm"] .feast__art::before { background: radial-gradient(circle, var(--petrol-soft) 0 6rem, transparent 6.1rem); }
+.feast .ribbon { fill: var(--petrol); } .feast .ribbon--light { fill: var(--petrol-line); }
+.feast .metal { fill: #e5a80f; } .feast .metal--light { fill: var(--yellow); }
+.feast[data-rank="2"] .metal { fill: #8d99a6; } .feast[data-rank="2"] .metal--light { fill: #d5dce3; }
+.feast[data-rank="3"] .metal { fill: #b8674a; } .feast[data-rank="3"] .metal--light { fill: var(--coral); }
+.feast__number { fill: #1f1b2e; font: 800 48px var(--font); text-anchor: middle; }
+.feast .star { fill: var(--yellow); stroke: #e5a80f; stroke-width: 4; stroke-linejoin: round; } .feast .star--small { fill: var(--coral); stroke: none; }
+.feast .tick { fill: none; stroke: #1f1b2e; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.feast .leaf { fill: var(--good); } .feast :is(.stem, .vein, .ground) { fill: none; stroke: var(--good); stroke-width: 6; stroke-linecap: round; }
+.feast .vein { stroke: var(--good-soft); stroke-width: 3; } .feast .ground { stroke: var(--coral); stroke-width: 8; }
+.feast__title { font-size: 1.9rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.feast__score { font-weight: 600; overflow-wrap: anywhere; }
+.feast__sentence { font-size: 1.2rem; }
+.feast__fact { font-weight: 700; }
+.live .feast__motion, .feast__motion { margin-top: var(--space-2); border-color: var(--petrol); background: transparent; color: var(--petrol); }
+
+/* Only while the celebration lasts. The turn ends on the same picture as it began. */
+.feast.is-playing svg { animation: feast-pop 700ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.feast.is-playing[data-group="winner"] svg { animation: feast-pop 800ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards, sway 2000ms 1000ms ease-in-out 4; }
+.feast.is-playing[data-group="winner"] .feast__art::before { animation: turn 9000ms linear; }
+.feast.is-playing .star--small { transform-box: fill-box; transform-origin: center; animation: twinkle 1100ms 700ms ease-in-out 4; }
+.feast.is-playing[data-group="warm"] svg { transform-origin: 50% 100%; animation: grow 1400ms ease-out backwards; }
+.feast.is-playing .feast__text > * { animation: rise 420ms 500ms ease-out backwards; }
+.feast.is-playing .feast__text > :nth-child(n + 3) { animation-delay: 1000ms; }
+.feast.is-playing .feast__text > :nth-child(n + 4) { animation-delay: 1500ms; }
+@keyframes feast-pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes sway { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes turn { to { transform: rotate(48deg); } }
+@keyframes twinkle { 50% { transform: scale(0.6) rotate(20deg); } }
+@keyframes grow { from { transform: scale(0.4); } }
+
 /* Practice */
-.is-good li { animation: pop 320ms ease-out backwards; } .is-good li:nth-child(2) { animation-delay: 90ms; } .is-good li:nth-child(3) { animation-delay: 180ms; }
 .page--question { max-width: 46rem; padding-top: var(--space-3); }
 .levels .button { min-width: 6.5rem; padding-block: 1rem; font-size: 1.8rem; font-weight: 800; text-align: center; }
 .page--question .solution { border: 1px solid var(--rule); }

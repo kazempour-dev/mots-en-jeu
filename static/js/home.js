@@ -1,6 +1,7 @@
 // The home page: the sky of letters, the sample questions and the button that stops both.
 
 import { isCalm } from "./live/effects.js";
+import { connectMotion } from "./motion.js";
 import { Sky } from "./sky.js";
 
 const THINK = 2600;
@@ -8,7 +9,7 @@ const READ = 2800;
 
 const cards = [...document.querySelectorAll(".demo__card")];
 const button = document.querySelector("#motion");
-const sky = new Sky(document.querySelector("#sky"), ".welcome h1, .welcome .pin-form, .demo, #motion");
+new Sky(document.querySelector("#sky"), ".welcome h1, .welcome .pin-form, .demo, #motion");
 
 let shown = 0;
 let timer = 0;
@@ -23,7 +24,7 @@ function show(index, isAnswered) {
 
 function play() {
   clearTimeout(timer);
-  if (isCalm() || sky.isPaused || document.hidden) return;
+  if (isCalm() || document.hidden) return;
   const isAnswered = cards[shown].classList.contains("is-answered");
   timer = setTimeout(
     () => {
@@ -35,16 +36,10 @@ function play() {
   );
 }
 
-button.addEventListener("click", () => {
-  sky.pause(!sky.isPaused);
-  button.textContent = sky.isPaused ? "Relancer les animations" : "Arrêter les animations";
-  play();
-});
+connectMotion(button);
+document.addEventListener("motionchange", play);
 document.addEventListener("visibilitychange", play);
-if (!isCalm()) {
-  button.hidden = false;
-  play();
-}
+play();
 
 // Sections below the screen appear gently, once. Without this script they are simply there.
 if (!isCalm() && "IntersectionObserver" in window) {

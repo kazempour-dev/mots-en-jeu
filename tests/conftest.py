@@ -10,7 +10,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.test import Client
 from django.utils import timezone
-from playwright.sync_api import Browser, sync_playwright
+from playwright.sync_api import Browser, Playwright, sync_playwright
 from pytest_django import Settings
 
 from apps.accounts.models import TWO_STEPS_PASSED, Role, User
@@ -106,11 +106,24 @@ def teacher_client(teacher: User) -> Client:
 
 
 @pytest.fixture(scope="session")
-def browser() -> Iterator[Browser]:
+def playwright() -> Iterator[Playwright]:
     with sync_playwright() as playwright:
-        instance = playwright.chromium.launch()
-        yield instance
-        instance.close()
+        yield playwright
+
+
+@pytest.fixture(scope="session")
+def browser(playwright: Playwright) -> Iterator[Browser]:
+    instance = playwright.chromium.launch()
+    yield instance
+    instance.close()
+
+
+@pytest.fixture(scope="session")
+def webkit(playwright: Playwright) -> Iterator[Browser]:
+    """The engine of Safari, so of every browser on an iPhone."""
+    instance = playwright.webkit.launch()
+    yield instance
+    instance.close()
 
 
 async def _application(scope: Any, receive: Any, send: Any) -> None:

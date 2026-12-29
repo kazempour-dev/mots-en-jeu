@@ -3,10 +3,11 @@ from datetime import datetime
 from fractions import Fraction
 from typing import Any
 
-from django.db.models import Avg, Count, F, Q, QuerySet, Sum
+from django.db.models import Avg, Count, F, Max, Q, QuerySet, Sum
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.core import praise
 from apps.games.domain import feedback
 from apps.games.domain.awards import MIN_STREAK, Award, Record, give_awards, to_percent
 from apps.games.domain.fun import colour_of, streak
@@ -87,6 +88,9 @@ def public_state(game_id: int) -> dict[str, Any]:
         data["goal"] = class_goal(game_id)
         if is_over:
             data["awards"] = _describe_awards(game)
+    if state is State.FINISHED and game.finished_at:
+        # The phones wait for the podium of the big screen, counted from this moment.
+        data["ended_at"] = to_milliseconds(game.finished_at)
     if game.team_count and state in (State.LEADERBOARD, State.FINISHED):
         data["teams"] = ranked_teams(game_id)
     return data
@@ -213,6 +217,21 @@ def _personal_places(game: Game, players: list[Player]) -> dict[int, dict[str, A
     return places
 
 
+def _podium_places(game: Game, players: list[Player]) -> dict[int, int]:
+    """The place that the big screen shows: the first three players, or the first team.
+
+    The third of three players reads it too, because everybody sees it on the podium.
+    """
+    if not game.is_competitive:
+        return {}
+    if game.team_count:
+        best = Team.objects.filter(game=game).aggregate(best=Max("score"))["best"]
+        return {one.pk: 1 for one in players if one.score and one.team and one.team.score == best}
+    scores = sorted(active_players(game.pk).values_list("score", flat=True))
+    ranks = {one.pk: len(scores) - bisect_right(scores, one.score) + 1 for one in players}
+    return {pk: rank for pk, rank in ranks.items() if rank <= PODIUM_SIZE}
+
+
 def _personal_reviews(game: Game, players: list[Player]) -> dict[int, dict[str, Any]]:
     rows_of: dict[int, list[Participation]] = {player.pk: [] for player in players}
     rows = (
@@ -231,9 +250,44 @@ def _personal_reviews(game: Game, players: list[Player]) -> dict[int, dict[str, 
     can_practise = set(
         practice_questions().filter(topic__in=topics).order_by().values_list("level", "topic")
     )
+    levels = set(practice_questions().order_by().values_list("level", flat=True).distinct())
+    places = _podium_places(game, players)
     return {
-        player_id: _review(game, rows_of[player_id], played_of[player_id], weak, can_practise)
-        for player_id, weak in weak_of.items()
+        player.pk: {
+            **_review(
+                game, rows_of[player.pk], played_of[player.pk], weak_of[player.pk], can_practise
+            ),
+            "celebration": _celebration(
+                player, played_of[player.pk], weak_of[player.pk], levels, places.get(player.pk)
+            ),
+        }
+        for player in players
+    }
+
+
+def _celebration(
+    player: Player,
+    played: list[feedback.Played],
+    weak: list[feedback.Played],
+    levels: set[str],
+    place: int | None,
+) -> dict[str, Any]:
+    group = praise.choose_group(
+        right=sum(item.quality == 1 for item in played),
+        played=len(played),
+        place=place,
+        score=player.score,
+    )
+    hardest = max((item.level for item in played), default="")
+    return {
+        "group": group.value,
+        "sentence": praise.choose_sentence(group, player.pk),
+        "next": praise.next_step(
+            group,
+            topic=weak[0].topic if weak else "",
+            harder_level=praise.harder_level(hardest, levels),
+        ),
+        **({"place": place} if group == praise.Group.WINNER else {}),
     }
 
 

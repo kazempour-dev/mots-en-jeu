@@ -16,7 +16,7 @@ from tests.test_e2e_live import join
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 
-STOP, GO = "Arrêter les animations", "Relancer les animations"
+STOP, GO = "Arrêter les animations", "Activer les animations"
 # A checksum of the picture is enough to see that something moved.
 PIXELS = "document.querySelector('#sky').toDataURL()"
 
@@ -54,7 +54,7 @@ def test_home_moves_and_one_button_stops_everything(page: Page) -> None:
     assert is_moving(page)
     expect(page.locator(".demo__card.is-answered")).to_be_visible(timeout=5000)
     page.get_by_role("button", name=STOP).click()
-    expect_sky(page, "stopped")
+    expect_sky(page, "still")
     assert not is_moving(page)
     shown = page.locator(".demo__card.is-shown").inner_text()
     page.wait_for_timeout(3500)

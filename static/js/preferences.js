@@ -1,4 +1,6 @@
 // « Mes préférences »: see, switch off and erase what this browser remembers.
+import { connectMotion } from "./motion.js";
+
 const { memory } = window;
 const page = document.querySelector("#preferences");
 const status = document.querySelector("#preferences-status");
@@ -39,6 +41,17 @@ function draw() {
     }),
   );
 }
+
+function describeMotion() {
+  const isMoving = document.documentElement.dataset.motion === "full";
+  page.querySelector("#motion-now").textContent = memory.motion()
+    ? `Ton choix : ${isMoving ? "avec" : "sans"} animations.`
+    : `Comme ton appareil : ${isMoving ? "avec" : "sans"} animations.`;
+}
+
+document.addEventListener("motionchange", describeMotion);
+describeMotion();
+connectMotion(page.querySelector("#motion"));
 
 function say(text) {
   status.textContent = text;

@@ -1,6 +1,7 @@
 // Small effects of the show. They never delay an answer and never change a score.
 
-export const isCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// One rule for scripts and style sheets, see memory.js.
+export const isCalm = () => document.documentElement.dataset.motion === "calm";
 
 // The final value is written at once for people who prefer no movement.
 export function countUp(element, { from = 0, to, delay = 0, write }) {
@@ -16,7 +17,7 @@ export function countUp(element, { from = 0, to, delay = 0, write }) {
 }
 
 export function throwConfetti(count, delay) {
-  if (isCalm()) return;
+  if (isCalm()) return null;
   const box = document.createElement("div");
   box.className = "confetti";
   box.setAttribute("aria-hidden", "true");
@@ -31,6 +32,7 @@ export function throwConfetti(count, delay) {
   }
   document.body.append(box);
   setTimeout(() => box.remove(), delay + 6000);
+  return box;
 }
 
 const MAX_FLYING = 14;

@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt, take_turn
 from apps.practice.domain.run import Run, read_answer
 from apps.practice.forms import COUNTS, StartForm
-from apps.practice.selectors import draw_questions, find_question, results_by_topic
+from apps.practice.selectors import describe_result, draw_questions, find_question, results_by_topic
 from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
@@ -122,14 +122,14 @@ def summary(request: HttpRequest) -> HttpResponse:
         return _expired(request)
     if not run.is_finished:
         return redirect("practice:question")
+    results = results_by_topic(run.questions, run.qualities)
     context = {
         "run": run,
-        # Four right answers out of five deserve a short celebration.
-        "is_good": bool(run.qualities) and run.qualities.count(1) * 5 >= len(run.qualities) * 4,
+        "card": describe_result(run, results),
         "right": run.qualities.count(1),
         "almost": run.qualities.count(0.5),
         "wrong": run.qualities.count(0),
-        "results": results_by_topic(run.questions, run.qualities),
+        "results": results,
     }
     return render(request, "practice/summary.html", context)
 

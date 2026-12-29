@@ -102,8 +102,4 @@ a.tile:focus-visible { outline: none; }
 /* Only a movement: a fading text would be hard to read on a slow phone. */
 @keyframes arrive { from { transform: translateY(1rem); } }
 @keyframes mark { from { transform: scale(0.4); } }
-@media (prefers-reduced-motion: reduce) {
-  .tile, .tile input:checked + .tile__body::after { animation: none; }
-  .tile__body, .tile__picture img, .cover__words span { transition: none; }
-  .tile:hover .tile__picture img, .tile:hover .cover__words span:last-child, .tile:active .tile__body { transform: none; }
-}
+:root[data-motion="calm"] :is(.tile:hover .tile__picture img, .tile:hover .cover__words span:last-child, .tile:active .tile__body) { transform: none; }

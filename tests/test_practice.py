@@ -89,7 +89,7 @@ class TestJourney:
 
         assert "Question 1 sur 1" in client.post(RETRY, follow=True).text
         assert "Juste" in reply(client, "2")
-        assert "Aucune erreur" in client.post(NEXT, {"number": 1}, follow=True).text
+        assert "Tu as tout réussi" in client.post(NEXT, {"number": 1}, follow=True).text
 
     def test_word_order(self, client: Client, teacher: User) -> None:
         publish(teacher, **ORDER)

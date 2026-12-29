@@ -51,6 +51,18 @@ STORED_ITEMS = (
         "mej-visite", "La date de la dernière visite, pour tout effacer", NINETY_DAYS, BROWSER
     ),
     StoredItem(
+        "mej-mouvement",
+        "Ton choix pour les animations, si tu l'as changé",
+        NINETY_DAYS,
+        BROWSER,
+    ),
+    StoredItem(
+        "mej-fete",
+        "La dernière partie fêtée, pour ne pas rejouer les confettis",
+        "Jusqu'à la fermeture de l'onglet",
+        BROWSER,
+    ),
+    StoredItem(
         "sound-music, sound-effects, sound-muted, sound-attente, sound-question",
         "Les réglages du son du grand écran",
         NINETY_DAYS,

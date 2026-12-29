@@ -4,6 +4,8 @@ from itertools import zip_longest
 
 from django.db.models import QuerySet
 
+from apps.core import praise
+from apps.practice.domain.run import Run
 from apps.questions.models import Question, Topic
 from apps.questions.selectors import practice_questions, questions_with_content
 
@@ -47,6 +49,40 @@ def results_by_topic(questions: Sequence[int], qualities: Sequence[float]) -> li
         if question in topics:
             counts.setdefault(topics[question], [0, 0])[quality < 1] += 1
     return [TopicResult(*topic, right, wrong) for topic, (right, wrong) in counts.items()]
+
+
+def describe_result(run: Run, results: Sequence[TopicResult]) -> dict[str, str] | None:
+    """The card at the end, like the one of a game. A practice has no ranking."""
+    if not run.qualities:
+        return None
+    right, played = run.qualities.count(1), len(run.qualities)
+    group = praise.choose_group(right=right, played=played)
+    levels = set(practice_questions().order_by().values_list("level", flat=True).distinct())
+    weakest = max(results, key=lambda one: one.wrong / (one.right + one.wrong), default=None)
+    is_good = group == praise.Group.GOOD
+    return {
+        "group": group.value,
+        "id": run.mark,
+        "title": "Très beau résultat !" if is_good else "Merci d'avoir joué !",
+        "sentence": praise.choose_sentence(group, sum(map(ord, run.mark))),
+        "fact": _describe_success(right, played, has_almost=0.5 in run.qualities),
+        "next": praise.next_step(
+            group,
+            topic=weakest.name if weakest and weakest.wrong else "",
+            harder_level=praise.harder_level(run.level, levels),
+        ),
+    }
+
+
+def _describe_success(right: int, played: int, *, has_almost: bool) -> str:
+    if right == played:
+        return "Tu as tout réussi !"
+    if right:
+        plural = "s" if right > 1 else ""
+        return f"Tu as trouvé {right} bonne{plural} réponse{plural} sur {played}."
+    if has_almost:
+        return "Tu connais des mots : il reste les accents à revoir."
+    return "Tu as essayé, et c'est comme ça qu'on apprend."
 
 
 def find_question(question_id: int) -> Question | None:

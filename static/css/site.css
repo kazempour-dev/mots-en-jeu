@@ -236,8 +236,10 @@ audio { max-width: 100%; }
   .form--inline { grid-template-columns: 2fr 1fr auto; align-items: end; max-width: 52rem; }
 }
 
+/* memory.js writes `data-motion`: the choice of the person, or the setting of the device. */
+:root[data-motion="calm"] *, :root[data-motion="calm"] *::before, :root[data-motion="calm"] *::after { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  :root:not([data-motion]) *, :root:not([data-motion]) *::before, :root:not([data-motion]) *::after { transition: none !important; animation: none !important; }
 }
 
 .pin-form p.pin-form__error { color: var(--bad); font-weight: 600; }

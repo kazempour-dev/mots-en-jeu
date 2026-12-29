@@ -1,3 +1,4 @@
+import { connectMotion } from "../motion.js";
 import { Sky } from "../sky.js";
 import { Connection } from "./connection.js";
 import { countUp, fly, isCalm, throwConfetti } from "./effects.js";
@@ -168,7 +169,7 @@ function announce(data, isResumed) {
     PODIUM_DELAYS.slice(0, places).forEach((delay, place) => plan(() => sounds.step(place), delay));
     if (places) {
       plan(sounds.fanfare, PODIUM_DELAYS[0] + 350);
-      throwConfetti(40, PODIUM_DELAYS[0] + 200);
+      for (const wave of [200, 2300, 4400]) throwConfetti(40, PODIUM_DELAYS[0] + wave);
     }
     if (awards.length) plan(sounds.streak, AWARDS_DELAY);
     if (goal.is_reached && places) {
@@ -476,12 +477,7 @@ document.querySelector("#copy-link").addEventListener("click", async ({ currentT
   }
 });
 
-const motion = document.querySelector("#motion");
-motion.hidden = !sky.canMove;
-motion.addEventListener("click", () => {
-  sky.pause(!sky.isPaused);
-  motion.textContent = sky.isPaused ? "Relancer les animations" : "Arrêter les animations";
-});
+connectMotion(document.querySelector("#motion"));
 
 const mute = document.querySelector("#mute");
 

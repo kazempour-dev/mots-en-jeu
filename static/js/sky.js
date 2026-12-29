@@ -18,6 +18,7 @@ const isWeak = () =>
   (navigator.hardwareConcurrency ?? 8) <= 2;
 
 const between = (low, high) => low + Math.random() * (high - low);
+const drift = () => ({ vx: between(-9, 9), vy: between(-6, 6) });
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class Sky {
@@ -30,7 +31,7 @@ export class Sky {
   #pointer = null;
   #isWanted = true;
   #isSeen = true;
-  #isPaused = false;
+  #isTooSlow = isWeak();
   #isStill = isCalm() || isWeak();
   #isReady = false;
   #request = 0;
@@ -49,19 +50,6 @@ export class Sky {
     const begin = () => (window.requestIdleCallback ?? setTimeout)(() => this.#begin());
     if (document.readyState === "complete") begin();
     else addEventListener("load", begin, { once: true });
-  }
-
-  get canMove() {
-    return !this.#isStill;
-  }
-
-  get isPaused() {
-    return this.#isPaused;
-  }
-
-  pause(isPaused) {
-    this.#isPaused = isPaused;
-    this.#update();
   }
 
   // The big screen shows the sky in the lobby and on the podium only.
@@ -83,6 +71,12 @@ export class Sky {
       this.#update();
     }).observe(this.#canvas);
     document.addEventListener("visibilitychange", () => this.#update());
+    document.addEventListener("motionchange", () => {
+      this.#isStill = isCalm() || this.#isTooSlow;
+      // The still picture had stopped every letter.
+      if (!this.#isStill) for (const star of this.#stars) Object.assign(star, drift());
+      this.#update();
+    });
     const follow = ({ clientX, clientY }) => {
       const box = this.#canvas.getBoundingClientRect();
       this.#pointer = { x: clientX - box.left, y: clientY - box.top };
@@ -132,8 +126,7 @@ export class Sky {
       next: "",
       x: between(0, this.width),
       y: between(0, this.height),
-      vx: between(-9, 9),
-      vy: between(-6, 6),
+      ...drift(),
       scale: (this.width < 700 ? 0.32 : 0.4) + depth * 0.45,
       light: 0.3 + depth * 0.45,
       seen: 0,
@@ -145,7 +138,7 @@ export class Sky {
 
   #update() {
     if (!this.#isReady) return;
-    const isMoving = this.#isWanted && this.#isSeen && !this.#isPaused && !document.hidden;
+    const isMoving = this.#isWanted && this.#isSeen && !document.hidden;
     cancelAnimationFrame(this.#request);
     this.#canvas.hidden = !this.#isWanted;
     if (this.#isStill && this.#isWanted) this.#drawStill();
@@ -166,7 +159,7 @@ export class Sky {
     // A device that cannot follow keeps a picture instead.
     this.#slow = Math.max(0, this.#slow + (past > 60 ? 1 : -0.5));
     if (this.#slow > 20) {
-      this.#isStill = true;
+      this.#isTooSlow = this.#isStill = true;
       this.#update();
       this.#canvas.dispatchEvent(new Event("still"));
       return;

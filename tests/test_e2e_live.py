@@ -195,7 +195,7 @@ def test_full_game(contexts: list[BrowserContext], teacher: User, quiz: Quiz) ->
     host.get_by_role("button", name="Voir le podium").click()
     see(host, "Bravo à toutes et à tous !")
     see(alice, "Partie terminée")
-    expect(alice.locator('[data-screen="finished"]')).to_contain_text("1re place sur 3")
+    expect(alice.locator('[data-screen="finished"]')).to_contain_text("1re place")
     # Third of three: a progress and a distance, never a last place.
     expect(bob.locator('[data-screen="finished"]')).to_contain_text("pour gagner une place")
     expect(bob.locator('[data-screen="finished"]')).not_to_contain_text("place sur")
@@ -561,7 +561,7 @@ def test_the_show(contexts: list[BrowserContext], teacher: User, transactional_d
     see(host, "Bravo à toutes et à tous !")
     expect(host.locator("#podium .place")).to_have_count(2)
     expect(host.locator("#podium .place").first).to_contain_text("Bob")
-    assert host.locator(".confetti i").count() == 40
+    assert host.locator(".confetti i").count() == 120
 
 
 def test_the_show_without_movement(

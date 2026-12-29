@@ -303,3 +303,34 @@ def test_a_long_quiz_is_cut_to_ten_questions(teacher: User, teacher_client: Clie
     teacher_client.post(launch, {"mode": "evaluation", "question_count": 0, "is_shuffled": "on"})
     game = Game.objects.latest("pk")
     assert (game.mode, game.questions.count()) == ("evaluation", 12)
+
+
+@pytest.mark.django_db
+def test_the_card_at_the_end(teacher: User) -> None:
+    game = make_game(teacher, *[{}] * 5)
+    names = ("Alice", "Bob", "Chloé", "David", "Emma")
+    alice, bob, chloe, david, emma = (add_player(game, name)[0] for name in names)
+    play(game, *[{alice: 2, bob: 2, chloe: 2, david: 2, emma: 1}] * 5)
+    for player, score in ((alice, 50), (bob, 40), (chloe, 30), (david, 20), (emma, 0)):
+        Player.objects.filter(pk=player.pk).update(score=score)
+    assert "ended_at" not in public_state(game.pk)
+    assert "review" not in personal_state(alice.pk, game.state, 5)
+    command(game, Action.NEXT)
+    assert public_state(game.pk)["ended_at"]
+    cards = {
+        player.nickname: personal_state(player.pk, game.state, 5)["celebration"]
+        for player in (alice, bob, chloe, david, emma)
+    }
+    assert [card["group"] for card in cards.values()] == ["winner"] * 3 + ["good", "warm"]
+    assert [card.get("place") for card in cards.values()] == [1, 2, 3, None, None]
+    assert "Articles" in cards["Emma"]["next"]
+    assert "place" not in personal_state(emma.pk, game.state, 5)["celebration"]
+
+
+@pytest.mark.django_db
+def test_nobody_wins_without_a_point(teacher: User) -> None:
+    game = make_game(teacher)
+    alice, _ = add_player(game, "Alice")
+    command(game, Action.END)
+    card = personal_state(alice.pk, game.state, 0)["celebration"]
+    assert card["group"] == "warm"

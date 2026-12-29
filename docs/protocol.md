@@ -99,12 +99,14 @@ A single `state` message replaces separate events for each step. A client that m
 | `solution`: `text`, `correct_choice`, `explanation`, `distribution`, `can_report`, `streak_count` (players with 3 right answers in a row) | `QUESTION_CLOSED` |
 | `leaderboard`: `rank`, `nickname`, `colour` (of the letter, 0 to 7), `score`, `previous_rank`, `previous_score` | `LEADERBOARD` (the top half, 3 to 5 rows), `FINISHED` (3 rows) |
 | `goal`: `percent`, `target`, `is_reached` | `LEADERBOARD`, `FINISHED` |
+| `ended_at`: the phones wait for the podium from this moment | `FINISHED` |
 | `awards`: `title`, `reason`, `winners` (`nickname`, `colour`) | `FINISHED` |
 | `teams`: `rank`, `name`, `score`, `player_count` | `LEADERBOARD`, `FINISHED`, in a team game |
 | `me`: `nickname`, `score`, and `team` in a team game | Students, always |
 | `me`: `is_playing`, `answer` | Students, during and after a question |
 | `me`: `result` (`quality`, `points`, `understood`, `streak`) | Students, `QUESTION_CLOSED` |
 | `me`: `player_count`, `right_count`, `played_count`, then `rank` for the top half or `points_to_next` for the others, and `team_rank` in a team game | Students, once the first question has closed |
+| `me`: `celebration` (`group`: `winner`, `good` or `warm`, `sentence`, `next`, and `place` for a winner) | Students, `FINISHED` |
 | `me`: `review` (`fact`, `right_count`, `played_count`, `topics`) | Students, `FINISHED` |
 
 An assessment (`mode` is `evaluation`) sends no `question`, `solution`, `leaderboard`, `goal`, `awards`, `score`, `result` or rank after the start of a question. At the end, `me.review.questions` holds each statement, answer, solution and explanation, for its own student only.

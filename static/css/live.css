@@ -63,9 +63,15 @@
 
 /* A short wait in front of the result. The page below is already complete. */
 .suspense { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; background: var(--petrol); font-size: 1.8rem; font-weight: 700; text-align: center; pointer-events: none; animation: leave 200ms 1100ms forwards; }
-.suspense--long { padding: var(--space-3); animation-delay: 5200ms; }
 .suspense b { animation: tense 350ms ease-in-out infinite alternate; }
 .is-resumed .suspense { display: none; }
+/* At the end, the phone waits for the podium of the big screen. The script takes this away. */
+.look-up { display: none; place-content: center; min-height: 60vh; font-size: 1.8rem; font-weight: 700; text-align: center; }
+.is-waiting > * { display: none !important; }
+.is-waiting > .look-up { display: grid !important; }
+/* The card of a winner already says it. */
+.feast[data-group="winner"]:not([data-team]) ~ :is(.big-rank, .total, [data-field="next-place"]) { display: none; }
+.look-up b { animation: tense 700ms ease-in-out infinite alternate; }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
 
 .flying { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
@@ -250,6 +256,9 @@
 .step { flex: none; min-height: 1.45em; display: grid; place-items: start center; height: 20%; padding-top: 0.15em; border-radius: var(--radius-s) var(--radius-s) 0 0; background: var(--petrol-line); color: var(--ink); font-size: 2.4em; font-weight: 800; animation: climb 420ms var(--at) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 .place[data-rank="1"] .step { height: 42%; background: var(--yellow); }
 .place[data-rank="2"] .step { height: 30%; background: var(--paper); }
+/* Light behind the first place, once the podium is complete */
+.place[data-rank="1"] .hero { position: relative; isolation: isolate; }
+.place[data-rank="1"] .hero::before { content: ""; position: absolute; z-index: -1; inset: -25% 0 0; background: repeating-conic-gradient(rgb(255 200 58 / 16%) 0deg 12deg, transparent 12deg 24deg); mask-image: radial-gradient(closest-side, #000 40%, transparent); animation: turn 9000ms 4400ms linear; }
 @keyframes climb { from { transform: translateY(102%); } }
 .is-resumed :is(.hero, .step) { animation: none; }
 .finale .goal { max-width: 46em; margin-inline: auto; animation: rise 400ms 8600ms ease-out backwards; }
@@ -311,9 +320,7 @@ dialog::backdrop { background: rgb(4 32 37 / 75%); }
 }
 
 /* Without animations nothing would take these away. */
-@media (prefers-reduced-motion: reduce) {
-  .suspense, .host-suspense { display: none; }
-}
+:root[data-motion="calm"] :is(.suspense, .host-suspense) { display: none; }
 
 /* Not during a question: a small phone shows only what is needed to answer. */
 .report-game { margin: var(--space-4) 0 0; font-size: var(--text-s); }

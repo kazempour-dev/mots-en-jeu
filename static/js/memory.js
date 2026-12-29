@@ -2,7 +2,12 @@
 // An ordinary script, not a module: it runs before the first drawing of the page, so the
 // suggestions do not push the page down. The names are listed on the privacy page.
 (() => {
-  const NAMES = { visit: "mej-visite", choice: "mej-choix", progress: "mej-progres" };
+  const NAMES = {
+    visit: "mej-visite",
+    choice: "mej-choix",
+    progress: "mej-progres",
+    motion: "mej-mouvement",
+  };
   const KEPT_DAYS = 90;
   const MAX_RUNS = 5;
   const MAX_TOPICS = 200;
@@ -31,9 +36,12 @@
   function erase() {
     try {
       for (const name of Object.keys(localStorage).filter(isOurs)) localStorage.removeItem(name);
+      sessionStorage.removeItem("mej-fete");
     } catch {
       // Nothing can be stored, so nothing is left.
     }
+    // `chosen` does not exist yet when an old visit is erased at the start.
+    if (window.memory) window.memory.setMotion(null);
   }
 
   const today = () => new Date().toLocaleDateString("sv");
@@ -127,7 +135,66 @@
     return { weak, old };
   }
 
+  // The one rule for movement, read by the style sheets (`data-motion`) and by the scripts.
+  // The choice of the person wins, then the setting of the device.
+  const device = matchMedia("(prefers-reduced-motion: reduce)");
+  let chosen = read(NAMES.motion);
+
+  function applyMotion() {
+    const isFull = chosen === "oui" || (chosen !== "non" && !device.matches);
+    document.documentElement.dataset.motion = isFull ? "full" : "calm";
+    document.dispatchEvent(new Event("motionchange"));
+  }
+
+  // `null` follows the device again. Without storage the choice lasts as long as the page.
+  function setMotion(answer) {
+    chosen = answer;
+    if (answer) keep(NAMES.motion, answer);
+    else {
+      try {
+        localStorage.removeItem(NAMES.motion);
+      } catch {
+        // Nothing was stored.
+      }
+    }
+    applyMotion();
+  }
+
+  // Back to the setting of the device when both agree, so that nothing is stored without need.
+  function switchMotion() {
+    const wantsFull = document.documentElement.dataset.motion === "calm";
+    setMotion(wantsFull !== device.matches ? null : wantsFull ? "oui" : "non");
+  }
+
+  // The last celebration, until the tab is closed. The page keeps it when storage is blocked.
+  const PARTY = "mej-fete";
+  let celebrated = "";
+  function isCelebrated(id) {
+    try {
+      return celebrated === id || sessionStorage.getItem(PARTY) === id;
+    } catch {
+      return celebrated === id;
+    }
+  }
+  function setCelebrated(id) {
+    celebrated = id;
+    try {
+      sessionStorage.setItem(PARTY, id);
+    } catch {
+      // It may play again after a refresh.
+    }
+  }
+
+  const motion = () => chosen;
+  applyMotion();
+  device.addEventListener?.("change", applyMotion);
+
   window.memory = {
+    motion,
+    setMotion,
+    switchMotion,
+    isCelebrated,
+    setCelebrated,
     isWritable,
     choice,
     rememberChoice,

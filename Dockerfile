@@ -25,7 +25,7 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/browsers
 # Playwright's bundled Node.js needs libatomic.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
-    && playwright install --with-deps --only-shell chromium \
+    && playwright install --with-deps --only-shell chromium webkit \
     && rm -rf /var/lib/apt/lists/*
 USER app
 

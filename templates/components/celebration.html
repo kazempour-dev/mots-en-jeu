@@ -1,0 +1,26 @@
+{# The card at the end of a game (written by player.js) and of a practice. `data-group` chooses the drawing, see show.css. #}
+<div class="feast" id="feast" data-group="{{ card.group }}" data-id="{{ card.id }}">
+  <div class="feast__art" aria-hidden="true">
+    <svg class="feast__winner" viewBox="0 0 160 170" focusable="false">
+      <path d="M50 4h24l14 52-22 8zM110 4H86L72 56l22 8z" class="ribbon"/><path d="M50 4h12l16 56-12 4zM110 4H98L82 60l12 4z" class="ribbon ribbon--light"/>
+      <path d="M80 44l13 9 16-2 6 15 14 8-3 16 6 15-12 11-2 16-16 2-11 12-15-6-15 6-11-12-16-2-2-16-12-11 6-15-3-16 14-8 6-15 16 2z" class="metal"/>
+      <circle cx="80" cy="100" r="38" class="metal metal--light"/><text x="80" y="117" class="feast__number" data-place></text>
+    </svg>
+    <svg class="feast__good" viewBox="0 0 160 150" focusable="false">
+      <path d="M80 12l19 41 45 5-33 31 9 45-40-23-40 23 9-45-33-31 45-5z" class="star"/><path d="M58 78l16 16 30-33" class="tick"/>
+      <path d="M22 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1zM138 104l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" class="star star--small"/>
+    </svg>
+    <svg class="feast__warm" viewBox="0 0 160 150" focusable="false">
+      <path d="M80 142V74" class="stem"/><path d="M80 104c-34 2-48-14-50-40 30-2 48 12 50 40zM80 86c0-30 16-46 50-46 0 30-18 46-50 46z" class="leaf"/>
+      <path d="M44 74c14 4 26 14 36 30M118 52c-16 6-28 16-38 34" class="vein"/><path d="M46 142h68" class="ground"/>
+    </svg>
+  </div>
+  <div class="feast__text">
+    <p class="feast__title" data-field="feast-title">{{ card.title }}</p>
+    <p class="feast__score" data-field="feast-score">{{ card.score }}</p>
+    <p class="feast__sentence" data-field="feast-sentence">{{ card.sentence }}</p>
+    <p class="feast__fact" data-field="fact">{{ card.fact }}</p>
+    <p class="feast__next" data-field="feast-next">{{ card.next }}</p>
+    <button class="button button--quiet feast__motion" type="button" data-motion-button data-discreet hidden></button>
+  </div>
+</div>

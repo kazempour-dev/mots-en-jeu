@@ -1,7 +1,9 @@
 import { connectAccents } from "../accents.js";
+import { connectMotion } from "../motion.js";
 import { WordOrder } from "../word-order.js";
 import { Connection } from "./connection.js";
-import { countUp, fly, throwConfetti } from "./effects.js";
+import { countUp, fly } from "./effects.js";
+import { celebrate, celebrateOnce } from "./feast.js";
 import {
   Countdown,
   create,
@@ -20,6 +22,9 @@ import {
 
 const LETTERS = "ABCD";
 const PRAISE = ["Bien joué !", "Exact !", "C'est juste !", "Très bien !"];
+// When each place is complete on the big screen, plus a moment: the phone never comes first.
+const REVEALS = { 1: 5000, 2: 3200, 3: 1600 };
+const REVEAL_OTHERS = 5400;
 const COMFORT = ["Pas cette fois.", "On continue !", "Ce n'est pas grave."];
 
 const game = document.querySelector("#game").dataset.game;
@@ -31,6 +36,8 @@ const order = new WordOrder(orderForm);
 const message = document.querySelector("#answer-message");
 const root = document.querySelector("#game");
 const reportForm = document.querySelector("#report-form");
+const finished = document.querySelector('[data-screen="finished"]');
+const feast = document.querySelector("#feast");
 
 let state = null;
 // The answer on its way: sent again after a reconnection, until the server confirms it.
@@ -76,7 +83,7 @@ function render(data) {
   // An assessment shows no points.
   const score = me.score === undefined ? "" : plural(me.score, "point");
   document.querySelector("#score").textContent = score;
-  setField("score", score);
+  setField("score", me.score ? score : "");
   if (me.player_count) showPlace(me);
   setField("team-rank", me.team_rank ? `${me.team} : ${ordinal(me.team_rank)}` : "");
   setField("progress", `Question ${data.position} sur ${data.question_count}`);
@@ -99,6 +106,8 @@ function showPlace(me) {
     : [me.right_count, me.right_count > 1 ? "bonnes réponses" : "bonne réponse", `sur ${me.played_count}`];
   for (const element of document.querySelectorAll("[data-rank-text]")) {
     element.replaceChildren(create("b", { text: large }), ` ${rest.join(" ")}`);
+    // A large zero would help nobody.
+    element.hidden = !rank && !me.right_count;
   }
 }
 
@@ -269,21 +278,48 @@ function showUnderstood(understood) {
 }
 
 function renderEnd() {
-  const { rank, review, nickname } = state.me;
+  const { review, nickname, celebration } = state.me;
   const isAssessment = state.mode === "evaluation";
   if (isAssessment) {
     setField("result-count", `${plural(review.right_count, "bonne réponse")} sur ${review.played_count}`);
   }
-  document.querySelector("#end-suspense").hidden = isAssessment;
   const award = state.awards?.find(({ winners }) => winners.some((one) => one.nickname === nickname));
   setField("award", award ? `Prix « ${award.title} »` : "");
   document.querySelector("#award").hidden = !award;
   setField("fact", review.fact);
+  fillFeast(celebration);
   renderTopics(review.topics);
   renderReview(review.questions ?? []);
-  setField("farewell", rank <= 3 ? "Tu es sur le podium, bravo !" : "Merci d'avoir joué !");
-  const isNew = showScreen("finished");
-  if (isNew && rank <= 3 && !root.classList.contains("is-resumed")) throwConfetti(24, 5200);
+  if (!showScreen("finished")) return;
+  // Measured from the end of the game: a phone that comes back later does not wait again.
+  const delay = REVEALS[celebration.place] ?? REVEAL_OTHERS;
+  const left = isAssessment ? 0 : state.ended_at + delay - connection.now();
+  if (left > 0) {
+    finished.classList.add("is-waiting");
+    setTimeout(reveal, left);
+  } else celebrateOnce(feast, game);
+}
+
+function reveal() {
+  finished.classList.remove("is-waiting");
+  finished.querySelector("h1").focus({ preventScroll: true });
+  celebrateOnce(feast, game);
+}
+
+const TITLES = { good: "Très beau résultat !", warm: "Merci d'avoir joué !" };
+
+function fillFeast({ group, place, sentence, next }) {
+  const { team, score } = state.me;
+  feast.dataset.group = group;
+  feast.dataset.rank = place ?? "";
+  if (team) feast.dataset.team = "";
+  feast.querySelector("[data-place]").textContent = place ?? "";
+  const isWinner = group === "winner";
+  const title = isWinner ? `${team ? `${team} : ` : ""}${ordinal(place)}` : TITLES[group];
+  setField("feast-title", title);
+  setField("feast-score", isWinner ? `${state.me.nickname} · ${plural(score, "point")}` : "");
+  setField("feast-sentence", sentence);
+  setField("feast-next", next);
 }
 
 // Topics to work on. A topic without a question in free practice has no button.
@@ -334,6 +370,9 @@ orderForm.addEventListener("submit", (event) => {
 });
 
 connectAccents(textInput);
+connectMotion(feast.querySelector("[data-motion-button]"), {
+  onChange: (isMoving) => isMoving && celebrate(feast),
+});
 
 const reactions = document.querySelectorAll("[data-reaction]");
 for (const button of reactions) {

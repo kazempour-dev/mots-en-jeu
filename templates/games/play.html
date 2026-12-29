@@ -98,15 +98,15 @@
 </section>
 
 <section data-screen="finished" hidden>
-  <div class="suspense suspense--long" id="end-suspense" aria-hidden="true"><b>Regarde le grand écran !</b></div>
-  <div class="lobby-hello"><h1 tabindex="-1">{% if game.is_competitive %}Partie{% else %}Évaluation{% endif %} terminée</h1>{% include "components/mascot.html" with mood="celebrating" %}</div>
+  <p class="look-up" role="status"><b>Regarde le grand écran !</b></p>
+  <h1 tabindex="-1">{% if game.is_competitive %}Partie{% else %}Évaluation{% endif %} terminée</h1>
+  {% include "components/celebration.html" %}
   {% if game.is_competitive %}<p class="big-rank" data-rank-text></p>
   <p class="total" data-field="score"></p>
   <p data-field="next-place"></p>
   <p data-field="team-rank"></p>
   {% else %}<p class="total" data-field="result-count"></p>{% endif %}
   <p class="streak" id="award" hidden><span data-field="award"></span></p>
-  <p class="fact" data-field="fact"></p>
   <div id="topics-box" hidden>
     <h2>À revoir</h2>
     <ul class="topics" id="topics"{% if not game.is_test %} data-practice="{% url 'practice:choose' %}"{% endif %}></ul>
@@ -115,7 +115,6 @@
     <h2>Les corrections</h2>
     <ol class="review" id="review"></ol>
   </div>
-  {% if game.is_competitive %}<p data-field="farewell"></p>{% endif %}
   {% if not game.is_test %}<p><a class="button button--quiet" href="{% url 'core:home' %}">Retour à l'accueil</a></p>{% endif %}
 </section>
 
