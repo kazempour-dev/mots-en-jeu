@@ -1,0 +1,32 @@
+{% extends "play_base.html" %}
+{% load static %}
+{% block title %}Mes préférences{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/preferences.js' %}"></script>{% endblock %}
+{% block content %}
+<h1>Mes préférences</h1>
+<p>Ce site peut retenir quelques informations pour t'aider. Elles restent dans ce navigateur : le site ne les reçoit pas, et personne d'autre ne les reçoit.</p>
+<p class="notice"><strong>Ordinateur de l'école ou d'une bibliothèque ?</strong> D'autres personnes l'utilisent aussi. Ne garde pas tes progrès, et efface tout avant de partir.</p>
+<noscript><p>Ton navigateur n'exécute pas JavaScript : rien n'est gardé sur cet appareil.</p></noscript>
+<p class="notice" id="blocked" hidden>Ton navigateur bloque la mémoire du site : rien n'est gardé sur cet appareil. Le site fonctionne quand même.</p>
+<div id="preferences" hidden>
+  <p id="preferences-status" role="status"></p>
+  <h2>Mon dernier choix</h2>
+  <p><label class="check"><input type="checkbox" id="keep-choice"> <span>Retenir mon niveau, mon thème et le nombre de questions</span></label></p>
+  <p id="last-choice"></p>
+  <h2>Mes progrès</h2>
+  <p><label class="check"><input type="checkbox" id="keep-progress"> <span>Garder mes progrès sur cet appareil</span></label></p>
+  <p>Avec cette case, l'entraînement libre te propose les thèmes à revoir. Il garde le thème, le nombre de réponses justes et à revoir, et la date. Il ne garde ni ton nom, ni tes réponses.</p>
+  <p id="no-progress">Aucun résultat gardé.</p>
+  <div class="table" id="progress" tabindex="0" role="region" aria-label="Mes progrès" hidden>
+    <table>
+      <caption>Tes cinq derniers entraînements dans chaque thème</caption>
+      <thead><tr><th scope="col">Thème</th><th scope="col">Juste</th><th scope="col">À revoir</th><th scope="col">Dernière fois</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <h2>Tout effacer</h2>
+  <p>Ce bouton efface ton dernier choix, tes progrès et les réglages du son. Sans visite pendant 90 jours, le site efface tout à ta visite suivante.</p>
+  <p><button class="button button--bad" type="button" id="erase">Tout effacer sur cet appareil</button></p>
+</div>
+<p><a href="{% url 'core:privacy' %}#memoire">Tous les cookies et toutes les données de ce navigateur</a></p>
+{% endblock %}

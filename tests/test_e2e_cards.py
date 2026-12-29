@@ -63,7 +63,9 @@ def test_practice_from_the_cards_to_the_result(
         page.goto("/entrainement/")
         page.get_by_role("link", name=level).click()
         expect(page.get_by_role("radio", name="Tous les thèmes")).to_be_checked()
-        expect(page.get_by_role("radio", name="10", exact=True)).to_be_checked()
+        # The browser remembers the last number, and nothing without JavaScript.
+        count = "5" if has_script and name != PLACES[1][1] else "10"
+        expect(page.get_by_role("radio", name=count, exact=True)).to_be_checked()
         page.get_by_role("radio", name=name).check()
         page.get_by_role("radio", name="5", exact=True).check()
         start = page.get_by_role("button", name="Commencer")

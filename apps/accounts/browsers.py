@@ -9,7 +9,7 @@ from django.utils.crypto import salted_hmac
 from apps.accounts.models import User
 
 COOKIE = "known_browser"
-COOKIE_AGE = 365 * 24 * 60 * 60
+COOKIE_AGE = 180 * 24 * 60 * 60
 # Colleagues may share one computer.
 MAX_ACCOUNTS = 5
 _SALT = "apps.accounts.browsers"

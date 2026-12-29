@@ -1,0 +1,12 @@
+{# The exact list. A test compares the names with the code. #}
+<h2 id="memoire">Tableau des cookies et de la mémoire du navigateur</h2>
+<p>Un cookie part vers le site à chaque page. Ce qui est dans la mémoire du navigateur reste sur ton appareil : le site ne le reçoit pas. Tu peux tout voir et tout effacer dans <a href="{% url 'core:preferences' %}">Mes préférences</a>.</p>
+<div class="table" tabindex="0" role="region" aria-labelledby="memoire">
+  <table>
+    <caption>Aucun autre site ne reçoit ces informations</caption>
+    <thead><tr><th scope="col">Nom</th><th scope="col">À quoi ça sert</th><th scope="col">Durée</th><th scope="col">Où</th></tr></thead>
+    <tbody>{% for item in stored %}
+      <tr><th scope="row">{{ item.name }}</th><td>{{ item.purpose }}</td><td>{{ item.duration }}</td><td>{{ item.place }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

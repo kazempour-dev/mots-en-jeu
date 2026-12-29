@@ -63,3 +63,11 @@ def _letters(text: str) -> str:
     decomposed = unicodedata.normalize("NFD", text.casefold())
     plain = "".join(char for char in decomposed if not unicodedata.combining(char))
     return " ".join(re.findall(r"[^\W\d_]+", plain))
+
+
+# French keeps these signs on the line of their word. Nobody types that space in a form.
+_SPACE_BEFORE_SIGN = re.compile(r" (?=[:;?!»](?:\s|$|[.,)]))|(?<=«) ")
+
+
+def keep_signs_together(text: str) -> str:
+    return _SPACE_BEFORE_SIGN.sub("\N{NO-BREAK SPACE}", text)

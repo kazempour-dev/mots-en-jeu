@@ -1,0 +1,142 @@
+// What this browser remembers for the visitor. Nothing here is ever sent to the server.
+// An ordinary script, not a module: it runs before the first drawing of the page, so the
+// suggestions do not push the page down. The names are listed on the privacy page.
+(() => {
+  const NAMES = { visit: "mej-visite", choice: "mej-choix", progress: "mej-progres" };
+  const KEPT_DAYS = 90;
+  const MAX_RUNS = 5;
+  const MAX_TOPICS = 200;
+  const OLD_AFTER_DAYS = 14;
+  // Older names of the same site, for the settings of the big screen.
+  const isOurs = (name) => name.startsWith("mej-") || name.startsWith("sound-");
+
+  function read(name) {
+    try {
+      return JSON.parse(localStorage.getItem(name));
+    } catch {
+      // Blocked storage, or a value that something else changed.
+      return null;
+    }
+  }
+
+  function write(name, value) {
+    try {
+      localStorage.setItem(name, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function erase() {
+    try {
+      for (const name of Object.keys(localStorage).filter(isOurs)) localStorage.removeItem(name);
+    } catch {
+      // Nothing can be stored, so nothing is left.
+    }
+  }
+
+  const today = () => new Date().toLocaleDateString("sv");
+  const daysSince = (date) => Math.round((Date.parse(today()) - Date.parse(date)) / 86400000);
+
+  function isWritable() {
+    const isWritten = write("mej-essai", 1);
+    if (isWritten) localStorage.removeItem("mej-essai");
+    return isWritten;
+  }
+
+  const visit = read(NAMES.visit);
+  if (visit && daysSince(visit) > KEPT_DAYS) erase();
+
+  // Only somebody who stored something needs a date.
+  function keep(name, value) {
+    write(NAMES.visit, today());
+    return write(name, value);
+  }
+  try {
+    if (Object.keys(localStorage).some(isOurs) && read(NAMES.visit) !== today()) {
+      write(NAMES.visit, today());
+    }
+  } catch {
+    // The site works without it.
+  }
+
+  function choice() {
+    const found = read(NAMES.choice);
+    return found && typeof found === "object" ? found : {};
+  }
+
+  function rememberChoice(values) {
+    const before = choice();
+    if (!before.off) keep(NAMES.choice, { ...before, ...values });
+  }
+
+  function setChoiceKept(isKept) {
+    keep(NAMES.choice, isKept ? {} : { off: true });
+  }
+
+  function progress() {
+    const found = read(NAMES.progress);
+    const isValid = found && typeof found === "object" && found.topics;
+    return isValid ? found : { answer: "", last: "", topics: {} };
+  }
+
+  // The answer to « Garder mes progrès sur cet appareil ? ». « Non » erases what is there.
+  function setProgressKept(isKept) {
+    keep(NAMES.progress, {
+      answer: isKept ? "oui" : "non",
+      last: "",
+      topics: isKept ? progress().topics : {},
+    });
+  }
+
+  // `run` is the mark of one practice: the same result page, opened again, counts once.
+  function addResults(run, results) {
+    const data = progress();
+    if (data.answer !== "oui" || data.last === run) return;
+    for (const { topic, level, name, right, wrong } of results) {
+      const key = `${level}-${topic}`;
+      const runs = data.topics[key]?.runs ?? [];
+      const kept = [...runs, { right, wrong, date: today() }].slice(-MAX_RUNS);
+      data.topics[key] = { topic, level, name, runs: kept };
+    }
+    const newest = Object.entries(data.topics).sort(([, a], [, b]) =>
+      a.runs.at(-1).date < b.runs.at(-1).date ? 1 : -1,
+    );
+    data.topics = Object.fromEntries(newest.slice(0, MAX_TOPICS));
+    data.last = run;
+    keep(NAMES.progress, data);
+  }
+
+  function topics() {
+    return Object.values(progress().topics).map((topic) => {
+      const last = topic.runs.at(-1);
+      const sum = (field) => topic.runs.reduce((total, run) => total + run[field], 0);
+      return { ...topic, last, age: daysSince(last.date), right: sum("right"), wrong: sum("wrong") };
+    });
+  }
+
+  // First the topics with the most mistakes the last time, then those not seen for a while.
+  function suggestions() {
+    const share = ({ last }) => last.wrong / (last.right + last.wrong);
+    const all = topics();
+    const weak = all.filter(({ last }) => last.wrong > 0);
+    weak.sort((a, b) => share(b) - share(a) || b.age - a.age);
+    const old = all.filter(({ last, age }) => !last.wrong && age >= OLD_AFTER_DAYS);
+    old.sort((a, b) => b.age - a.age);
+    return { weak, old };
+  }
+
+  window.memory = {
+    isWritable,
+    choice,
+    rememberChoice,
+    setChoiceKept,
+    progress,
+    setProgressKept,
+    addResults,
+    topics,
+    suggestions,
+    erase,
+  };
+})();

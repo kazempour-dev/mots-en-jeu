@@ -128,6 +128,10 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 SESSION_COOKIE_AGE = 12 * 60 * 60
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
+# Long enough for a page that stays open in a tab, instead of one year.
+CSRF_COOKIE_AGE = 7 * 24 * 60 * 60
+# Without this, a short message travels in a cookie of its own.
+MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 X_FRAME_OPTIONS = "DENY"
 
 LANGUAGE_CODE = "fr"

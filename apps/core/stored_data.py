@@ -1,0 +1,59 @@
+"""The exact table of the privacy page: every cookie, and every name in the browser storage."""
+
+from dataclasses import dataclass
+
+COOKIE = "Cookie"
+BROWSER = "Mémoire du navigateur"
+NINETY_DAYS = "90 jours sans visite, ou « Tout effacer »"
+
+
+@dataclass(frozen=True)
+class StoredItem:
+    name: str
+    purpose: str
+    duration: str
+    place: str
+
+
+STORED_ITEMS = (
+    StoredItem("player_session", "Retrouver ta place dans une partie", "12 heures", COOKIE),
+    StoredItem(
+        "sessionid", "L'entraînement en cours et la connexion à un compte", "12 heures", COOKIE
+    ),
+    StoredItem("csrftoken", "Protéger les formulaires", "7 jours", COOKIE),
+    StoredItem(
+        "known_browser",
+        "Reconnaître le navigateur après une connexion à un compte, prévenir d'une connexion "
+        "inhabituelle",
+        "180 jours",
+        COOKIE,
+    ),
+    StoredItem(
+        "trusted_device",
+        "Ne pas demander de code, seulement si « Se souvenir de cet appareil » est coché",
+        "30 jours",
+        COOKIE,
+    ),
+    StoredItem(
+        "mej-choix",
+        "Le dernier niveau, le dernier thème et le nombre de questions de l'entraînement",
+        NINETY_DAYS,
+        BROWSER,
+    ),
+    StoredItem(
+        "mej-progres",
+        "Ta réponse à « Garder mes progrès sur cet appareil ? ». Après « Oui » : le thème, "
+        "le nombre de réponses justes et à revoir, et la date",
+        NINETY_DAYS,
+        BROWSER,
+    ),
+    StoredItem(
+        "mej-visite", "La date de la dernière visite, pour tout effacer", NINETY_DAYS, BROWSER
+    ),
+    StoredItem(
+        "sound-music, sound-effects, sound-muted, sound-attente, sound-question",
+        "Les réglages du son du grand écran",
+        NINETY_DAYS,
+        BROWSER,
+    ),
+)

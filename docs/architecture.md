@@ -207,6 +207,8 @@ Every hour, `clock` looks for games finished longer ago than the retention perio
 
 ### Free practice
 
+The browser keeps the last choice and, after « Oui », the results of each topic (`static/js/memory.js`); the server never receives them.
+
 A run lives only in the visitor's session: question identifiers, qualities and the current answer. It expires with the session after 12 hours. Each page is rendered by the server; JavaScript is only needed for `ordre` and the accent buttons. A form carries its question number, so sending it twice changes nothing.
 
 ## Permissions

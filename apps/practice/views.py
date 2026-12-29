@@ -1,6 +1,7 @@
 """Free practice: no account, no timer, no ranking, nothing saved in the database."""
 
 import random
+import secrets
 from dataclasses import asdict
 from typing import Any
 
@@ -13,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt, take_turn
 from apps.practice.domain.run import Run, read_answer
 from apps.practice.forms import COUNTS, StartForm
-from apps.practice.selectors import draw_questions, find_question
+from apps.practice.selectors import draw_questions, find_question, results_by_topic
 from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
@@ -42,7 +43,8 @@ def choose(request: HttpRequest) -> HttpResponse:
     form = StartForm(request.POST or None, level=level, initial={"topic": data.get("theme")})
     if form.is_valid():
         count = form.cleaned_data["count"]
-        questions = draw_questions(level, form.cleaned_data["topic"], count)
+        topic = form.cleaned_data["topic"]
+        questions = draw_questions(level, [topic] if topic else form.cleaned_data["mix"], count)
         if questions:
             if len(questions) < count:
                 messages.info(request, _shortage(len(questions)))
@@ -127,6 +129,7 @@ def summary(request: HttpRequest) -> HttpResponse:
         "right": run.qualities.count(1),
         "almost": run.qualities.count(0.5),
         "wrong": run.qualities.count(0),
+        "results": results_by_topic(run.questions, run.qualities),
     }
     return render(request, "practice/summary.html", context)
 
@@ -175,6 +178,7 @@ def _shortage(count: int) -> str:
 
 
 def _start(request: HttpRequest, run: Run) -> HttpResponse:
+    run.mark = secrets.token_hex(4)
     _save(request, run)
     return redirect("practice:question")
 

@@ -7,7 +7,7 @@
   {% if is_draft %}
     <p class="notice"><strong>Projet de texte.</strong> Cette page doit encore être relue par une personne compétente.</p>
   {% endif %}
-  {% if text %}{{ text|legal_text }}{% else %}<p>Ce texte n'est pas encore rédigé.</p>{% endif %}
+  {% if text %}{{ text|legal_text }}{% if stored %}{% include "core/_storage.html" %}{% endif %}{% else %}<p>Ce texte n'est pas encore rédigé.</p>{% endif %}
   {% if not has_contact %}
   <h2>Contact</h2>
   <p>{% if site_settings.contact_email %}<a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a>{% else %}[À compléter : adresse e-mail publique]{% endif %}</p>

@@ -1,0 +1,250 @@
+# Public lessons of level B1, written for this site. Never copy an official question here.
+
+[[lesson]]
+topic = "Conditionnel"
+slug = "conditionnel"
+title = "Le conditionnel présent : politesse, conseil et hypothèse"
+description = "Je voudrais, tu devrais, on pourrait : à quoi sert le conditionnel et comment le former ? Leçon B1 avec exemples et mini-exercice."
+intro = [
+  "Le conditionnel rend une phrase plus douce. « Je **voudrais** un renseignement » passe mieux que « je veux un renseignement ». Avec **pouvoir**, on demande un service : « **Pourriez**-vous m'aider ? »",
+  "Il sert aussi à donner un conseil (« Tu **devrais** dormir ») et à imaginer une chose qui n'est pas réelle (« À ta place, je **changerais** de travail »).",
+  "La forme est un mélange : le **début du futur** et la **fin de l'imparfait**. Tu connais « je viendr-ai » ? Alors dis « je viendr-**ais** ».",
+]
+table = { caption = "Trois verbes à savoir par cœur", head = ["", "vouloir", "pouvoir", "devoir"], rows = [["je, tu", "voudrais", "pourrais", "devrais"], ["il, elle, on", "voudrait", "pourrait", "devrait"], ["nous", "voudrions", "pourrions", "devrions"], ["vous", "voudriez", "pourriez", "devriez"], ["ils, elles", "voudraient", "pourraient", "devraient"]] }
+examples = [
+  ["**Auriez**-vous une minute ?", "Une demande très polie, au travail par exemple."],
+  ["Vous **devriez** faire une copie de ce document.", "Un conseil, pas un ordre."],
+  ["Le directeur **serait** malade.", "Dans les médias : une information pas encore sûre."],
+  ["Sans mon réveil, je **serais** toujours en retard.", "Une situation imaginée."],
+]
+mistake = { wrong = "Si je pourrais, je viendrais.", right = "Si je pouvais, je viendrais.", why = "Le conditionnel ne se met pas juste après « si » dans une hypothèse. On y met l'imparfait." }
+exercise = [
+  { sentence = "Bonjour, j'___ savoir si le poste est encore libre.", choices = ["aimerai", "aimerais", "aimais"], answer = "aimerais", why = "Une demande polie : conditionnel, avec -ais." },
+  { sentence = "Tu as l'air fatigué, tu ___ te reposer.", choices = ["devrais", "devras", "devais"], answer = "devrais", why = "C'est un conseil." },
+  { sentence = "À votre place, nous ___ un avocat.", choices = ["appellerons", "appelions", "appellerions"], answer = "appellerions", why = "« À votre place » introduit une situation imaginée." },
+]
+related = ["hypothese-avec-si", "futur", "imparfait"]
+
+[[lesson]]
+topic = "Connecteurs"
+slug = "connecteurs"
+title = "Donc, pourtant, puisque : relier ses idées en français"
+description = "Cause, conséquence, opposition : choisir le bon connecteur pour écrire un texte clair au niveau B1, avec exemples et mini-exercice."
+intro = [
+  "Un connecteur montre le lien entre deux idées. Sans lui, le lecteur doit deviner. « Il pleut. Je sors. » **Donc** ? **Pourtant** ? Le sens change complètement.",
+  "Demande-toi ce que tu veux montrer : une **raison** (parce que, car, comme), un **résultat** (donc, c'est pourquoi, alors) ou une **surprise** (pourtant, cependant, malgré).",
+  "Dans une lettre, quelques connecteurs bien choisis suffisent. Un connecteur à chaque phrase rend le texte lourd.",
+]
+table = { caption = "Choisir selon l'idée", head = ["Je montre…", "À l'oral", "Plutôt à l'écrit"], rows = [["une cause", "parce que, comme", "car, en raison de"], ["une conséquence", "donc, alors", "c'est pourquoi, par conséquent"], ["une opposition", "mais, quand même", "cependant, en revanche"], ["un but", "pour", "afin de"], ["un ajout", "et aussi", "de plus, en outre"]] }
+examples = [
+  ["**Comme** il n'y avait plus de bus, nous sommes rentrés à pied.", "« Comme » se place au début de la phrase."],
+  ["Elle a bien préparé l'entretien, **pourtant** elle était stressée.", "Le résultat surprend."],
+  ["**Grâce à** ce cours, j'ai trouvé un stage.", "Une cause positive. Pour une cause négative : à cause de."],
+  ["**Malgré** le bruit, il a réussi à dormir.", "« Malgré » est suivi d'un nom."],
+]
+mistake = { wrong = "Malgré qu'il est malade, il travaille.", right = "Bien qu'il soit malade, il travaille.", why = "« Malgré » demande un nom : malgré sa maladie. Avec un verbe, on utilise « bien que » et le subjonctif." }
+exercise = [
+  { sentence = "Le magasin était fermé, ___ je suis revenu les mains vides.", choices = ["donc", "car", "pourtant"], answer = "donc", why = "Le deuxième fait est le résultat du premier." },
+  { sentence = "Il a accepté le travail ___ le salaire soit bas.", choices = ["malgré", "bien que", "parce que"], answer = "bien que", why = "Opposition avec un verbe au subjonctif (soit)." },
+  { sentence = "Le vol a été annulé ___ la neige.", choices = ["grâce à", "afin de", "à cause de"], answer = "à cause de", why = "La cause est négative et suivie d'un nom." },
+]
+related = ["subjonctif", "travail", "pronoms-relatifs"]
+
+[[lesson]]
+topic = "Discours rapporté"
+slug = "discours-rapporte"
+title = "Le discours rapporté : répéter ce que quelqu'un a dit"
+description = "Il dit que, elle demande si, il m'a dit de : rapporter des paroles en français B1 et changer les temps, avec un mini-exercice corrigé."
+intro = [
+  "Pour répéter les paroles de quelqu'un, on supprime les guillemets et on ajoute un petit mot : **que** pour une phrase, **si** pour une question « oui ou non », **de** pour un ordre.",
+  "Les personnes changent aussi, car ce n'est plus la même personne qui parle. Paul dit : « **Je** suis prêt. » → Paul dit qu'**il** est prêt.",
+  "Si le premier verbe est au **passé**, le verbe suivant change souvent de temps. Le présent devient imparfait, le futur devient conditionnel.",
+]
+table = { caption = "Quand on raconte au passé", head = ["Il a dit : …", "Il a dit que…"], rows = [["« Je travaille. » (présent)", "il travaillait (imparfait)"], ["« J'ai fini. » (passé composé)", "il avait fini (plus-que-parfait)"], ["« Je viendrai. » (futur)", "il viendrait (conditionnel)"]] }
+examples = [
+  ["Elle demande **si** tu as reçu son message.", "Question à laquelle on répond par oui ou non."],
+  ["Le médecin m'a dit **de** boire plus d'eau.", "Un ordre : de + infinitif."],
+  ["Il veut savoir **ce que** nous faisons samedi.", "« Qu'est-ce que » devient « ce que »."],
+  ["On m'a dit que le bureau **fermait** à cinq heures.", "Présent dans les paroles, imparfait dans le récit."],
+]
+mistake = { wrong = "Il me demande est-ce que je viens.", right = "Il me demande si je viens.", why = "« Est-ce que » disparaît quand la question est rapportée. On le remplace par « si »." }
+exercise = [
+  { sentence = "« Fermez la porte ! » → Elle nous a dit ___ fermer la porte.", choices = ["que", "de", "si"], answer = "de", why = "Un ordre rapporté : de + infinitif." },
+  { sentence = "« Tu as froid ? » → Il me demande ___ j'ai froid.", choices = ["si", "que", "ce que"], answer = "si", why = "On peut répondre par oui ou non." },
+  { sentence = "« Je t'appellerai. » → Tu avais dit que tu m'___.", choices = ["appelleras", "appelles", "appellerais"], answer = "appellerais", why = "Après un verbe au passé, le futur devient conditionnel." },
+]
+related = ["plus-que-parfait", "conditionnel", "pronoms-complements"]
+
+[[lesson]]
+topic = "Environnement"
+slug = "environnement"
+title = "Parler d'environnement : tri, énergie et climat en français"
+description = "Trier ses déchets, économiser l'énergie, donner son avis sur le climat : vocabulaire B1 utile en Suisse, avec un mini-exercice."
+intro = [
+  "Le sujet revient souvent dans les cours, dans la presse et dans les examens de niveau B1. On te demande alors de décrire un geste, puis de donner ton avis.",
+  "Dans le quotidien, on parle surtout de **tri**. On **trie** le verre, le papier et le plastique, puis on les apporte à la **déchetterie** ou à un point de collecte. Dans beaucoup de cantons suisses, chaque sac-poubelle est taxé : bien trier coûte donc moins cher.",
+  "Pour donner un avis, prépare deux ou trois débuts de phrase : **à mon avis**, **il me semble que**, **ce qui m'inquiète, c'est**. Ajoute toujours un exemple de ta vie.",
+]
+table = { caption = "Le verbe et le nom", head = ["Le verbe", "Le nom"], rows = [["trier", "le tri"], ["recycler", "le recyclage"], ["polluer", "la pollution"], ["réchauffer", "le réchauffement"], ["gaspiller", "le gaspillage"], ["protéger", "la protection"]] }
+examples = [
+  ["Nous essayons de **réduire** nos déchets.", "Réduire : faire diminuer."],
+  ["Cette lampe **consomme** peu d'électricité.", "Consommer : utiliser de l'énergie, de l'eau."],
+  ["Les énergies **renouvelables**, comme le soleil et le vent, ne s'épuisent pas.", ""],
+  ["Il vaut mieux réparer **plutôt que** jeter.", "Pour comparer deux choix."],
+]
+mistake = { wrong = "Il faut sauver l'électricité.", right = "Il faut économiser l'électricité.", why = "« Sauver » veut dire protéger d'un danger : sauver une espèce. Pour utiliser moins, on dit « économiser »." }
+exercise = [
+  { sentence = "Laisser couler l'eau pour rien, c'est du ___.", choices = ["gaspillage", "recyclage", "compost"], answer = "gaspillage", why = "Gaspiller : utiliser sans raison." },
+  { sentence = "Les bocaux de confiture vides vont dans le conteneur à ___.", choices = ["papier", "piles", "verre"], answer = "verre", why = "Un bocal est en verre. Le couvercle en métal va dans un autre conteneur." },
+  { sentence = "Les voitures électriques ___ moins l'air des villes.", choices = ["protègent", "polluent", "trient"], answer = "polluent", why = "Polluer : rendre sale ou dangereux." },
+]
+related = ["connecteurs", "subjonctif", "voix-passive"]
+
+[[lesson]]
+topic = "Hypothèse avec si"
+slug = "hypothese-avec-si"
+title = "Les phrases avec si : quel temps choisir ?"
+description = "Si j'ai le temps, je viendrai. Si j'avais le temps, je viendrais. Les deux grandes hypothèses du niveau B1, avec un mini-exercice."
+intro = [
+  "Une phrase avec **si** a deux parties : la condition et le résultat. Le temps du verbe montre si la chose est **possible** ou seulement **imaginée**.",
+  "Possible : **si + présent**, puis présent, futur ou impératif. « Si tu **as** faim, il y **a** du pain. Si le train **est** en retard, je t'**appellerai**. »",
+  "Imaginée : **si + imparfait**, puis conditionnel. « Si j'**avais** une voiture, je t'**emmènerais**. » Je n'ai pas de voiture, donc je ne t'emmène pas.",
+]
+table = { caption = "Deux modèles à retenir", head = ["La situation", "Après si", "Le résultat"], rows = [["C'est possible", "présent", "futur, présent ou impératif"], ["C'est imaginé aujourd'hui", "imparfait", "conditionnel présent"]] }
+examples = [
+  ["Si vous **avez** une question, **levez** la main.", "Condition possible, puis un ordre."],
+  ["Si elle **parlait** allemand, elle **trouverait** plus facilement un poste à Zurich.", "Elle ne parle pas allemand."],
+  ["Nous partirons à huit heures, **s'il** ne neige pas.", "« Si » devient « s' » seulement devant il et ils."],
+  ["Et **si** on **commençait** ?", "Une proposition, à l'imparfait."],
+]
+mistake = { wrong = "S'il fera beau, on ira au lac.", right = "S'il fait beau, on ira au lac.", why = "Jamais de futur après « si » quand il exprime une condition. Le futur est dans l'autre partie." }
+exercise = [
+  { sentence = "Si tu ___ ton examen, on fera la fête.", choices = ["réussiras", "réussis", "réussirais"], answer = "réussis", why = "Si + présent, résultat au futur." },
+  { sentence = "Si j'habitais plus près, je ___ à pied.", choices = ["viendrais", "viendrai", "venais"], answer = "viendrais", why = "Si + imparfait, résultat au conditionnel." },
+  { sentence = "S'ils ___ moins de bruit, tout le monde dormirait mieux.", choices = ["feraient", "font", "faisaient"], answer = "faisaient", why = "Le résultat est au conditionnel, donc l'imparfait après « si »." },
+]
+related = ["conditionnel", "futur", "imparfait"]
+
+[[lesson]]
+topic = "Plus-que-parfait"
+slug = "plus-que-parfait"
+title = "Le plus-que-parfait : le passé avant le passé"
+description = "J'étais déjà parti quand il est arrivé : comprendre et former le plus-que-parfait au niveau B1, avec des exemples expliqués et un mini-exercice."
+intro = [
+  "Tu racontes une histoire au passé et tu dois parler d'une chose arrivée **encore avant** ? C'est le rôle du plus-que-parfait. « Je n'ai pas pu entrer : j'**avais oublié** mes clés. »",
+  "Pense à deux points sur une ligne. D'abord j'oublie mes clés, ensuite j'arrive devant la porte. Le premier point est au plus-que-parfait.",
+  "La forme est simple si tu connais le passé composé : mets **avoir** ou **être** à l'**imparfait**. J'ai fini → j'**avais** fini. Elle est sortie → elle **était** sortie.",
+]
+examples = [
+  ["Quand nous sommes arrivés, le film **avait** déjà **commencé**.", "1. le film commence ; 2. nous arrivons."],
+  ["Elle connaissait la ville, car elle y **était venue** enfant.", "Avec être, on accorde le participe."],
+  ["Il m'a rendu le livre que je lui **avais prêté**.", ""],
+  ["Je ne savais pas que vous **aviez déménagé**.", "Une information apprise plus tard."],
+]
+mistake = { wrong = "Quand je suis arrivé, le bus est déjà parti.", right = "Quand je suis arrivé, le bus était déjà parti.", why = "Le bus est parti avant mon arrivée. Avec deux passés composés, on ne voit pas cet ordre." }
+exercise = [
+  { sentence = "Il avait faim parce qu'il n'___ pas mangé depuis la veille.", choices = ["avait", "a", "aurait"], answer = "avait", why = "Ne pas manger se passe avant : plus-que-parfait." },
+  { sentence = "Elles étaient fatiguées : elles ___ levées à quatre heures.", choices = ["s'étaient", "s'avaient", "se sont"], answer = "s'étaient", why = "Un verbe avec « se » prend être, ici à l'imparfait." },
+  { sentence = "J'ai retrouvé le parapluie que j'avais ___ dans le tram.", choices = ["perdre", "perdu", "perdais"], answer = "perdu", why = "Après avoir ou être, on met le participe passé." },
+]
+related = ["passe-compose", "imparfait", "discours-rapporte"]
+
+[[lesson]]
+topic = "Pronoms relatifs"
+slug = "pronoms-relatifs"
+title = "Qui, que, où, dont : les pronoms relatifs simples"
+description = "Relier deux phrases avec qui, que, où et dont : une méthode simple pour choisir au niveau B1, avec exemples et mini-exercice corrigé."
+intro = [
+  "Un pronom relatif colle deux phrases pour ne pas répéter un nom. « J'ai un voisin. Ce voisin joue du piano. » → « J'ai un voisin **qui** joue du piano. »",
+  "Regarde ce qui vient après. Un **verbe** tout de suite ? C'est souvent **qui**. Une **personne** puis un verbe ? C'est souvent **que** : « le gâteau **que** tu as fait ».",
+  "**Où** remplace un lieu ou un moment. **Dont** remplace un mot avec « de » : je parle **de** ce film, c'est le film **dont** je parle.",
+]
+table = { caption = "Une question pour choisir", head = ["Dans la deuxième phrase, le nom est…", "On dit"], rows = [["celui qui fait l'action", "qui"], ["l'objet du verbe, sans préposition", "que, qu'"], ["un lieu ou un moment", "où"], ["après « de »", "dont"]] }
+examples = [
+  ["La collègue **qui** m'a formé part à la retraite.", "La collègue m'a formé."],
+  ["Voici le contrat **qu'**on m'a envoyé.", "« Que » devient « qu' », mais « qui » ne change jamais."],
+  ["Je me souviens du jour **où** je suis arrivé ici.", "Un moment : où, pas « quand »."],
+  ["C'est un outil **dont** j'ai besoin tous les jours.", "Avoir besoin de."],
+]
+mistake = { wrong = "la personne que m'a aidé", right = "la personne qui m'a aidé", why = "C'est la personne qui fait l'action d'aider : « qui ». Le petit mot « m' » n'est pas le sujet." }
+exercise = [
+  { sentence = "Le quartier ___ j'habite est tranquille.", choices = ["que", "où", "dont"], answer = "où", why = "J'habite dans ce quartier : un lieu." },
+  { sentence = "Les photos ___ tu m'as montrées sont magnifiques.", choices = ["qui", "dont", "que"], answer = "que", why = "Tu m'as montré les photos : objet sans préposition." },
+  { sentence = "Voilà le médecin ___ je t'ai parlé.", choices = ["dont", "que", "qui"], answer = "dont", why = "Parler de quelqu'un : dont." },
+]
+related = ["pronoms-complements", "connecteurs", "voix-passive"]
+
+[[lesson]]
+topic = "Subjonctif"
+slug = "subjonctif"
+title = "Le subjonctif présent : quand et comment l'utiliser"
+description = "Il faut que je parte : les expressions qui demandent le subjonctif, sa formation et les verbes irréguliers du niveau B1, avec exercice."
+intro = [
+  "Le subjonctif arrive après certaines expressions avec **que**. Elles montrent une nécessité (**il faut que**), un souhait (**je voudrais que**), un sentiment (**je suis content que**) ou un doute (**je ne crois pas que**).",
+  "Pour beaucoup de verbes, prends « ils » au présent, enlève **-ent** et ajoute **-e, -es, -e, -ions, -iez, -ent**. Ils partent → il faut que je **parte**.",
+  "Si c'est la **même personne** dans les deux parties, on n'utilise pas le subjonctif, mais l'infinitif : je veux **partir**. Mais : je veux que **tu partes**.",
+]
+table = { caption = "Des verbes irréguliers fréquents", head = ["Verbe", "que je…", "que nous…"], rows = [["être", "sois", "soyons"], ["avoir", "aie", "ayons"], ["aller", "aille", "allions"], ["faire", "fasse", "fassions"], ["pouvoir", "puisse", "puissions"], ["savoir", "sache", "sachions"]] }
+examples = [
+  ["Il faut que vous **remplissiez** ce formulaire.", "Une nécessité."],
+  ["Je suis content que tu **sois** là.", "Un sentiment."],
+  ["Appelle-moi **avant que** je **parte**.", "Avant que, pour que et bien que demandent le subjonctif."],
+  ["J'espère que tu **viendras**.", "Attention : après « espérer que », pas de subjonctif."],
+]
+mistake = { wrong = "Je veux que tu viens.", right = "Je veux que tu viennes.", why = "« Vouloir que » exprime un souhait sur une autre personne : le subjonctif est obligatoire." }
+exercise = [
+  { sentence = "Il faut que nous ___ à l'heure.", choices = ["sommes", "soyons", "serons"], answer = "soyons", why = "« Il faut que » + subjonctif de être." },
+  { sentence = "Je pense qu'il ___ raison.", choices = ["a", "ait", "aie"], answer = "a", why = "« Je pense que » à la forme positive est suivi de l'indicatif." },
+  { sentence = "Elle parle lentement pour que tout le monde ___.", choices = ["comprend", "comprendra", "comprenne"], answer = "comprenne", why = "« Pour que » demande le subjonctif." },
+]
+related = ["conditionnel", "connecteurs", "present"]
+
+[[lesson]]
+topic = "Travail"
+slug = "travail"
+title = "Le français du travail : candidature, entretien et contrat"
+description = "CV, lettre de motivation, délai de congé : le vocabulaire B1 pour chercher un emploi ou un apprentissage en Suisse, avec exercice."
+intro = [
+  "Pour répondre à une annonce, on envoie un **dossier de candidature** : un CV, une lettre de motivation et des copies de certificats. En Suisse, les **certificats de travail** des anciens employeurs comptent beaucoup.",
+  "Pendant l'**entretien d'embauche**, on parle de ses **compétences** (ce qu'on sait faire) et de ses **qualités** (comment on est). Un exemple précis vaut mieux qu'une longue liste.",
+  "Dans le contrat, cherche quatre informations : le **taux d'activité** (80 %, 100 %), le salaire, le **temps d'essai** et le **délai de congé**.",
+]
+table = { caption = "Des mots proches à ne pas confondre", head = ["Le mot", "Ce que ça veut dire"], rows = [["postuler", "envoyer sa candidature"], ["engager, embaucher", "donner un emploi à quelqu'un"], ["démissionner", "quitter son emploi, par choix"], ["être licencié", "perdre son emploi, par décision de l'employeur"], ["un stage", "une courte période pour découvrir un métier"], ["un apprentissage", "une formation en entreprise et à l'école"]] }
+examples = [
+  ["Je **postule** pour la place d'assistante en pharmacie.", "Postuler pour ou à un poste."],
+  ["J'ai trois ans d'**expérience** dans la restauration.", "« J'ai de l'expérience », pas « je suis expérience »."],
+  ["Le temps d'essai **dure** trois mois.", "Pendant ce temps, on peut arrêter plus vite."],
+  ["Je suis **disponible** dès le premier mars.", "Dès : à partir de."],
+]
+mistake = { wrong = "J'ai appliqué pour ce poste.", right = "J'ai postulé pour ce poste.", why = "« Appliquer » vient ici de l'anglais. En français, on applique une crème ou une règle." }
+exercise = [
+  { sentence = "Elle a trouvé mieux ailleurs, alors elle a ___.", choices = ["démissionné", "embauché", "licencié"], answer = "démissionné", why = "Elle part par choix." },
+  { sentence = "Pouvez-vous commencer lundi ? – Oui, je suis ___.", choices = ["absent", "disponible", "occupé"], answer = "disponible", why = "Disponible : libre pour commencer." },
+  { sentence = "L'employeur m'a demandé une copie de mes ___.", choices = ["entretiens", "horaires", "certificats"], answer = "certificats", why = "On joint les certificats au dossier." },
+]
+related = ["conditionnel", "connecteurs", "discours-rapporte"]
+
+[[lesson]]
+topic = "Voix passive"
+slug = "voix-passive"
+title = "La voix passive : le colis a été livré"
+description = "Quand la personne qui agit n'est pas importante : former le passif avec être, choisir le temps et utiliser « on ». Leçon B1 avec exercice."
+intro = [
+  "À la voix active, on commence par la personne qui agit : « La factrice livre le colis. » À la voix **passive**, on commence par la chose : « Le colis **est livré** par la factrice. »",
+  "On l'utilise quand on ne sait pas qui a agi, ou quand ce n'est pas important : « Mon vélo **a été volé**. » Tu la lis dans les journaux, les lettres officielles et les modes d'emploi.",
+  "La recette : **être** + participe passé. C'est **être** qui porte le temps, et le participe s'accorde avec le sujet.",
+]
+table = { caption = "Le temps est dans le verbe être", head = ["Temps", "Actif", "Passif"], rows = [["présent", "on répare la route", "la route est réparée"], ["passé composé", "on a réparé la route", "la route a été réparée"], ["imparfait", "on réparait la route", "la route était réparée"], ["futur", "on réparera la route", "la route sera réparée"]] }
+examples = [
+  ["Les résultats **seront envoyés** vendredi.", "On ne dit pas qui les envoie."],
+  ["Cette école **a été construite** en 1970.", "« École » est féminin : construite."],
+  ["Le pont est fermé **par** la police.", "« Par » présente la personne qui agit."],
+  ["**On** m'a volé mon vélo.", "À l'oral, « on » remplace souvent le passif."],
+]
+mistake = { wrong = "La lettre a envoyé hier.", right = "La lettre a été envoyée hier.", why = "La lettre ne fait pas l'action. Il faut « été », et un -e car « lettre » est féminin." }
+exercise = [
+  { sentence = "Le rendez-vous ___ annulé ce matin.", choices = ["a été", "a", "est été"], answer = "a été", why = "Passé composé de être : a été." },
+  { sentence = "Les nouvelles machines ont été ___ hier.", choices = ["installé", "installées", "installer"], answer = "installées", why = "« Machines » est féminin pluriel." },
+  { sentence = "Ce plat est préparé ___ les élèves.", choices = ["de", "pour", "par"], answer = "par", why = "« Par » dit qui fait l'action." },
+]
+related = ["passe-compose", "pronoms-relatifs", "environnement"]

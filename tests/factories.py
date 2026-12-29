@@ -74,12 +74,14 @@ def make_question(
     status: Status = Status.TO_CHECK,
     private: bool = False,
     pictures: Sequence[MediaFile] = (),
+    level: str = "A1",
+    topic: Topic | None = None,
     **changes: Any,
 ) -> Question:
     source = Source.objects.get()
     question = Question(
-        level="A1",
-        topic=Topic.objects.get(name="Articles"),
+        level=level,
+        topic=topic or Topic.objects.get(name="Articles"),
         source=source,
         licence=source.default_licence,
         attribution=source.default_attribution,

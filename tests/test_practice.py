@@ -7,8 +7,9 @@ from django.test import Client
 from apps.accounts.models import User
 from apps.practice import views
 from apps.practice.domain.run import Run, read_answer
+from apps.practice.selectors import draw_questions, results_by_topic
 from apps.questions.domain.drafts import Kind
-from apps.questions.models import ErrorReport, Question, Status
+from apps.questions.models import ErrorReport, Question, Status, Topic
 from tests.factories import make_draft, make_question
 
 CHOOSE = "/entrainement/"
@@ -158,3 +159,40 @@ class TestJourney:
         assert Session.objects.count() == 1
         client.session.flush()
         assert not Session.objects.exists()
+
+
+# What the browser remembers
+
+
+def test_the_summary_gives_the_results_by_topic(client: Client, teacher: User) -> None:
+    other = Topic.objects.create(name="Autre thème")
+    first, second = publish(teacher), publish(teacher, topic=other)
+    results = results_by_topic([first.pk, second.pk, first.pk], [1, 0.5, 0])
+    assert {(r.name, r.right, r.wrong) for r in results} == {
+        ("Articles", 1, 1),
+        ("Autre thème", 0, 1),
+    }
+    start(client)
+    for number in (1, 2):
+        reply(client, "2", number)
+        client.post(NEXT, {"number": number})
+    page = client.get(SUMMARY).text
+    assert page.count("data-result ") == 2
+    assert 'id="keep-progress" data-run="' in page
+    assert "Question test" not in page
+
+
+def test_a_mix_shares_the_questions_between_its_topics(client: Client, teacher: User) -> None:
+    topics = [Topic.objects.get(name="Articles"), Topic.objects.create(name="Autre thème")]
+    for topic in topics:
+        for _ in range(6):
+            publish(teacher, topic=topic)
+    drawn = draw_questions("A1", topics, 5)
+    assert sorted(Question.objects.filter(pk__in=drawn, topic=t).count() for t in topics) == [2, 3]
+    data = {"niveau": "A1", "count": 5, "mix": [topics[1].pk]}
+    client.post(CHOOSE, data)
+    run = client.session[views.SESSION_KEY]
+    assert set(Question.objects.filter(pk__in=run["questions"]).values_list("topic__name")) == {
+        ("Autre thème",)
+    }
+    assert "Ce choix n'est plus possible" in client.post(CHOOSE, data | {"mix": ["x"]}).text

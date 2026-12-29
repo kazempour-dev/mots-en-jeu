@@ -1,6 +1,11 @@
 """What search engines and messaging apps show about the public pages."""
 
 from dataclasses import dataclass
+from functools import cache
+
+from django.urls import reverse
+
+from apps.core.lessons import all_lessons
 
 
 @dataclass(frozen=True)
@@ -30,6 +35,12 @@ PUBLIC_PAGES = {
         "vocabulaire. Sans compte, sans chronomètre et sans classement.",
         is_indexed=True,
     ),
+    "practice:lessons": PublicPage(
+        "Apprendre le français : leçons courtes A1, A2 et B1",
+        "Une leçon courte pour chaque thème : la règle, des exemples, une erreur fréquente et un "
+        "mini-exercice corrigé. Gratuit et sans compte.",
+        is_indexed=True,
+    ),
     "questions:credits": PublicPage(
         "Sources et licences",
         "L'origine des questions, des dessins, des photos, des musiques et de la police de "
@@ -46,6 +57,10 @@ PUBLIC_PAGES = {
         "Mentions légales",
         "La personne responsable du site, l'hébergeur et l'adresse de contact.",
         is_indexed=True,
+    ),
+    "core:preferences": PublicPage(
+        "Mes préférences",
+        "Voir et effacer ce que ce navigateur retient : le dernier choix, les progrès et le son.",
     ),
     "games:join": PublicPage(
         "Entre dans la partie",
@@ -86,3 +101,16 @@ PUBLIC_PAGES = {
         "Nouveau mot de passe", "La page pour choisir un nouveau mot de passe."
     ),
 }
+
+
+@cache
+def indexed_addresses() -> list[str]:
+    """Every address for search engines, without the name of the site."""
+    fixed = [reverse(name) for name, page in PUBLIC_PAGES.items() if page.is_indexed]
+    lessons = list(all_lessons().values())
+    levels = dict.fromkeys(lesson.level.lower() for lesson in lessons)
+    return [
+        *fixed,
+        *(reverse("practice:level_lessons", args=[level]) for level in levels),
+        *(reverse("practice:lesson", args=[item.level.lower(), item.slug]) for item in lessons),
+    ]

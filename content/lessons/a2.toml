@@ -1,0 +1,250 @@
+# Public lessons of level A2, written for this site. Never copy an official question here.
+
+[[lesson]]
+topic = "Comparaison"
+slug = "comparaison"
+title = "Plus, moins, aussi… que : comparer en français"
+description = "Comparer deux choses en français : plus grand que, autant de, meilleur ou mieux ? Règles A2, exemples et mini-exercice corrigé."
+intro = [
+  "Pour comparer, on a besoin de deux mots : un mot avant (**plus, moins, aussi**) et le mot **que** après. « Le bus est **moins** cher **que** le taxi. »",
+  "Avec un nom, on ajoute **de** : **plus de** temps, **moins de** bruit. Pour dire la même quantité, on change de mot : **autant de** places.",
+  "Deux mots ont une forme spéciale. **Bon** devient **meilleur**. **Bien** devient **mieux**.",
+]
+table = { caption = "Quelle forme choisir ?", head = ["", "+", "=", "–"], rows = [["avec un adjectif", "plus cher que", "aussi cher que", "moins cher que"], ["avec un nom", "plus de temps que", "autant de temps que", "moins de temps que"], ["avec un verbe", "il dort plus que moi", "il dort autant que moi", "il dort moins que moi"]] }
+examples = [
+  ["Mon nouvel appartement est **plus clair que** l'ancien.", ""],
+  ["Il y a **autant d'**élèves **que** l'année passée.", "La même quantité."],
+  ["Ce pain est **meilleur**, et il se garde **mieux**.", "Meilleur parle d'un nom, mieux parle d'un verbe."],
+  ["C'est la rue **la plus calme** du quartier.", "Une chose comparée à toutes les autres."],
+]
+mistake = { wrong = "Ce café est plus bon.", right = "Ce café est meilleur.", why = "« Plus bon » n'existe pas quand on compare le goût ou la qualité. On dit « meilleur »." }
+exercise = [
+  { sentence = "Le train est ___ rapide que le bus, il arrive avant.", choices = ["plus", "aussi", "moins"], answer = "plus", why = "Le train arrive avant : il est plus rapide." },
+  { sentence = "J'ai ___ travail que toi : huit heures par jour tous les deux.", choices = ["aussi de", "autant de", "plus de"], answer = "autant de", why = "Même quantité avec un nom : autant de." },
+  { sentence = "Tu parles ___ qu'avant, bravo !", choices = ["meilleur", "plus bien", "mieux"], answer = "mieux", why = "« Parler » est un verbe : bien devient mieux." },
+]
+related = ["quantites", "adjectifs", "logement"]
+
+[[lesson]]
+topic = "Futur"
+slug = "futur"
+title = "Futur proche et futur simple : je vais partir, je partirai"
+description = "Quelle différence entre « je vais partir » et « je partirai » ? Former le futur au niveau A2, verbes irréguliers et mini-exercice."
+intro = [
+  "Pour parler de demain, le plus simple est le **futur proche** : le verbe **aller** au présent, puis un infinitif. « Je **vais appeler** la régie. »",
+  "Le **futur simple** est un seul mot : on prend l'infinitif et on ajoute **-ai, -as, -a, -ons, -ez, -ont**. Pour les verbes en -re, on enlève le e : prendre, je prendrai.",
+  "On choisit souvent le futur proche pour un projet déjà décidé, et le futur simple pour une promesse, une prévision ou un moment plus lointain. Dans beaucoup de phrases, les deux sont possibles.",
+]
+table = { caption = "Des débuts irréguliers au futur simple", head = ["Verbe", "Je…"], rows = [["être", "serai"], ["avoir", "aurai"], ["aller", "irai"], ["faire", "ferai"], ["venir", "viendrai"], ["pouvoir", "pourrai"], ["voir", "verrai"]] }
+examples = [
+  ["Attention, tu **vas tomber** !", "C'est tout proche : futur proche."],
+  ["Un jour, j'**ouvrirai** mon restaurant.", "Un rêve, plus loin : futur simple."],
+  ["Demain, il **fera** beau.", "La météo utilise le futur simple."],
+  ["On **ne va pas** attendre longtemps.", "La négation entoure « aller »."],
+]
+mistake = { wrong = "Quand je serai arrivé, je vais t'appellerai.", right = "Quand j'arriverai, je t'appellerai.", why = "On ne mélange pas les deux futurs dans un même verbe. Après « quand », le français met aussi le futur." }
+exercise = [
+  { sentence = "La semaine prochaine, nous ___ dans un nouvel appartement.", choices = ["serons", "étions", "serez"], answer = "serons", why = "« Être » au futur : nous serons." },
+  { sentence = "Prends ton manteau, il ___ pleuvoir.", choices = ["est", "va", "a"], answer = "va", why = "Futur proche : aller + infinitif." },
+  { sentence = "Je te promets que je ___ demain.", choices = ["viendrai", "venirai", "viens de"], answer = "viendrai", why = "« Venir » a un début irrégulier : viendr-." },
+]
+related = ["present", "conditionnel", "hypothese-avec-si"]
+
+[[lesson]]
+topic = "Imparfait"
+slug = "imparfait"
+title = "L'imparfait : raconter comment c'était avant"
+description = "Quand utiliser l'imparfait et comment le former ? Habitudes, descriptions, différence avec le passé composé et mini-exercice A2."
+intro = [
+  "L'imparfait montre le **décor** du passé : comment c'était, ce qu'on faisait d'habitude. « Quand j'**étais** petit, on **habitait** près de la mer. »",
+  "Pour le former, prends « nous » au présent et enlève **-ons** : nous finiss-ons. Ajoute **-ais, -ais, -ait, -ions, -iez, -aient**. Un seul verbe est différent : **être**, j'étais.",
+  "Le passé composé raconte une action finie qui arrive dans ce décor : « Je **dormais** quand le téléphone **a sonné**. »",
+]
+examples = [
+  ["Avant, je **prenais** le bus tous les jours.", "Une habitude du passé."],
+  ["Il **faisait** froid et la rue **était** vide.", "Une description."],
+  ["Nous **mangions** quand tu es arrivé.", "Une action en cours, coupée par une autre."],
+  ["Si on **allait** au parc ?", "« Si » + imparfait : une proposition polie."],
+]
+mistake = { wrong = "Hier, j'achetais un vélo.", right = "Hier, j'ai acheté un vélo.", why = "L'action est finie et arrive une seule fois : c'est le passé composé." }
+exercise = [
+  { sentence = "Quand elle avait dix ans, elle ___ du football chaque mercredi.", choices = ["faisait", "a fait", "fera"], answer = "faisait", why = "« Chaque mercredi » montre une habitude." },
+  { sentence = "Nous ___ la télévision quand la lumière s'est éteinte.", choices = ["regardons", "regardions", "avons regardé"], answer = "regardions", why = "L'action était en cours." },
+  { sentence = "À cette époque, les loyers ___ moins chers.", choices = ["était", "sont", "étaient"], answer = "étaient", why = "« Les loyers » est pluriel : -aient." },
+]
+related = ["passe-compose", "plus-que-parfait", "conditionnel"]
+
+[[lesson]]
+topic = "Lieux et prépositions"
+slug = "lieux-et-prepositions"
+title = "À, chez, en, dans, sur : les prépositions de lieu"
+description = "Je vais au travail, chez le dentiste, en Suisse : choisir la bonne préposition de lieu au niveau A2, avec exemples et exercice."
+intro = [
+  "La préposition dépend du mot qui suit. Devant une **personne** ou un métier, on dit **chez** : chez Ali, chez le coiffeur. Devant un **endroit**, on dit souvent **à** : à la poste, à l'hôpital.",
+  "**À** se colle à certains articles : à + le devient **au**, à + les devient **aux**. Avec **de**, c'est pareil : **du** et **des**.",
+  "Pour les villes et les pays : **à** Genève, **en** Suisse (pays féminin), **au** Portugal (pays masculin), **aux** États-Unis (pluriel).",
+]
+table = { caption = "Aller et venir", head = ["Lieu", "Je vais…", "Je viens…"], rows = [["le marché", "au marché", "du marché"], ["la gare", "à la gare", "de la gare"], ["l'école", "à l'école", "de l'école"], ["mon frère", "chez mon frère", "de chez mon frère"]] }
+examples = [
+  ["Les clés sont **dans** le tiroir, **sous** les papiers.", "Dans : à l'intérieur. Sous : plus bas."],
+  ["La pharmacie est **en face de** la banque.", "En face de, à côté de, près de : avec « de »."],
+  ["On se retrouve **devant** le cinéma.", "Devant : on voit l'entrée. Le contraire est « derrière »."],
+  ["Je passe **par** le pont, puis je tourne **à** gauche.", ""],
+]
+mistake = { wrong = "Je vais au médecin.", right = "Je vais chez le médecin.", why = "Le médecin est une personne : chez. Mais on dit « à l'hôpital », parce que c'est un bâtiment." }
+exercise = [
+  { sentence = "Ce soir, on mange ___ mes parents.", choices = ["à", "chez", "dans"], answer = "chez", why = "« Mes parents » sont des personnes." },
+  { sentence = "Elle travaille ___ Italie.", choices = ["à", "au", "en"], answer = "en", why = "Devant un pays féminin ou qui commence par une voyelle : en." },
+  { sentence = "Le parking est à côté ___ supermarché.", choices = ["du", "de le", "au"], answer = "du", why = "À côté de + le supermarché : de + le devient du." },
+]
+related = ["voyages-et-transports", "logement", "sante"]
+
+[[lesson]]
+topic = "Logement"
+slug = "logement"
+title = "Chercher un appartement : le vocabulaire du logement"
+description = "Loyer, charges, régie, état des lieux : comprendre une annonce d'appartement à Genève et parler de son logement en français A2."
+intro = [
+  "À Genève, une annonce dit souvent « 3 pièces ». Attention : la **cuisine** compte comme une pièce. Un 3 pièces a donc en général une cuisine, un salon et une chambre.",
+  "On paie chaque mois un **loyer**. Les **charges** paient par exemple le chauffage et l'eau chaude. Lis bien si elles sont **comprises** dans le prix.",
+  "La **régie** est l'entreprise qui s'occupe de l'immeuble. On lui écrit pour une réparation ou pour partir.",
+]
+table = { caption = "Lire une annonce", head = ["Le mot", "Ce que ça veut dire"], rows = [["à louer", "on paie chaque mois, on n'achète pas"], ["le bail", "le contrat entre le propriétaire et le locataire"], ["l'état des lieux", "la visite pour noter ce qui est abîmé"], ["la garantie de loyer", "l'argent bloqué jusqu'au départ"], ["libre de suite", "on peut entrer maintenant"]] }
+examples = [
+  ["Le loyer est de 1450 francs, **charges comprises**.", "Rien à ajouter pour le chauffage."],
+  ["Le lavabo **fuit**, je vais appeler la régie.", "De l'eau coule quand elle ne devrait pas."],
+  ["Nous avons **emménagé** en mars.", "Emménager : entrer. Déménager : changer de logement."],
+  ["La **buanderie** est au sous-sol.", "La pièce avec les machines à laver de l'immeuble."],
+]
+mistake = { wrong = "Je loue mon appartement à une régie, je paie 1200 francs.", right = "Je suis locataire, je paie 1200 francs à la régie.", why = "« Louer » a deux sens : payer pour habiter, ou recevoir de l'argent. « Je suis locataire » est toujours clair." }
+exercise = [
+  { sentence = "Chaque mois, la locataire paie son ___.", choices = ["bail", "loyer", "étage"], answer = "loyer", why = "Le bail est le contrat, pas l'argent." },
+  { sentence = "Il n'y a pas d'ascenseur, il faut prendre l'___.", choices = ["escalier", "immeuble", "entrée"], answer = "escalier", why = "On monte à pied par l'escalier." },
+  { sentence = "Le chauffage ne marche plus : il est en ___.", choices = ["travail", "panne", "visite"], answer = "panne", why = "Une machine qui ne marche plus est en panne." },
+]
+related = ["lieux-et-prepositions", "comparaison", "quantites"]
+
+[[lesson]]
+topic = "Passé composé"
+slug = "passe-compose"
+title = "Le passé composé : avec avoir ou avec être ?"
+description = "J'ai mangé, je suis parti : former le passé composé, choisir avoir ou être et accorder le participe au niveau A2. Avec exercice."
+intro = [
+  "Le passé composé raconte une action finie. Il a deux morceaux : **avoir** ou **être** au présent, et le **participe passé**. « J'**ai fini**. Elle **est arrivée**. »",
+  "Presque tous les verbes prennent **avoir**. Une petite liste prend **être** : aller, venir, arriver, partir, entrer, sortir, monter, descendre, rester, tomber, naître, mourir. Les verbes avec **se** aussi : se lever, se laver.",
+  "Avec **être**, le participe s'accorde avec la personne, comme un adjectif : il est parti, elle est parti**e**, ils sont parti**s**.",
+]
+table = { caption = "Le participe passé", head = ["Verbe", "Participe"], rows = [["parler", "parlé"], ["finir", "fini"], ["prendre", "pris"], ["faire", "fait"], ["voir", "vu"], ["être", "été"], ["avoir", "eu"]] }
+examples = [
+  ["Hier, j'**ai vu** un bon film.", "Avec avoir."],
+  ["Sofia **est née** à Lisbonne.", "Avec être : -e pour une femme."],
+  ["Nous **nous sommes levés** tôt.", "Un verbe avec « se » prend être."],
+  ["Je **n'ai pas** compris.", "La négation entoure avoir ou être."],
+]
+mistake = { wrong = "J'ai allé à la poste.", right = "Je suis allé à la poste.", why = "« Aller » fait partie de la petite liste des verbes avec être. Une femme écrit « je suis allée »." }
+exercise = [
+  { sentence = "Ils ___ arrivés en retard.", choices = ["ont", "sont", "était"], answer = "sont", why = "« Arriver » se conjugue avec être." },
+  { sentence = "Est-ce que tu as ___ la lettre ?", choices = ["lire", "lis", "lu"], answer = "lu", why = "Le participe passé de « lire » est « lu »." },
+  { sentence = "Ma collègue est ___ à midi.", choices = ["sorti", "sortie", "sortir"], answer = "sortie", why = "Avec être, on accorde : une femme, donc -e." },
+]
+related = ["imparfait", "etre-et-avoir", "plus-que-parfait"]
+
+[[lesson]]
+topic = "Pronoms compléments"
+slug = "pronoms-complements"
+title = "Le, la, lui, leur : les pronoms compléments"
+description = "Je le vois, je lui parle : choisir entre le, la, les, lui et leur et placer le pronom au bon endroit. Niveau A2, avec mini-exercice."
+intro = [
+  "Un pronom évite de répéter un nom. « Tu connais Léa ? – Oui, je **la** connais. »",
+  "Regarde le verbe. S'il n'y a **pas de petit mot** entre le verbe et le nom, on dit **le, la, les** : je vois Paul, je **le** vois. S'il y a **à** devant une personne, on dit **lui, leur** : je parle à Paul, je **lui** parle.",
+  "Le pronom se place **avant** le verbe. C'est souvent différent dans les autres langues.",
+]
+table = { caption = "Deux familles", head = ["Verbe sans « à »", "Verbe avec « à » + personne"], rows = [["voir, aider, attendre, écouter", "parler, téléphoner, répondre, demander"], ["je l'aide", "je lui téléphone"], ["je les attends", "je leur réponds"]] }
+examples = [
+  ["Cette lettre, je **l'**ai reçue hier.", "Devant une voyelle : l'."],
+  ["Il **nous** écoute.", "Me, te, nous et vous sont pareils dans les deux familles."],
+  ["Je vais **leur** écrire.", "Avec deux verbes, le pronom est devant l'infinitif."],
+  ["Appelle-**moi** ce soir !", "Pour un ordre, le pronom vient après."],
+]
+mistake = { wrong = "Je lui aide.", right = "Je l'aide.", why = "On aide quelqu'un, sans « à ». C'est donc le, la ou l', même si ta langue fait autrement." }
+exercise = [
+  { sentence = "Tes voisins ? Je ___ connais bien.", choices = ["les", "leur", "lui"], answer = "les", why = "On connaît quelqu'un, sans « à »." },
+  { sentence = "Je téléphone à ma mère et je ___ raconte tout.", choices = ["la", "lui", "le"], answer = "lui", why = "On raconte quelque chose à quelqu'un." },
+  { sentence = "Ce livre est à toi ? Je veux ___.", choices = ["le lire", "lire le", "lui lire"], answer = "le lire", why = "Le pronom est devant l'infinitif." },
+]
+related = ["pronoms-relatifs", "passe-compose", "discours-rapporte"]
+
+[[lesson]]
+topic = "Quantités"
+slug = "quantites"
+title = "Un peu de, beaucoup de, trop de : dire la quantité"
+description = "Un kilo de, assez de, plusieurs, en : parler des quantités en français A2 sans erreur d'article, avec exemples et mini-exercice."
+intro = [
+  "Après un mot de quantité, on dit simplement **de** : beaucoup **de** monde, un litre **de** lait, une boîte **de** thon. Le singulier ou le pluriel ne change rien.",
+  "**Trop** est un problème : il y a trop de sel. **Assez** est suffisant : il y a assez de sel. **Pas assez** : il en manque.",
+  "Pour ne pas répéter le nom, on dit **en**, avant le verbe : « Tu veux du café ? – Oui, j'**en** veux un peu. »",
+]
+table = { caption = "Du plus petit au plus grand", head = ["La quantité", "Exemple"], rows = [["ne… pas de", "Il n'y a pas de place."], ["un peu de", "un peu de temps"], ["quelques, plusieurs", "quelques jours, plusieurs fois"], ["assez de", "assez d'argent"], ["beaucoup de", "beaucoup de travail"], ["trop de", "trop de bruit"]] }
+examples = [
+  ["Je voudrais **deux tranches de** jambon.", ""],
+  ["Il reste **quelques** places.", "« Quelques » et « plusieurs » sont sans « de »."],
+  ["Des œufs ? J'**en** ai acheté six.", "« En » remplace « des œufs ». On garde le nombre."],
+  ["Il a **très** faim et il mange **beaucoup**.", "Très devant un adjectif ou « faim » ; beaucoup après un verbe."],
+]
+mistake = { wrong = "J'ai beaucoup des amis.", right = "J'ai beaucoup d'amis.", why = "Après « beaucoup », on dit « de » ou « d' », jamais « des » dans ce sens." }
+exercise = [
+  { sentence = "Il y a ___ voitures dans cette rue, c'est dangereux.", choices = ["trop de", "trop des", "trop"], answer = "trop de", why = "Mot de quantité + de + nom." },
+  { sentence = "Tu as des frères ? – Oui, j'___ ai deux.", choices = ["y", "les", "en"], answer = "en", why = "Avec un nombre, on utilise « en »." },
+  { sentence = "Je t'ai appelé ___ fois ce matin.", choices = ["plusieurs", "beaucoup", "un peu"], answer = "plusieurs", why = "« Plusieurs » est directement devant le nom." },
+]
+related = ["nourriture", "articles", "comparaison"]
+
+[[lesson]]
+topic = "Santé"
+slug = "sante"
+title = "Chez le médecin : parler de sa santé en français"
+description = "J'ai mal à la tête, j'ai de la fièvre, une ordonnance : les phrases utiles chez le médecin et à la pharmacie, avec un exercice A2."
+intro = [
+  "Pour dire où est la douleur, on dit **avoir mal à** : j'ai mal **au** dos, j'ai mal **à la** gorge, j'ai mal **aux** dents.",
+  "Le médecin demande souvent : « Depuis quand ? » On répond avec **depuis** et le présent : « J'ai de la fièvre **depuis** deux jours. »",
+  "En Suisse, on appelle le **144** pour une ambulance. Dis d'abord où tu es, puis ce qui se passe.",
+]
+table = { caption = "Du cabinet à la pharmacie", head = ["Le mot", "À quoi ça sert"], rows = [["prendre rendez-vous", "fixer un jour et une heure"], ["une ordonnance", "le papier du médecin pour les médicaments"], ["un comprimé", "un médicament qu'on avale"], ["une pommade", "une crème sur la peau"], ["un certificat médical", "le papier pour l'école ou le travail"]] }
+examples = [
+  ["Je **tousse** beaucoup la nuit.", "Tousser : quand la gorge fait du bruit."],
+  ["Prenez ce médicament **trois fois par jour**, pendant une semaine.", "« Pendant » donne la durée."],
+  ["Je me suis **cassé** le bras.", "On dit « le bras », pas « mon bras »."],
+  ["Je suis **enrhumé**, ce n'est pas grave.", "Un rhume : le nez coule."],
+]
+mistake = { wrong = "Ma tête me fait douleur.", right = "J'ai mal à la tête.", why = "En français, c'est la personne qui a mal. « Ma tête me fait mal » est aussi possible." }
+exercise = [
+  { sentence = "Il a mal ___ genou.", choices = ["à", "au", "du"], answer = "au", why = "À + le genou devient au genou." },
+  { sentence = "Je suis malade ___ lundi.", choices = ["depuis", "pendant", "il y a"], answer = "depuis", why = "Cela a commencé lundi et ce n'est pas fini." },
+  { sentence = "La pharmacienne demande l'___ du médecin.", choices = ["annonce", "addition", "ordonnance"], answer = "ordonnance", why = "C'est le papier qui permet d'acheter le médicament." },
+]
+related = ["lieux-et-prepositions", "etre-et-avoir", "subjonctif"]
+
+[[lesson]]
+topic = "Voyages et transports"
+slug = "voyages-et-transports"
+title = "Prendre le bus, le train, le tram : les mots pour voyager"
+description = "Billet, correspondance, quai, retard : se déplacer en bus et en train en Suisse et demander son chemin en français A2."
+intro = [
+  "On dit **prendre** le bus, le train, le tram, l'avion. Avec le moyen de transport, on dit **en** : en bus, en voiture. Mais **à** pied et **à** vélo.",
+  "Au guichet : « Un **aller simple** » (sans retour) ou « un **aller-retour** ». Avec un abonnement demi-tarif, précise-le : « avec demi-tarif, s'il vous plaît ».",
+  "Écoute bien les annonces à la gare. Elles donnent toujours la **destination**, l'heure et la **voie**.",
+]
+table = { caption = "À la gare", head = ["Le mot", "Ce que ça veut dire"], rows = [["le quai, la voie", "l'endroit où le train arrive"], ["une correspondance", "un changement de train"], ["en retard de 5 minutes", "il arrive 5 minutes après"], ["supprimé", "ce train ne roule pas"], ["composter", "marquer son billet avant de monter"]] }
+examples = [
+  ["Il faut **changer** à Lausanne.", "Descendre d'un train et en prendre un autre."],
+  ["Ce bus **va jusqu'à** l'hôpital ?", "Pour vérifier la direction."],
+  ["Descendez **au prochain arrêt**.", "Le prochain : celui qui vient."],
+  ["J'ai **raté** le tram de deux minutes.", "Rater : arriver trop tard."],
+]
+mistake = { wrong = "Je monte le bus.", right = "Je monte dans le bus.", why = "On monte dans un bus et on descend du bus. « Monter » tout seul est pour un escalier ou un étage." }
+exercise = [
+  { sentence = "Le week-end, nous allons au lac ___ vélo.", choices = ["en", "à", "sur"], answer = "à", why = "À pied, à vélo, mais en bus." },
+  { sentence = "Je reviens ce soir : je prends un ___.", choices = ["aller simple", "quai", "aller-retour"], answer = "aller-retour", why = "Il y a deux trajets avec un seul billet." },
+  { sentence = "Le train de 8 h 10 arrive à 8 h 25 : il a quinze minutes de ___.", choices = ["retard", "avance", "voie"], answer = "retard", why = "Il arrive après l'heure prévue." },
+]
+related = ["lieux-et-prepositions", "nombres-et-heure", "futur"]

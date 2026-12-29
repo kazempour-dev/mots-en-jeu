@@ -56,6 +56,12 @@ Les administrateurs du site peuvent aussi voir les résultats. Nous ne vendons p
 ## Quand tu t'entraînes seul
 Tes réponses restent environ 12 heures dans une mémoire temporaire du site, sans ton nom. \
 Personne ne reçoit tes résultats.
+Ton navigateur retient ton dernier choix : niveau, thème et nombre de questions. \
+Il garde aussi tes progrès, seulement si tu réponds « Oui » à la question du bilan : \
+le thème, le nombre de réponses justes et à revoir, et la date. \
+Ces informations restent sur ton appareil, le site ne les reçoit pas. \
+Sur un ordinateur partagé, réponds « Non ». \
+Tu peux tout voir et tout effacer sur la page « Mes préférences ».
 
 ## Quand tu signales une erreur
 Nous gardons ton commentaire avec la question, sans ton nom. \
@@ -112,13 +118,15 @@ passent par ce service : {service_email}
 Le site utilise seulement cinq cookies nécessaires.
 Le premier retrouve ta place dans une partie, pendant 12 heures.
 Le deuxième sert à l'entraînement et à la connexion aux comptes, pendant 12 heures.
-Le troisième protège les formulaires, pendant un an.
-Le quatrième reconnaît le navigateur après une connexion à un compte, pendant un an. \
+Le troisième protège les formulaires, pendant 7 jours.
+Le quatrième reconnaît le navigateur après une connexion à un compte, pendant 180 jours. \
 Il sert à prévenir d'une connexion inhabituelle et à empêcher \
 qu'une autre personne bloque le compte.
 Le cinquième existe seulement si tu coches « Se souvenir de cet appareil » à la connexion. \
 Il évite de demander un code sur cet appareil, pendant 30 jours.
-Les réglages du son restent dans le navigateur de l'enseignant. Le site ne les reçoit pas.
+Le reste est dans la mémoire du navigateur : le dernier choix, les progrès et les réglages \
+du son. Le site ne le reçoit pas. Après 90 jours sans visite, tout est effacé \
+à la visite suivante. Le tableau à la fin de cette page donne la liste exacte.
 
 ## Protection contre les abus
 Pour bloquer les attaques, le site garde une empreinte codée de l'adresse Internet, \

@@ -14,7 +14,7 @@ from apps.core.permissions import (
     signed_in_required,
     teacher_required,
 )
-from apps.core.public_pages import PUBLIC_PAGES
+from apps.core.public_pages import indexed_addresses
 from apps.core.selectors import (
     CONTACT_PLACE,
     fill_legal_text,
@@ -22,6 +22,7 @@ from apps.core.selectors import (
     get_site_settings,
 )
 from apps.core.services import save_site_settings, send_test_email
+from apps.core.stored_data import STORED_ITEMS
 
 
 @login_not_required
@@ -33,7 +34,14 @@ def home(request: HttpRequest) -> HttpResponse:
 @login_not_required
 @require_safe
 def privacy(request: HttpRequest) -> HttpResponse:
-    return _render_legal_page(request, "Confidentialité", "privacy_policy")
+    return _render_legal_page(request, "Confidentialité", "privacy_policy", stored=STORED_ITEMS)
+
+
+@login_not_required
+@require_safe
+def preferences(request: HttpRequest) -> HttpResponse:
+    """Empty for the server: the browser of the visitor fills this page."""
+    return render(request, "core/preferences.html")
 
 
 @login_not_required
@@ -68,11 +76,7 @@ def robots(request: HttpRequest) -> HttpResponse:
 @login_not_required
 @require_safe
 def sitemap(request: HttpRequest) -> HttpResponse:
-    addresses = [
-        settings.PUBLIC_BASE_URL + reverse(name)
-        for name, page in PUBLIC_PAGES.items()
-        if page.is_indexed
-    ]
+    addresses = [settings.PUBLIC_BASE_URL + address for address in indexed_addresses()]
     context = {"addresses": addresses}
     return render(request, "core/sitemap.xml", context, content_type="application/xml")
 
@@ -104,7 +108,7 @@ def manifest(request: HttpRequest) -> HttpResponse:
     return JsonResponse(data, content_type="application/manifest+json")
 
 
-def _render_legal_page(request: HttpRequest, title: str, name: str) -> HttpResponse:
+def _render_legal_page(request: HttpRequest, title: str, name: str, **more: object) -> HttpResponse:
     site = get_site_settings()
     text = getattr(site, name)
     context = {
@@ -114,7 +118,7 @@ def _render_legal_page(request: HttpRequest, title: str, name: str) -> HttpRespo
         "changed_on": getattr(site, f"{name}_changed_on"),
         # The address must be on the page, but only once.
         "has_contact": CONTACT_PLACE in text,
-    }
+    } | more
     return render(request, "core/legal.html", context)
 
 

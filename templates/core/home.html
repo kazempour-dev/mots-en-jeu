@@ -4,6 +4,8 @@
 {% block title %}Quiz de français en direct, niveaux A1 à B1{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block content %}
+{# The name of the site for search engines, the same as in the header. #}
+<div itemscope itemtype="https://schema.org/WebSite" hidden><meta itemprop="name" content="{{ site_settings.site_name }}"><link itemprop="url" href="{{ public_base_url }}/"></div>
 <div class="night">
 <canvas class="sky" id="sky" aria-hidden="true" data-words="jouer mots bravo lire parler français merci école"></canvas>
 <section class="welcome">
@@ -52,7 +54,7 @@
     <div data-appears>
       <h2>Pas de partie en ce moment ?</h2>
       <p>Entraîne-toi seul, à ton rythme et sans compte.</p>
-      <p><a class="button button--quiet" href="{% url 'practice:choose' %}">Entraînement libre</a></p>
+      <p class="home__choices"><a class="button button--quiet" href="{% url 'practice:choose' %}">Entraînement libre</a> <a href="{% url 'practice:lessons' %}">Lire une leçon courte</a></p>
     </div>
     <div data-appears>
       <h2>Comment ça marche ?</h2>

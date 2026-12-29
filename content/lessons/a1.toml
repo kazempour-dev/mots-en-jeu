@@ -1,0 +1,251 @@
+# Public lessons of level A1, written for this site. Never copy an official question here.
+# **words** are shown in bold. A test compares every exercise with the question bank.
+
+[[lesson]]
+topic = "Adjectifs"
+slug = "adjectifs"
+title = "Adjectifs en français : masculin, féminin et pluriel"
+description = "Petit ou petite ? Avant ou après le nom ? Les règles simples des adjectifs A1, avec des exemples et un mini-exercice corrigé."
+intro = [
+  "Un adjectif décrit une personne ou une chose : une veste **chaude**, un voisin **gentil**. Il change avec le nom : masculin ou féminin, singulier ou pluriel.",
+  "Pour le féminin, on ajoute souvent **-e**. Pour le pluriel, on ajoute souvent **-s**. Si le masculin a déjà un **-e**, le féminin est pareil : un sac rouge, une veste rouge.",
+  "La plupart des adjectifs sont **après** le nom, surtout les couleurs et les nationalités. Quelques adjectifs courts et fréquents sont **avant** : petit, grand, bon, beau, jeune, vieux, nouveau.",
+]
+table = { caption = "Des adjectifs qui changent beaucoup", head = ["Masculin", "Féminin"], rows = [["beau", "belle"], ["nouveau", "nouvelle"], ["vieux", "vieille"], ["gentil", "gentille"], ["heureux", "heureuse"], ["blanc", "blanche"]] }
+examples = [
+  ["J'ai une **nouvelle** collègue, elle est **espagnole**.", "« Nouvelle » est avant le nom. La nationalité prend un -e."],
+  ["Il porte des chaussures **noires**.", "Le nom est féminin pluriel : -e, puis -s."],
+  ["C'est un **bel** appartement.", "Devant une voyelle, « beau » devient « bel »."],
+  ["Les rues sont **calmes** le dimanche.", "L'adjectif change aussi après le verbe « être »."],
+]
+mistake = { wrong = "une rouge voiture", right = "une voiture rouge", why = "Une couleur se place après le nom, même si elle est avant dans ta langue." }
+exercise = [
+  { sentence = "Ma sœur est très ___.", choices = ["gentil", "gentille", "gentils"], answer = "gentille", why = "« Ma sœur » est féminin singulier." },
+  { sentence = "Ils ont deux ___ chiens.", choices = ["petit", "petite", "petits"], answer = "petits", why = "« Chiens » est masculin pluriel." },
+  { sentence = "Je cherche une ___.", choices = ["chemise blanche", "blanche chemise", "chemise blanc"], answer = "chemise blanche", why = "La couleur est après le nom, et « chemise » est féminin." },
+]
+related = ["articles", "possessifs", "comparaison"]
+
+[[lesson]]
+topic = "Articles"
+slug = "articles"
+title = "Le, la, un, une, du : choisir l'article en français"
+description = "Quand dire le, un ou du ? Trois questions simples pour choisir le bon article au niveau A1, avec des exemples de tous les jours."
+intro = [
+  "En français, un nom a presque toujours un petit mot devant lui : l'article. Il montre si le nom est masculin ou féminin, et s'il y en a un ou plusieurs.",
+  "Pose-toi une question. On sait de quelle chose on parle ? Dis **le, la, l', les**. On parle d'une chose parmi d'autres ? Dis **un, une, des**. On parle d'une quantité qu'on ne compte pas ? Dis **du, de la, de l'**.",
+  "Apprends toujours un nom avec son article : pas « table », mais « **une** table ». Le genre vient alors tout seul.",
+]
+table = { caption = "Les trois familles d'articles", head = ["", "Masculin", "Féminin", "Pluriel"], rows = [["Chose connue", "le", "la", "les"], ["Une parmi d'autres", "un", "une", "des"], ["Quantité non comptée", "du", "de la", "–"]] }
+examples = [
+  ["Tu peux fermer **la** fenêtre ?", "Il y a une fenêtre ici : on sait laquelle."],
+  ["Il y a **une** pharmacie dans cette rue ?", "Une pharmacie, peu importe laquelle."],
+  ["Je bois **du** thé le matin.", "On ne compte pas le thé."],
+  ["**L'**école commence à huit heures.", "Devant une voyelle ou un h muet, « le » et « la » deviennent « l' »."],
+]
+mistake = { wrong = "J'aime du café.", right = "J'aime le café.", why = "Après aimer, adorer, préférer et détester, on parle du café en général : on utilise le, la, les." }
+exercise = [
+  { sentence = "J'achète ___ pain et du lait.", choices = ["le", "du", "un"], answer = "du", why = "On parle d'une quantité qu'on ne compte pas." },
+  { sentence = "___ amie de Karim habite ici.", choices = ["La", "L'", "Le"], answer = "L'", why = "« Amie » commence par une voyelle." },
+  { sentence = "Mes enfants détestent ___ carottes.", choices = ["des", "les", "de"], answer = "les", why = "Après « détester », on parle de toutes les carottes en général." },
+]
+related = ["nourriture", "quantites", "adjectifs"]
+
+[[lesson]]
+topic = "Être et avoir"
+slug = "etre-et-avoir"
+title = "Être et avoir au présent : les deux verbes à savoir d'abord"
+description = "Je suis ou j'ai ? Conjugaison de être et avoir au présent, expressions utiles comme « j'ai faim », erreurs fréquentes et mini-exercice."
+intro = [
+  "**Être** sert à dire qui on est, comment on est et où on est : je suis infirmier, je suis fatigué, je suis à la maison.",
+  "**Avoir** sert à dire ce qu'on possède : j'ai un vélo. Il sert aussi pour l'âge et pour beaucoup de sensations : j'ai trente ans, j'ai froid.",
+  "Ces deux verbes sont partout. Tu en auras aussi besoin plus tard, pour parler du passé.",
+]
+table = { caption = "Le présent", head = ["", "être", "avoir"], rows = [["je / j'", "suis", "ai"], ["tu", "es", "as"], ["il, elle, on", "est", "a"], ["nous", "sommes", "avons"], ["vous", "êtes", "avez"], ["ils, elles", "sont", "ont"]] }
+examples = [
+  ["Nous **sommes** en retard, le bus **est** déjà parti.", "Être : une situation."],
+  ["Vous **avez** un rendez-vous ?", "Avoir : quelque chose qu'on possède."],
+  ["Elle **a** vingt-cinq ans.", "L'âge se dit avec avoir."],
+  ["Les enfants **ont** soif.", "Avoir faim, soif, chaud, froid, sommeil, peur."],
+]
+mistake = { wrong = "Je suis 40 ans.", right = "J'ai 40 ans.", why = "Dans beaucoup de langues, on dit l'âge avec « être ». En français, c'est toujours « avoir »." }
+exercise = [
+  { sentence = "Tu ___ froid ? Ferme la porte.", choices = ["es", "as", "a"], answer = "as", why = "On dit « avoir froid »." },
+  { sentence = "Mes parents ___ au Portugal.", choices = ["sont", "ont", "son"], answer = "sont", why = "On dit où ils se trouvent : être. « Ont » vient de avoir." },
+  { sentence = "On ___ deux chats.", choices = ["est", "as", "a"], answer = "a", why = "« On » se conjugue comme « il » et « elle »." },
+]
+related = ["present", "adjectifs", "passe-compose"]
+
+[[lesson]]
+topic = "Famille"
+slug = "famille"
+title = "Le vocabulaire de la famille en français"
+description = "Parents, enfants, oncle, belle-mère : les mots pour présenter sa famille en français, avec des phrases utiles et un petit exercice."
+intro = [
+  "Au cours, au travail ou chez le médecin, on parle souvent de sa famille. Commence par les personnes les plus proches : **le mari, la femme, le fils, la fille, le frère, la sœur**.",
+  "Le mot **parents** peut tromper : « mes parents », c'est mon père et ma mère. Pour toute la famille, on dit « ma famille ».",
+  "Le mot **beau-** ou **belle-** a deux sens. La belle-mère est la mère du mari ou de la femme. C'est aussi la nouvelle femme du père.",
+]
+table = { caption = "Lui et elle", head = ["Lui", "Elle"], rows = [["le grand-père", "la grand-mère"], ["l'oncle", "la tante"], ["le cousin", "la cousine"], ["le neveu", "la nièce"], ["le petit-fils", "la petite-fille"]] }
+examples = [
+  ["J'ai trois enfants : deux **fils** et une **fille**.", "On prononce le « s » de fils, mais pas le « l »."],
+  ["Ma **tante** est la sœur de mon père.", ""],
+  ["Il est **marié**, elle est **célibataire**.", "Tu lis ces mots dans les formulaires."],
+  ["Je garde mon **neveu** le mercredi.", "Le fils de mon frère ou de ma sœur."],
+]
+mistake = { wrong = "Voici mes parents : ma femme et mes fils.", right = "Voici ma famille : ma femme et mes fils.", why = "Dans la langue de tous les jours, « mes parents » veut dire « mon père et ma mère »." }
+exercise = [
+  { sentence = "Le père de ma mère est mon ___.", choices = ["oncle", "grand-père", "cousin"], answer = "grand-père", why = "Les parents de mes parents sont mes grands-parents." },
+  { sentence = "La fille de mon oncle est ma ___.", choices = ["nièce", "cousine", "tante"], answer = "cousine", why = "La nièce est la fille de mon frère ou de ma sœur." },
+  { sentence = "Paul n'a pas de femme, il est ___.", choices = ["célibataire", "marié", "veuf"], answer = "célibataire", why = "Un veuf avait une femme, mais elle est morte." },
+]
+related = ["possessifs", "etre-et-avoir", "adjectifs"]
+
+[[lesson]]
+topic = "Négation"
+slug = "negation"
+title = "Ne… pas : dire non en français"
+description = "Où placer ne et pas ? La phrase négative au niveau A1, avec ne… plus et ne… jamais, des exemples et un mini-exercice corrigé."
+intro = [
+  "Pour dire non, on met deux mots autour du verbe : **ne** avant, **pas** après. Je travaille devient : je **ne** travaille **pas**.",
+  "Devant une voyelle ou un h muet, **ne** devient **n'** : je **n'**habite **pas** ici.",
+  "On peut remplacer « pas » pour être plus précis : ne… **plus** (c'est fini), ne… **jamais** (zéro fois), ne… **rien** (zéro chose).",
+]
+examples = [
+  ["Je **ne** comprends **pas** cette lettre.", "Les deux mots entourent le verbe."],
+  ["Il **n'**a **pas de** voiture.", "Un, une, des, du deviennent « de » après la négation."],
+  ["Nous **ne** fumons **plus**.", "Avant oui, maintenant non."],
+  ["Je **ne** suis **pas** une cliente.", "Avec le verbe être, l'article reste."],
+]
+mistake = { wrong = "Je n'ai pas un frère.", right = "Je n'ai pas de frère.", why = "Après « ne… pas », un, une et des deviennent « de ». Seule exception importante : le verbe être." }
+exercise = [
+  { sentence = "Elle ___ le lundi.", choices = ["ne travaille pas", "travaille ne pas", "ne pas travaille"], answer = "ne travaille pas", why = "« Ne » est avant le verbe, « pas » est après." },
+  { sentence = "Nous n'avons pas ___ jardin.", choices = ["un", "le", "de"], answer = "de", why = "« Un » devient « de » après la négation." },
+  { sentence = "Avant, il habitait à Lausanne. Maintenant, il n'y habite ___.", choices = ["jamais", "plus", "rien"], answer = "plus", why = "La situation a changé : ne… plus." },
+]
+related = ["present", "articles", "questions"]
+
+[[lesson]]
+topic = "Nombres et heure"
+slug = "nombres-et-heure"
+title = "Les nombres et l'heure en français de Suisse"
+description = "Septante, nonante, huit heures et quart : comprendre les prix, les numéros et l'heure en Suisse romande, avec un mini-exercice."
+intro = [
+  "En Suisse romande, on compte plus simplement qu'en France. On dit **septante** (70) et **nonante** (90). Pour 80, on entend **quatre-vingts** à Genève et souvent **huitante** dans le canton de Vaud.",
+  "En France, 70 se dit « soixante-dix » et 90 « quatre-vingt-dix ». Il est utile de comprendre les deux, à la télévision par exemple.",
+  "Pour l'heure, il y a deux façons. Entre amis : **trois heures et demie**. À la gare ou au travail : **quinze heures trente**. Cela évite de confondre le matin et l'après-midi.",
+]
+table = { caption = "La même heure, deux façons", head = ["", "Tous les jours", "Horaire officiel"], rows = [["8 h 15", "huit heures et quart", "huit heures quinze"], ["12 h 30", "midi et demi", "douze heures trente"], ["16 h 45", "cinq heures moins le quart", "seize heures quarante-cinq"], ["0 h 00", "minuit", "zéro heure"]] }
+examples = [
+  ["Ça coûte **septante-cinq** francs.", "75 francs. En France : soixante-quinze."],
+  ["Mon train part à **dix-neuf heures vingt**.", "19 h 20, donc le soir."],
+  ["Il est **onze heures moins dix**.", "10 h 50."],
+  ["J'ai **vingt et un** ans.", "On dit « et » dans 21, 31, 41, 51, 61 et 71."],
+]
+mistake = { wrong = "Il est trois heures et trente.", right = "Il est trois heures et demie.", why = "On dit « et » avec quart et demie, mais pas avec les minutes : trois heures trente." }
+exercise = [
+  { sentence = "92, en Suisse romande, se dit ___.", choices = ["nonante-deux", "huitante-deux", "septante-deux"], answer = "nonante-deux", why = "90 se dit nonante." },
+  { sentence = "Il est 7 h 45 : il est huit heures ___.", choices = ["et quart", "moins le quart", "et demie"], answer = "moins le quart", why = "Il manque un quart d'heure pour huit heures." },
+  { sentence = "Rendez-vous à 14 h 30 : c'est ___.", choices = ["le matin", "l'après-midi", "la nuit"], answer = "l'après-midi", why = "14 h, c'est deux heures de l'après-midi." },
+]
+related = ["quantites", "voyages-et-transports", "questions"]
+
+[[lesson]]
+topic = "Nourriture"
+slug = "nourriture"
+title = "Faire les courses et manger : les mots de la nourriture"
+description = "Les mots pour le marché, la boulangerie et le repas en français A1, avec des phrases pour commander et un petit exercice corrigé."
+intro = [
+  "Au magasin, il faut trois choses : le nom du produit, la quantité et une formule polie. « Bonjour, **je voudrais** un kilo de pommes, **s'il vous plaît**. »",
+  "Les repas n'ont pas le même nom partout. En Suisse romande, on dit **le déjeuner** le matin, **le dîner** à midi et **le souper** le soir. En France, on dit petit déjeuner, déjeuner et dîner.",
+  "Pour un aliment qu'on ne compte pas, on utilise **du, de la, de l'** : du riz, de la salade, de l'huile.",
+]
+table = { caption = "Où acheter quoi ?", head = ["Le magasin", "On y achète"], rows = [["la boulangerie", "du pain, un croissant"], ["la boucherie", "de la viande"], ["le marché", "des fruits, des légumes"], ["la laiterie", "du fromage, du beurre"]] }
+examples = [
+  ["Vous désirez **autre chose** ? – Non merci, **c'est tout**.", "Deux phrases que tu entends chaque jour."],
+  ["L'**addition**, s'il vous plaît !", "Au restaurant, pour payer."],
+  ["Je suis **allergique** aux noix.", "Une phrase importante à savoir dire."],
+  ["On mange **des pâtes** ce soir ?", "« Pâtes » est toujours au pluriel ici."],
+]
+mistake = { wrong = "Je veux un café !", right = "Je voudrais un café, s'il vous plaît.", why = "La phrase est correcte, mais « je veux » semble impoli à un vendeur ou à un serveur." }
+exercise = [
+  { sentence = "J'achète mon pain à la ___.", choices = ["boucherie", "boulangerie", "pharmacie"], answer = "boulangerie", why = "À la boucherie, on achète de la viande." },
+  { sentence = "Dans la soupe, il y a ___ eau et des légumes.", choices = ["du", "de la", "de l'"], answer = "de l'", why = "« Eau » commence par une voyelle." },
+  { sentence = "À Genève, à midi, on prend le ___.", choices = ["dîner", "souper", "goûter"], answer = "dîner", why = "En Suisse romande, le dîner est à midi et le souper le soir." },
+]
+related = ["articles", "quantites", "nombres-et-heure"]
+
+[[lesson]]
+topic = "Possessifs"
+slug = "possessifs"
+title = "Mon, ma, mes, son, leur : les possessifs en français"
+description = "Mon amie ou ma amie ? Son père à lui ou à elle ? Les possessifs expliqués simplement au niveau A1, avec tableau et exercice."
+intro = [
+  "Un possessif dit à qui est une chose : **mon** téléphone, **ta** clé, **ses** lunettes.",
+  "Il s'accorde avec la **chose**, pas avec la personne. « Son frère » peut être le frère de Marie ou le frère de Paul. C'est la phrase qui aide à comprendre.",
+  "Avec plusieurs personnes, c'est plus facile : le masculin et le féminin sont pareils. **Notre** fils, **notre** fille.",
+]
+table = { caption = "Les possessifs", head = ["À qui ?", "Masculin", "Féminin", "Pluriel"], rows = [["à moi", "mon", "ma", "mes"], ["à toi", "ton", "ta", "tes"], ["à lui, à elle", "son", "sa", "ses"], ["à nous", "notre", "notre", "nos"], ["à vous", "votre", "votre", "vos"], ["à eux, à elles", "leur", "leur", "leurs"]] }
+examples = [
+  ["Marie cherche **son** sac.", "« Sac » est masculin. Le sac est à Marie."],
+  ["**Mon** adresse a changé.", "« Adresse » est féminin, mais commence par une voyelle."],
+  ["Les voisins vendent **leur** voiture.", "Plusieurs voisins, une seule voiture."],
+  ["Vous avez **vos** papiers ?", ""],
+]
+mistake = { wrong = "ma amie", right = "mon amie", why = "Devant une voyelle ou un h muet, ma, ta et sa deviennent mon, ton et son. C'est plus facile à dire." }
+exercise = [
+  { sentence = "Paul téléphone à ___ mère.", choices = ["son", "sa", "ses"], answer = "sa", why = "« Mère » est féminin. Paul ne change rien." },
+  { sentence = "Tu me donnes ___ adresse ?", choices = ["ta", "ton", "tes"], answer = "ton", why = "« Adresse » commence par une voyelle." },
+  { sentence = "Les élèves rangent ___ livres.", choices = ["leur", "ses", "leurs"], answer = "leurs", why = "Plusieurs élèves et plusieurs livres." },
+]
+related = ["famille", "articles", "adjectifs"]
+
+[[lesson]]
+topic = "Présent"
+slug = "present"
+title = "Le présent des verbes en -er et des verbes fréquents"
+description = "Je parle, tu parles, nous parlons : le présent en français A1, avec les verbes aller, faire et venir et un mini-exercice corrigé."
+intro = [
+  "Le présent dit ce qui se passe maintenant ou d'habitude : je **mange**, je **travaille** le samedi.",
+  "La plupart des verbes finissent par **-er**. On enlève -er et on ajoute une terminaison. À l'oral, quatre formes sonnent pareil : je parle, tu parles, il parle, ils parlent.",
+  "Quelques verbes très utiles ne suivent pas ce modèle. Il faut les apprendre par cœur, un par semaine par exemple.",
+]
+table = { caption = "Un verbe régulier et trois verbes irréguliers", head = ["", "parler", "aller", "faire", "venir"], rows = [["je", "parle", "vais", "fais", "viens"], ["tu", "parles", "vas", "fais", "viens"], ["il, elle, on", "parle", "va", "fait", "vient"], ["nous", "parlons", "allons", "faisons", "venons"], ["vous", "parlez", "allez", "faites", "venez"], ["ils, elles", "parlent", "vont", "font", "viennent"]] }
+examples = [
+  ["J'**attends** le tram depuis dix minutes.", "L'action a commencé et continue : présent."],
+  ["Nous **mangeons** à midi.", "On garde un e après le g, pour le son."],
+  ["Vous **faites** du sport ?", "Pas « vous faisez »."],
+  ["Demain, je **commence** à sept heures.", "Avec « demain », le présent peut parler du futur."],
+]
+mistake = { wrong = "Je suis travaille ici.", right = "Je travaille ici.", why = "Le présent est un seul verbe. On n'ajoute pas « être », même pour une action en cours." }
+exercise = [
+  { sentence = "Vous ___ quelle langue à la maison ?", choices = ["parle", "parlez", "parlent"], answer = "parlez", why = "Avec « vous », la fin est -ez." },
+  { sentence = "Ils ___ au marché le samedi.", choices = ["vont", "allent", "va"], answer = "vont", why = "« Aller » est irrégulier." },
+  { sentence = "On ___ la cuisine ensemble.", choices = ["fait", "fais", "faisons"], answer = "fait", why = "« On » se conjugue comme « il »." },
+]
+related = ["etre-et-avoir", "negation", "futur"]
+
+[[lesson]]
+topic = "Questions"
+slug = "questions"
+title = "Poser une question en français : où, quand, combien, pourquoi"
+description = "Trois façons de poser une question en français et les mots interrogatifs les plus utiles, avec des exemples et un mini-exercice."
+intro = [
+  "Il y a trois façons de demander la même chose. La plus simple : on dit la phrase et la voix **monte** à la fin. « Tu viens ce soir ? »",
+  "Avec **est-ce que**, on est sûr d'être compris, à l'oral et à l'écrit : « Est-ce que tu viens ce soir ? »",
+  "Avec le verbe **avant** la personne, c'est plus formel : « Venez-vous ce soir ? » Tu le lis surtout dans les lettres et les formulaires.",
+]
+table = { caption = "Les mots pour demander", head = ["Je demande…", "Le mot"], rows = [["une personne", "qui"], ["un lieu", "où"], ["un moment", "quand, à quelle heure"], ["un prix, un nombre", "combien (de)"], ["une raison", "pourquoi"], ["une manière", "comment"]] }
+examples = [
+  ["**Où est-ce que** vous habitez ?", "Le mot de question, puis « est-ce que »."],
+  ["**Combien d'**enfants avez-vous ?", "« Combien de » devant un nom."],
+  ["**Quel** est votre numéro de téléphone ?", "Quel, quelle, quels, quelles s'accordent avec le nom."],
+  ["Tu n'as pas faim ? – **Si !**", "Après une question négative, on répond « si », pas « oui »."],
+]
+mistake = { wrong = "Est-ce que où tu vas ?", right = "Où est-ce que tu vas ?", why = "Le mot de question est toujours avant « est-ce que »." }
+exercise = [
+  { sentence = "___ tu pars ? – À six heures.", choices = ["Où est-ce que", "Quand est-ce que", "Pourquoi est-ce que"], answer = "Quand est-ce que", why = "La réponse donne un moment." },
+  { sentence = "___ est ta couleur préférée ?", choices = ["Quel", "Quelle", "Qui"], answer = "Quelle", why = "« Couleur » est féminin." },
+  { sentence = "Tu ne travailles pas aujourd'hui ? – ___, je commence à midi.", choices = ["Oui", "Si", "Non"], answer = "Si", why = "On dit le contraire d'une question négative." },
+]
+related = ["negation", "nombres-et-heure", "present"]

@@ -361,6 +361,11 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D156 | A verified teacher whose address changes is a member until the new address is checked, by the list or by a person. Classes and reports are kept meanwhile. |
 | D157 | Names in games of members are replaced after 23 hours, because the clock looks every hour and the promise is 24. Closed reports are deleted after 30 days. |
 | D158 | The site is « busy » from 250 connected players (`GAME_BUSY_PLAYERS`): then only verified teachers start games. |
+| D159 | The memory of the browser: `mej-choix` (last level, topic, number), `mej-progres` (only after « Oui »: five last results of each topic) and `mej-visite`, written by `static/js/memory.js` alone. It is an ordinary script in the head, so suggestions are there before the first drawing. A browser cannot erase by itself: after 90 days without a visit, the next visit erases first. |
+| D160 | The table of the privacy page comes from `core/stored_data.py`, and a test compares it with the code. The form cookie now lasts 7 days instead of one year, `known_browser` 180 days instead of one year, and short messages use the session instead of a sixth cookie that the page did not name. |
+| D161 | « Un mélange pour toi »: up to five topics of one level, first those with mistakes the last time, then those not seen for 14 days. An accent to review counts as something to review. |
+| D162 | The public lessons are files (`content/lessons/*.toml`), read by `core/lessons.py`. A test refuses any sentence that exists in the question bank. The only structured data are the breadcrumb and the name of the site, as attributes on the visible text: an inline JSON script would add nothing and Google accepts both. No quiz or course mark: Google gives no result for our kind of page, or asks for information we do not have. |
+| D163 | Google calls pages made in number for the search « scaled content abuse », whatever wrote them. So a topic without something useful to explain gets no page, and no page repeats a sentence of another one. |
 
 ### Rate limits (confirmed by the load test)
 

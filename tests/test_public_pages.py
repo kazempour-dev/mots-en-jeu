@@ -7,12 +7,17 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.test import Client
 from django.urls import reverse
 from pytest_django import Settings
 
+from apps.accounts import browsers, devices
+from apps.core.lessons import all_lessons
 from apps.core.public_pages import PUBLIC_PAGES
+from apps.core.stored_data import STORED_ITEMS
+from apps.games.consumers import PLAYER_COOKIE
 from tests.test_production import PUBLIC_VIEWS
 
 pytestmark = pytest.mark.django_db
@@ -29,6 +34,9 @@ WITHOUT_DESCRIPTION = {
     "practice:go_on",
     "practice:question",
     "practice:report",
+    # Their title and description come from the lesson.
+    "practice:level_lessons",
+    "practice:lesson",
     "games:report_game",
     "practice:retry",
     "practice:summary",
@@ -108,7 +116,10 @@ def test_search_engines_find_only_the_sitemap(client: Client, settings: Settings
     response = client.get("/sitemap.xml")
     assert response.headers["Content-Type"].startswith("application/xml")
     addresses = re.findall(r"<url><loc>(.*?)</loc></url>", response.text)
-    assert addresses == [f"https://site.example.test{reverse(name)}" for name in INDEXED]
+    fixed = [f"https://site.example.test{reverse(name)}" for name in INDEXED]
+    assert addresses[: len(fixed)] == fixed
+    # The three levels, then their lessons.
+    assert len(addresses) == len(fixed) + 3 + len(all_lessons())
 
 
 @pytest.mark.parametrize(
@@ -146,3 +157,25 @@ def test_a_phone_can_put_the_site_on_its_home_screen(client: Client) -> None:
     for icon in manifest["icons"]:
         width, height = png_size(icon["src"].removeprefix("/static/"))
         assert icon["sizes"] == f"{width}x{height}"
+
+
+def test_the_privacy_page_lists_everything_that_is_stored(client: Client) -> None:
+    """The names in the code are exactly the names of the table."""
+    page = client.get("/confidentialite/").text
+    listed = {name.strip() for item in STORED_ITEMS for name in item.name.split(",")}
+    memory = finders.find("js/memory.js")
+    sound = finders.find("js/live/sound.js")
+    assert memory
+    assert sound
+    names = set(re.findall(r'"(mej-[a-z]+)"', Path(memory).read_text())) - {"mej-essai"}
+    names |= {f"sound-{name}" for name in re.findall(r'read\("(\w+)"\)', Path(sound).read_text())}
+    names |= {
+        settings.SESSION_COOKIE_NAME,
+        settings.CSRF_COOKIE_NAME,
+        PLAYER_COOKIE,
+        browsers.COOKIE,
+        devices.COOKIE,
+    }
+    assert listed == names
+    assert all(item.duration in unescape(page) for item in STORED_ITEMS)
+    assert "googletagmanager" not in page

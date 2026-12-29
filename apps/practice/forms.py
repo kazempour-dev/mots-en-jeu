@@ -15,6 +15,8 @@ class StartForm(forms.Form):
     topic = forms.ModelChoiceField(
         label="Thème", required=False, queryset=Topic.objects.none(), empty_label="Tous les thèmes"
     )
+    # Several topics: the mix that the browser proposes from the results it keeps.
+    mix = forms.ModelMultipleChoiceField(required=False, queryset=Topic.objects.none())
     count = forms.TypedChoiceField(
         label="Nombre de questions",
         coerce=int,
@@ -24,4 +26,5 @@ class StartForm(forms.Form):
 
     def __init__(self, *args: Any, level: str, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.fields["topic"].queryset = practice_topics(level)  # type: ignore[attr-defined]
+        for name in ("topic", "mix"):
+            self.fields[name].queryset = practice_topics(level)  # type: ignore[attr-defined]

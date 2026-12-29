@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block styles %}{% endblock %}
+  <script src="{% static 'js/memory.js' %}"></script>
   <script type="module" src="{% static 'js/forms.js' %}"></script>
   {% block scripts %}{% endblock %}
 </head>
@@ -47,7 +48,8 @@
               </form>
             </li>
           {% else %}
-            <li><a href="{% url 'practice:choose' %}"{% if request.resolver_match.app_name == "practice" %} aria-current="true"{% endif %}>S'entraîner</a></li>
+            <li><a href="{% url 'practice:choose' %}"{% if request.resolver_match.app_name == "practice" and "/entrainement/" in request.path %} aria-current="true"{% endif %}>S'entraîner</a></li>
+            <li><a href="{% url 'practice:lessons' %}"{% if "/apprendre/" in request.path %} aria-current="true"{% endif %}>Apprendre</a></li>
             <li><a href="{% url 'accounts:login' %}">Se connecter</a></li>
             {% if site_settings.registration_is_open %}<li><a class="nav__account" href="{% url 'accounts:register' %}">Créer un compte</a></li>{% endif %}
           {% endif %}
@@ -72,6 +74,7 @@
       <li><a href="{% url 'questions:credits' %}">Sources et licences</a></li>
       <li><a href="{% url 'core:privacy' %}">Confidentialité</a></li>
       <li><a href="{% url 'core:legal_notice' %}">Mentions légales</a></li>
+      <li><a href="{% url 'core:preferences' %}">Mes préférences</a></li>
       {% if site_settings.contact_email %}<li><a href="mailto:{{ site_settings.contact_email }}">Contact</a></li>{% endif %}
       <li><a href="{{ site_settings.source_code_url }}" rel="noopener noreferrer">Code source (AGPL-3.0)</a></li>
     </ul>

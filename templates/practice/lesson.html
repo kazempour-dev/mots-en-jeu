@@ -1,0 +1,45 @@
+{% extends "play_base.html" %}
+{% load static legal %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/lessons.css' %}">{% endblock %}
+{% block content %}
+{% include "components/breadcrumb.html" %}
+<article class="lesson">
+  <h1>{{ lesson.title }}</h1>
+  {% for text in lesson.intro %}<p>{{ text|strong }}</p>
+  {% endfor %}
+  {% if lesson.table %}<div class="table" tabindex="0" role="region" aria-label="{{ lesson.table.caption }}">
+    <table>
+      <caption>{{ lesson.table.caption }}</caption>
+      <thead><tr>{% for cell in lesson.table.head %}{% if cell %}<th scope="col">{{ cell }}</th>{% else %}<td></td>{% endif %}{% endfor %}</tr></thead>
+      <tbody>{% for row in lesson.table.rows %}
+        <tr>{% for cell in row %}{% if forloop.first %}<th scope="row">{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>{% endif %}
+  <h2>Des exemples</h2>
+  <ul class="lesson__examples">{% for sentence, reason in lesson.examples %}
+    <li>{{ sentence|strong }}{% if reason %}<span class="lesson__reason">{{ reason|strong }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+  <h2>Une erreur fréquente</h2>
+  <div class="lesson__mistake">
+    <p><strong>On ne dit pas :</strong> <s>{{ lesson.mistake.wrong|strong }}</s></p>
+    <p><strong>On dit :</strong> {{ lesson.mistake.right|strong }}</p>
+    <p>{{ lesson.mistake.why|strong }}</p>
+  </div>
+  <h2>À toi !</h2>
+  <p>Choisis dans ta tête, puis regarde la réponse.</p>
+  <ol class="lesson__exercise">{% for item in lesson.exercise %}
+    <li><p>{{ item.sentence|strong }}</p>
+      <p class="lesson__choices">{{ item.choices|join:" / " }}</p>
+      <details><summary>Voir la réponse<span class="visually-hidden"> {{ forloop.counter }}</span></summary><p><strong>{{ item.answer }}</strong>. {{ item.why|strong }}</p></details></li>{% endfor %}
+  </ol>
+  <p class="lesson__go"><a class="button button--large" href="{% url 'practice:choose' %}?niveau={{ level.level }}{% if topic %}&amp;theme={{ topic.pk }}{% endif %}">S'entraîner : {{ lesson.topic }}</a></p>
+</article>
+<section aria-labelledby="related">
+  <h2 id="related">Continuer avec</h2>
+  <ul class="lesson-links">{% for item in related %}
+    <li><a href="{% url 'practice:lesson' item.level|lower item.slug %}">{{ item.topic }} ({{ item.level }})</a></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

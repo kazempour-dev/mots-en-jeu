@@ -1,0 +1,6 @@
+{# Needs `trail`: names and addresses, the last one without an address. The marks of schema.org say exactly what is written. #}
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  <ol itemscope itemtype="https://schema.org/BreadcrumbList">{% for name, address in trail %}
+    <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">{% if address %}<a itemprop="item" href="{{ public_base_url }}{{ address }}"><span itemprop="name">{{ name }}</span></a>{% else %}<span itemprop="name" aria-current="page">{{ name }}</span>{% endif %}<meta itemprop="position" content="{{ forloop.counter }}"></li>{% endfor %}
+  </ol>
+</nav>

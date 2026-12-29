@@ -21,6 +21,8 @@ class Run:
     answer: str = ""
     # Shuffled words of the current `ordre` question.
     words: list[str] = field(default_factory=list)
+    # Tells one practice from the next, for a browser that keeps the results.
+    mark: str = ""
 
     @property
     def is_finished(self) -> bool:

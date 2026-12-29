@@ -5,6 +5,16 @@
 {% block content %}
 <h1>Entraînement libre</h1>
 <p>Réponds à ton rythme : pas de chronomètre, pas de classement, pas de compte.</p>
+<section class="for-you" id="for-you" aria-labelledby="for-you-title" data-address="{% url 'practice:choose' %}" hidden>
+  <h2 id="for-you-title">Pour toi</h2>
+  <p data-part="resume" hidden><a class="button" href="{% url 'practice:choose' %}">Reprendre : <span></span></a></p>
+  <div data-part="review" hidden><h3>À revoir d'abord</h3><ul></ul></div>
+  <div data-part="mix" hidden>
+    <form method="post">{% csrf_token %}<input type="hidden" name="niveau"><input type="hidden" name="count" value="10"><button class="button button--quiet">Un mélange pour toi</button> <span class="field__help" data-names></span></form>
+  </div>
+  <p class="for-you__source">D'après ce que ce navigateur retient. <a href="{% url 'core:preferences' %}">Mes préférences</a></p>
+</section>
+<script src="{% static 'js/for-you.js' %}"></script>
 <h2>Choisis ton niveau</h2>
 <ul class="tiles tiles--levels">{% for card in levels %}
   <li><a class="tile" href="{% url 'practice:choose' %}?niveau={{ card.level }}"><span class="tile__body">{% include "components/level_card.html" %}</span></a></li>{% endfor %}

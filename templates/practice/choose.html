@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Entraînement {{ level.level }}{% endblock %}
 {% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/cards.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/practice-start.js' %}"></script>{% endblock %}
 {% block content %}
 <div class="page-title">
   <h1>Entraînement {{ level.level }}</h1>
@@ -9,7 +10,7 @@
 </div>
 {% if not groups %}<p class="empty">Il n'y a pas encore de question à ce niveau.</p>
 {% else %}
-  <form method="post" novalidate>
+  <form method="post" id="practice-start" novalidate>
     {% csrf_token %}
     <input type="hidden" name="niveau" value="{{ level.level }}">
     {% if form.errors %}<div class="form-errors" role="alert"><p class="errorlist">Ce choix n'est plus possible. Choisis à nouveau.</p></div>{% endif %}
@@ -20,10 +21,11 @@
       {% for group, tiles in groups %}
         <h2>{{ group }}</h2>
         <ul class="tiles">{% for tile in tiles %}
-          <li><label class="tile"><input type="radio" name="topic" value="{{ tile.pk }}"{% if tile.pk == chosen %} checked{% endif %}><span class="tile__body">{% include "components/topic_card.html" %}</span></label></li>{% endfor %}
+          <li><label class="tile"><input type="radio" name="topic" value="{{ tile.pk }}"{% if tile.pk == chosen %} checked{% endif %} data-name="{{ tile.name }}"><span class="tile__body">{% include "components/topic_card.html" %}</span></label></li>{% endfor %}
         </ul>
       {% endfor %}
     </fieldset>
+    <p>Besoin d'une explication d'abord ? <a href="{% url 'practice:level_lessons' level.level|lower %}">Les leçons {{ level.level }}</a></p>
     <div class="go"><button class="button button--large">Commencer</button></div>
   </form>
 {% endif %}

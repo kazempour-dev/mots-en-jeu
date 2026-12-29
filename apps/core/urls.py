@@ -10,6 +10,7 @@ urlpatterns = [
     path("sitemap.xml", views.sitemap, name="sitemap"),
     path("site.webmanifest", views.manifest, name="manifest"),
     path("confidentialite/", views.privacy, name="privacy"),
+    path("preferences/", views.preferences, name="preferences"),
     path("mentions-legales/", views.legal_notice, name="legal_notice"),
     path("communaute/regles/", views.community_rules, name="community_rules"),
     path("aide/", views.help_page, name="help"),

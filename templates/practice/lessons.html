@@ -1,0 +1,15 @@
+{% extends "play_base.html" %}
+{% load static %}
+{% block title %}Apprendre le français : leçons courtes A1, A2 et B1{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/lessons.css' %}">{% endblock %}
+{% block content %}
+<h1>Leçons courtes de français</h1>
+<p>Lis une leçon en trois minutes : la règle, des exemples, une erreur fréquente et un mini-exercice. Ensuite, entraîne-toi sur le même thème.</p>
+{% for level, lessons in levels %}{% if lessons %}
+<section>
+  <h2><a href="{% url 'practice:level_lessons' level.level|lower %}">{{ level.level }} · {{ level.title }}</a></h2>
+  <ul class="lesson-links">{% for item in lessons %}
+    <li><a href="{% url 'practice:lesson' level.level|lower item.slug %}">{{ item.topic }}</a></li>{% endfor %}
+  </ul>
+</section>{% endif %}{% endfor %}
+{% endblock %}

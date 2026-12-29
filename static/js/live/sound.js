@@ -18,8 +18,21 @@ export const DEFAULTS = {
   question: "question-reflexion",
 };
 
-const read = (name) => localStorage.getItem(`sound-${name}`);
-export const save = (name, value) => localStorage.setItem(`sound-${name}`, value);
+// The game works without these settings when the browser blocks its storage.
+function read(name) {
+  try {
+    return localStorage.getItem(`sound-${name}`);
+  } catch {
+    return null;
+  }
+}
+export function save(name, value) {
+  try {
+    localStorage.setItem(`sound-${name}`, value);
+  } catch {
+    // The choice lasts until the page is closed.
+  }
+}
 
 export const settings = {
   music: Number(read("music") ?? DEFAULTS.music),

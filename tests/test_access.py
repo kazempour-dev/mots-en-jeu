@@ -147,6 +147,7 @@ EXPECTED = (
 )
 ARGUMENTS: dict[str, Any] = {
     "slug": "themes",
+    "level": "a1",
     "kind": "qcm",
     "question_type": "qcm",
     "game_id": uuid.UUID(int=1),

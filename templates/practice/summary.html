@@ -1,6 +1,6 @@
 {% extends "play_base.html" %}
 {% load static %}
-{% block scripts %}{% if is_good %}<script type="module" src="{% static 'js/celebrate.js' %}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if results %}<script type="module" src="{% static 'js/practice-result.js' %}"></script>{% endif %}{% if is_good %}<script type="module" src="{% static 'js/celebrate.js' %}"></script>{% endif %}{% endblock %}
 {% block title %}Bilan{% endblock %}
 {% block main_class %}page page--narrow{% endblock %}
 {% block content %}
@@ -16,5 +16,15 @@
     <form method="post" action="{% url 'practice:retry' %}" class="form">{% csrf_token %}<button class="button button--large">Refaire mes erreurs ({{ run.mistakes|length }})</button></form>
   {% else %}<p>Aucune erreur, bravo !</p>{% endif %}
 {% else %}<p class="empty">Ces questions ne sont plus disponibles.</p>{% endif %}
+{% for result in results %}<span data-result data-topic="{{ result.topic }}" data-level="{{ run.level }}" data-name="{{ result.name }}" data-right="{{ result.right }}" data-wrong="{{ result.wrong }}" hidden></span>{% endfor %}
+<section class="keep" id="keep-progress" data-run="{{ run.mark }}" aria-label="Mes progrès" hidden>
+  <div data-question>
+    <h2>Garder mes progrès sur cet appareil ?</h2>
+    <p>Le site te proposera les thèmes à revoir. Il retient le thème, les réponses justes et à revoir, et la date, seulement dans ce navigateur. Sur un ordinateur partagé, à l'école par exemple, réponds « Non ».</p>
+    <p class="keep__answers"><button class="button button--quiet" type="button" data-answer="oui">Oui</button> <button class="button button--quiet" type="button" data-answer="non">Non</button></p>
+  </div>
+  <p data-after="oui" tabindex="-1" hidden>C'est noté. Tes progrès restent sur cet appareil. <a href="{% url 'core:preferences' %}">Mes préférences</a></p>
+  <p data-after="non" tabindex="-1" hidden>D'accord, rien n'est gardé. Tu peux changer d'avis dans <a href="{% url 'core:preferences' %}">Mes préférences</a>.</p>
+</section>
 <p><a href="{% url 'practice:choose' %}?niveau={{ run.level }}">Nouvel entraînement {{ run.level }}</a></p>
 {% endblock %}
