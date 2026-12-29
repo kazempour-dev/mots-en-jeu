@@ -1,4 +1,4 @@
-"""Closes questions on time, whatever happens to the browsers.
+"""Closes questions on time and moves automatic games on, whatever happens to the browsers.
 
 Several clocks may run at once: closing a question locks the game and checks it again.
 """
@@ -13,13 +13,14 @@ from django.utils import timezone
 from redis.exceptions import RedisError
 
 from apps.accounts.registration import forget_unconfirmed
-from apps.games.models import GameQuestion
+from apps.games.models import Game, GameQuestion
 from apps.games.services.hosting import (
     NETWORK_GRACE,
     announce_question,
     close_if_due,
     close_if_everyone_answered,
     end_idle_games,
+    move_on_if_due,
 )
 from apps.games.services.privacy import anonymise_old_games, forget_closed_reports
 from apps.questions.services.imports import erase_expired_previews
@@ -53,6 +54,12 @@ def close_completed_questions() -> None:
         close_if_everyone_answered(game_id, position)
 
 
+def move_games_on() -> None:
+    now = timezone.now()
+    for game_id in Game.objects.filter(next_at__lte=now).values_list("pk", flat=True):
+        move_on_if_due(game_id, now=now)
+
+
 def forget_old_data() -> None:
     anonymise_old_games(now=timezone.now())
     forget_closed_reports(now=timezone.now())
@@ -68,6 +75,7 @@ def run_forever() -> None:
         try:
             announce_questions()
             close_due_questions()
+            move_games_on()
             if now >= next_early:
                 close_completed_questions()
                 next_early = now + EARLY_CLOSING_SECONDS

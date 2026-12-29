@@ -63,9 +63,14 @@ const sky = new Sky(
   { isWanted: false },
 );
 const audio = document.querySelector("#audio");
+// Only in a game that goes on by itself.
+const auto = document.querySelector("#auto");
+const pause = document.querySelector("#pause");
 
 let state = null;
 let drawnMedia = 0;
+let nextAt = null;
+let isPaused = false;
 // Moves the teacher has not waited for must not make a sound on the next screen.
 let planned = [];
 // Rows of the last leaderboard of the teams, to show who moved.
@@ -396,7 +401,21 @@ function renderMedia(question) {
   }
 }
 
+// The server moves the game on. This text only says when.
+function showAuto() {
+  if (!auto || !state) return;
+  auto.hidden = !["QUESTION_OPEN", "QUESTION_CLOSED", "LEADERBOARD"].includes(state.state);
+  const left = nextAt ? Math.max(0, Math.ceil((nextAt - connection.now()) / 1000)) : 0;
+  const text = isPaused ? "En pause" : left ? `Suite dans ${left} s` : "";
+  const label = document.querySelector("#auto-text");
+  if (label.textContent !== text) label.textContent = text;
+}
+
 function renderInfo(info) {
+  nextAt = info.next_at;
+  isPaused = info.is_paused;
+  if (pause) pause.textContent = isPaused ? "Reprendre" : "Pause";
+  showAuto();
   setField("player-count", info.player_count);
   setField("player-word", info.player_count > 1 ? "joueurs" : "joueur");
   start.disabled = info.player_count === 0;
@@ -453,6 +472,14 @@ function command(type) {
 
 for (const button of document.querySelectorAll("[data-command]")) {
   button.addEventListener("click", () => command(button.dataset.command));
+}
+
+if (auto) {
+  pause.addEventListener("click", () => {
+    const isSent = connection.send("game.pause", { paused: !isPaused });
+    if (!isSent) message.textContent = "Pas de connexion. Attendez le retour du réseau.";
+  });
+  setInterval(showAuto, 250);
 }
 
 lock.addEventListener("click", () => {

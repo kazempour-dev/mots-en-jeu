@@ -279,6 +279,8 @@ class HostConsumer(GameConsumer):
                 await run_in_thread(
                     hosting.set_entry_locked, self.game_id, locked=message.data.locked
                 )
+            case protocol.Pause():
+                await run_in_thread(hosting.set_paused, self.game_id, paused=message.data.paused)
             case protocol.PlayerRemove():
                 await run_in_thread(hosting.remove_player, self.game_id, message.data.player)
 

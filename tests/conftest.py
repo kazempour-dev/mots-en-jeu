@@ -147,6 +147,7 @@ def live_site(transactional_db: None, settings: Settings) -> Iterator[str]:
         while not stop.wait(clock.TICK_SECONDS):
             clock.announce_questions()
             clock.close_due_questions()
+            clock.move_games_on()
             clock.close_completed_questions()
         connection.close()
 

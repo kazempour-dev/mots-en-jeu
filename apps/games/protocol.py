@@ -89,6 +89,15 @@ class EntryLock(_Message):
     data: LockData
 
 
+class PauseData(_Strict):
+    paused: StrictBool
+
+
+class Pause(_Message):
+    type: Literal["game.pause"]
+    data: PauseData
+
+
 class RemoveData(_Strict):
     player: Annotated[StrictInt, Field(ge=1)]
 
@@ -99,7 +108,7 @@ class PlayerRemove(_Message):
 
 
 type PlayerMessage = Ping | StateRequest | AnswerSubmit | FeedbackSubmit | ReactionSend
-type HostMessage = Ping | StateRequest | Command | EntryLock | PlayerRemove
+type HostMessage = Ping | StateRequest | Command | EntryLock | Pause | PlayerRemove
 
 player_messages: TypeAdapter[PlayerMessage] = TypeAdapter(
     Annotated[
@@ -108,7 +117,10 @@ player_messages: TypeAdapter[PlayerMessage] = TypeAdapter(
     ]
 )
 host_messages: TypeAdapter[HostMessage] = TypeAdapter(
-    Annotated[Ping | StateRequest | Command | EntryLock | PlayerRemove, Field(discriminator="type")]
+    Annotated[
+        Ping | StateRequest | Command | EntryLock | Pause | PlayerRemove,
+        Field(discriminator="type"),
+    ]
 )
 
 ERRORS = {

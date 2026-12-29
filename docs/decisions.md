@@ -397,6 +397,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D190 | « Argumentation », « Collocations », « Nuances et registres » and « Sens implicite » form the group « Expression et style ». |
 | D191 | The complete sentence after an answer is built from the statement (`questions/domain/full_sentence.py`): no instruction, no verb between brackets, and the accepted answer closest to the one given. |
 | D192 | `update_questions` also brings corrected choices and accepted answers. The question keeps its number, level and results, and what somebody corrected on the site stays. |
+| D193 | A game can go on by itself, chosen before the start (asked by the owner on 2026-12-29). The clock of the server moves it, not the browser of the teacher. The right answer is always shown (6 seconds, or 4 to 30), also when everybody answered early, then the ranking for 4 seconds. « Pause » holds it, and any click on « Question suivante » ends the pause. Without a connected player it waits. The usual way stays the default. |
 
 ### Rate limits (confirmed by the load test)
 

@@ -5,6 +5,7 @@
 {% block sky %}<canvas class="sky" id="sky" aria-hidden="true" data-words="mots" hidden></canvas>{% endblock %}
 {% block header %}
 <p class="live-header__name"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
+{% if game.auto_seconds %}<p class="auto" id="auto" hidden><span id="auto-text"></span> <button class="button" type="button" id="pause">Pause</button></p>{% endif %}
 <div class="live-header__tools">
   <button class="button button--quiet" type="button" id="mute" aria-pressed="false">Couper le son</button>
   <details class="sound-panel">
@@ -52,6 +53,7 @@
   <div class="host-actions">
     <button class="button button--quiet" type="button" id="lock" aria-pressed="false">Fermer l'entrée</button>
     <button class="button button--large" type="button" data-command="game.start" disabled>Commencer</button>
+    {% if game.auto_seconds %}<p>Ensuite, les questions s'enchaînent toutes seules.</p>{% endif %}
   </div>
   <p id="sound-hint" hidden>Cliquez sur la page pour lancer la musique.</p>
   <p id="lobby-empty">En attente des joueurs…</p>

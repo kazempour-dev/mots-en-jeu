@@ -364,6 +364,8 @@ def host_info(game_id: int) -> dict[str, Any]:
     data: dict[str, Any] = {
         "entry_locked": game.entry_locked,
         "player_count": players.count(),
+        "is_paused": game.is_paused,
+        "next_at": to_milliseconds(game.next_at) if game.next_at else None,
     }
     if game.state == State.LOBBY:
         rows = players.values("id", "nickname", team_position=F("team__position"))

@@ -42,6 +42,8 @@
 .live main { flex: 1; width: 100%; margin: 0 auto; padding: 0 var(--space-3) var(--space-4); }
 .live h1:focus { outline: none; }
 .live-message { min-height: 1.6em; margin: var(--space-2) 0; font-weight: 600; }
+/* In a game that goes on by itself. Digits of one width, so that the button stands still. */
+.auto { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; font-variant-numeric: tabular-nums; }
 .host-message { margin: 0; font-weight: 600; }
 .host-message:not(:empty) { width: fit-content; margin-bottom: var(--space-2); padding: 0.2em 0.8em; border-radius: 8px; background: var(--bad-soft); color: var(--bad); }
 

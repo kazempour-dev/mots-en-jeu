@@ -18,6 +18,7 @@ from apps.core.selectors import get_site_settings
 from apps.games import broadcast, presence
 from apps.games.domain.mixing import choose_places, mix_kinds
 from apps.games.domain.modes import Mode, weights_for
+from apps.games.domain.pace import RESUME, time_on_screen
 from apps.games.domain.scoring import Weights, average_points, compute_points, compute_speed
 from apps.games.domain.states import Action, InvalidTransition, State, next_state
 from apps.games.models import (
@@ -62,8 +63,12 @@ def create_game(
     question_count: int = 0,
     is_shuffled: bool = False,
     is_test: bool = False,
+    auto_seconds: int = 0,
 ) -> Game:
-    """`question_count` 0 plays the whole quiz. Otherwise the questions are drawn."""
+    """`question_count` 0 plays the whole quiz. Otherwise the questions are drawn.
+
+    With `auto_seconds`, the clock moves the game on and shows each answer for this time.
+    """
     is_by_member = not teacher.is_teacher
     if is_by_member:
         check_member_game(teacher, mode, classroom, is_test=is_test)
@@ -83,6 +88,7 @@ def create_game(
             classroom=classroom,
             mode=mode.value,
             team_count=team_count,
+            auto_seconds=auto_seconds,
             is_test=is_test,
             is_by_member=is_by_member,
             weight_base=weights.base,
@@ -135,6 +141,41 @@ def run_command(game_id: int, action: Action, *, seen_version: int) -> None:
         raise StaleCommand
     if action is Action.START and not active_players(game_id).exists():
         raise InvalidTransition("Nobody has joined.")
+    if action is Action.NEXT:
+        # Moving on by hand also ends a pause.
+        game.is_paused = False
+    _apply(game, action)
+
+
+def move_on_if_due(game_id: int, *, now: datetime) -> bool:
+    """The next step of a game that goes on by itself. Safe to call many times."""
+    if not presence.present_players(game_id):
+        # The network of the school is down: the questions wait for the class.
+        return False
+    with transaction.atomic():
+        game = lock_game(game_id)
+        if game.next_at is None or now < game.next_at:
+            return False
+        _apply(game, Action.NEXT)
+    return True
+
+
+@transaction.atomic
+def set_paused(game_id: int, *, paused: bool) -> None:
+    """Hold a game that goes on by itself. An open question still closes on time."""
+    game = lock_game(game_id)
+    if not game.auto_seconds or game.is_paused == paused or game.state == State.FINISHED:
+        return
+    now = timezone.now()
+    game.is_paused = paused
+    is_waiting = not paused and _time_on_screen(game) is not None
+    game.next_at = now + RESUME if is_waiting else None
+    game.last_activity_at = now
+    game.save(update_fields=["is_paused", "next_at", "last_activity_at"])
+    broadcast.host_info_changed(game_id)
+
+
+def _apply(game: Game, action: Action) -> None:
     has_more = game.questions.filter(position__gt=game.current_position).exists()
     target = next_state(
         State(game.state), action, questions_remain=has_more, has_leaderboard=game.is_competitive
@@ -279,10 +320,19 @@ def _copy_question(game: Game, question: Question, position: int) -> GameQuestio
     )
 
 
+def _time_on_screen(game: Game) -> timedelta | None:
+    state = State(game.state)
+    return time_on_screen(state, game.auto_seconds, shows_answers=game.is_competitive)
+
+
 def _change_state(game: Game, state: State) -> None:
     game.state = state.value
     game.state_version += 1
     game.last_activity_at = timezone.now()
+    if state is State.FINISHED:
+        game.is_paused = False
+    duration = None if game.is_paused else _time_on_screen(game)
+    game.next_at = game.last_activity_at + duration if duration else None
     game.save()
     broadcast.state_changed(game.pk)
     broadcast.host_info_changed(game.pk)

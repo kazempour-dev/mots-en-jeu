@@ -301,6 +301,7 @@ def test_launch_form_ignores_the_options_of_other_modes(teacher: User) -> None:
         "team_count": 0,
         "is_shuffled": False,
         "question_count": 10,
+        "auto_seconds": 0,
         "classroom": None,
     }
 

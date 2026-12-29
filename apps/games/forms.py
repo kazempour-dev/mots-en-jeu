@@ -10,6 +10,7 @@ from apps.core.forms import QuestionCountField
 from apps.core.question_count import DEFAULT_COUNT
 from apps.core.selectors import game_limits
 from apps.games.domain.modes import Mode
+from apps.games.domain.pace import DEFAULT_READING, READING_CHOICES
 from apps.games.models import MAX_TEAMS, MIN_TEAMS, Game, GameReport
 
 
@@ -46,8 +47,31 @@ class LaunchForm(GameClassroomForm):
         help_text="Pour le mode Évaluation.",
         required=False,
     )
+    is_automatic = forms.BooleanField(
+        label="Passer à la suite automatiquement",
+        help_text="Quand tout le monde a répondu, ou quand le temps est fini, la bonne réponse "
+        "s'affiche, puis la question suivante arrive toute seule. Vous pouvez faire une pause.",
+        required=False,
+    )
+    auto_seconds = forms.TypedChoiceField(
+        label="Temps pour lire la bonne réponse",
+        coerce=int,
+        required=False,
+        empty_value=DEFAULT_READING,  # type: ignore[arg-type]
+        initial=DEFAULT_READING,
+        choices=[(seconds, f"{seconds} secondes") for seconds in READING_CHOICES],
+    )
     whole_quiz = forms.BooleanField(label="Tout le quiz", required=False)
-    field_order = ("mode", "team_count", "is_shuffled", "question_count", "whole_quiz", "classroom")
+    field_order = (
+        "mode",
+        "team_count",
+        "is_shuffled",
+        "question_count",
+        "whole_quiz",
+        "is_automatic",
+        "auto_seconds",
+        "classroom",
+    )
 
     def __init__(self, data: QueryDict | None, *, teacher: User, available: int) -> None:
         super().__init__(data, teacher=teacher)
@@ -69,6 +93,8 @@ class LaunchForm(GameClassroomForm):
             data["team_count"] = 0
         if data.get("mode") != Mode.EVALUATION:
             data["is_shuffled"] = False
+        if not data.pop("is_automatic", False):
+            data["auto_seconds"] = 0
         self._check_count(data)
         return data
 

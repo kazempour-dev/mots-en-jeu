@@ -62,6 +62,7 @@ stateDiagram-v2
 | `question.close` | Teacher | `state_version` | Closes immediately |
 | `game.next` | Teacher | `state_version` | Next step |
 | `game.end` | Teacher | `state_version` | Ends the game |
+| `game.pause` | Teacher | `paused` | Holds an automatic game, or lets it go on 3 seconds later |
 | `entry.lock` | Teacher | `locked` | Opens or locks entry |
 | `player.remove` | Teacher | `player` | Removes a player |
 
@@ -82,7 +83,7 @@ Teacher commands carry the version they saw. A double click therefore cannot ski
 | Type | To | Content |
 |---|---|---|
 | `state` | All | Everything the current screen needs. Sent on every connection, on request and after every change of state |
-| `host` | Teacher | Player count, entry lock, players (lobby only), `answered_count`, `expected_count`, `understood_count`, `to_review_count`. At most about twice a second |
+| `host` | Teacher | Player count, entry lock, `is_paused`, `next_at` (when an automatic game moves on, or null), players (lobby only), `answered_count`, `expected_count`, `understood_count`, `to_review_count`. At most about twice a second |
 | `reaction` | Teacher | `reaction`, to show for a moment |
 | `pong` | One client | `client_time`, `server_time`, `version` |
 | `answer.accepted` | One student | `question`, sent after the commit. No hint of correctness |
@@ -136,6 +137,17 @@ An automated test records every message of a whole game and checks this.
 
 Early closing happens when every player who was connected at opening has answered, ignoring removed players and those disconnected for more than 5 seconds. At least one of the players still counted must be connected; otherwise the question waits for the deadline.
 
+## Automatic games
+
+With `auto_seconds` above 0, the `clock` process sends the game on, exactly like `game.next`:
+
+| Screen | Time |
+|---|---|
+| `QUESTION_CLOSED` | 1.5 seconds of suspense, then `auto_seconds` to read the answer. 3 seconds in an assessment |
+| `LEADERBOARD` | 4 seconds |
+
+The questions close as in any game. `game.next` still works and ends a pause. While no player is connected, the game waits.
+
 ## Reconnection
 
 - The client retries after 0.5, 1, 2, 4, then every 5 seconds, with a small random delay, and shows `Reconnexion…`.
@@ -143,7 +155,7 @@ Early closing happens when every player who was connected at opening has answere
 - If a `pong` shows a newer `version`, the client sends `state.request`. This repairs a lost live message.
 - If an answer was sent but not confirmed, the client sends it again. The server never saves it twice.
 - Several tabs may use the same player; they all show the same state.
-- If the teacher disconnects, the open question still closes on time and the game waits.
+- If the teacher disconnects, the open question still closes on time and the game waits. An automatic game goes on.
 
 ## Error codes
 

@@ -7,6 +7,7 @@ from django.db.models import F, Q
 from apps.classrooms.models import Classroom
 from apps.games.domain.modes import Mode
 from apps.games.domain.nicknames import MAX_LENGTH
+from apps.games.domain.pace import MAX_READING, MIN_READING
 from apps.games.domain.scoring import Weights
 from apps.games.domain.states import State
 from apps.questions.domain import drafts
@@ -53,6 +54,11 @@ class Game(models.Model):
     # 0 except in a team game.
     team_count = models.PositiveSmallIntegerField(default=0)
     entry_locked = models.BooleanField(default=False)
+    # Seconds to read each answer in a game that goes on by itself. 0: the teacher clicks.
+    auto_seconds = models.PositiveSmallIntegerField(default=0)
+    is_paused = models.BooleanField(default=False)
+    # When the clock moves on. Empty while the game waits for the teacher or for answers.
+    next_at = models.DateTimeField(null=True)
     # Played by the teacher alone, to try a quiz. Left out of every list and report.
     is_test = models.BooleanField(default=False)
     # Hosted by a member who is not a verified teacher: smaller limits, names kept for one day.
@@ -69,7 +75,12 @@ class Game(models.Model):
     class Meta:
         verbose_name = "partie"
         ordering = ["-created_at"]
-        indexes = [models.Index(fields=["teacher", "-created_at"], name="game_by_teacher")]
+        indexes = [
+            models.Index(fields=["teacher", "-created_at"], name="game_by_teacher"),
+            models.Index(
+                fields=["next_at"], condition=Q(next_at__isnull=False), name="game_moving_on"
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["pin"], condition=~Q(state="FINISHED"), name="game_unique_active_pin"
@@ -101,6 +112,16 @@ class Game(models.Model):
                 condition=Q(is_by_member=False)
                 | (Q(classroom=None) & ~Q(mode=Mode.EVALUATION.value)),
                 name="game_of_member_is_simple",
+            ),
+            models.CheckConstraint(
+                condition=Q(auto_seconds=0, is_paused=False, next_at=None)
+                | Q(auto_seconds__range=(MIN_READING, MAX_READING)),
+                name="game_auto_seconds",
+            ),
+            models.CheckConstraint(
+                condition=Q(next_at=None)
+                | Q(is_paused=False, state__in=["QUESTION_CLOSED", "LEADERBOARD"]),
+                name="game_next_at",
             ),
         ]
 
