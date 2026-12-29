@@ -388,6 +388,8 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D182 | An automatic choice of questions takes the same picture twice only when nothing else is left in the topic (`balanced_mix`). |
 | D183 | Our own scenes come from `scripts/make_question_pictures.py`, with the people of the cards. Their names and descriptions tell the situation, never the answer. Each topic has a drawing for questions without a picture of their own. |
 | D184 | Two questions with the same type, statement and place of the answer count as copies. So « Quelle phrase est correcte ? » gets a short situation before it. |
+| D185 | The font is `optional`: on a slow first visit the page keeps a common font of the same width, and the next page has Outfit. A late change moved the lines of some lessons (CLS 0.24 on a slow line), and loading the font first cost 0.2 s. |
+| D186 | The speed of the celebration is only required on a machine that keeps up with a still page, and 20 pictures a second are enough for WebKit, which draws without a graphics card in the tests. |
 
 ### Rate limits (confirmed by the load test)
 

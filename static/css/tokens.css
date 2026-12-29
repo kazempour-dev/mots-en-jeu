@@ -1,5 +1,8 @@
 /* Petrol, ink and light paper. Yellow is only an accent. The live game has its own dark petrol. */
-@font-face { font-family: Outfit; src: url("../fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Outfit; src: url("../fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: optional; }
+/* On a slow first visit the page keeps this font: a late change would move the lines (CLS). It has the width of Outfit. */
+@font-face { font-family: "Outfit Wait"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Liberation Sans"); font-weight: 100 500; size-adjust: 97%; ascent-override: 103%; descent-override: 25.8%; line-gap-override: 0%; }
+@font-face { font-family: "Outfit Wait"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Liberation Sans Bold"); font-weight: 501 900; size-adjust: 94%; ascent-override: 106.4%; descent-override: 26.6%; line-gap-override: 0%; }
 
 /* The light colours. The live game, the certificate and the previews of a game always keep them. */
 :root, .live, .night, .cover, .certificate, .phone, .big-screen, .qr-setup {
@@ -66,7 +69,7 @@
 }
 
 :root {
-  --font: Outfit, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font: Outfit, "Outfit Wait", system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --text-s: 0.95rem;
   --text-m: 1.0625rem;
   --text-l: 1.35rem;
