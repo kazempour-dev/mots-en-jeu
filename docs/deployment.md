@@ -211,6 +211,10 @@ docker compose exec web python manage.py reset_two_steps ADDRESS
 
 The password is then enough once, and the site asks at once for a new setup.
 
+### The installed application
+
+Phones keep the styles of the site (never pages or data). If a phone shows a broken style after an update, the owner unticks « application à installer » in Réglages → Application: every device erases its copy at the next visit.
+
 ## 8. Maintenance
 
 | When | What |

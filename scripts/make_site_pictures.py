@@ -66,6 +66,20 @@ def icon(browser: Browser, size: int, *, margin: float = 0) -> Image.Image:
     return shoot(browser, html, size, size)
 
 
+SHORTCUTS = {
+    "rejoindre": '<path d="M9 5h10v14H9M3 12h11M10 8l4 4-4 4"/>',
+    "entrainement": '<path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/>',
+}
+
+
+def shortcut(browser: Browser, lines: str) -> Image.Image:
+    html = f"""<!doctype html><style>body {{ margin: 0; display: grid; place-items: center;
+        height: 96px; background: #0b5c68; }} svg {{ width: 56px; fill: none; stroke: #fff;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }}</style>
+        <svg viewBox="0 0 24 24">{lines}</svg>"""
+    return shoot(browser, html, 96, 96)
+
+
 def main() -> None:
     (IMAGES / "icons").mkdir(exist_ok=True)
     with sync_playwright() as playwright:
@@ -77,6 +91,10 @@ def main() -> None:
             "icons/icon-512.png": icon(browser, 512),
             # Android may keep only a circle of 80 % of the width.
             "icons/maskable-512.png": icon(browser, 512, margin=0.1),
+            **{
+                f"icons/{name}-96.png": shortcut(browser, lines)
+                for name, lines in SHORTCUTS.items()
+            },
         }
         browser.close()
     for name, picture in pictures.items():

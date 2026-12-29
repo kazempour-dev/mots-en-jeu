@@ -1,0 +1,6 @@
+{% extends "error_base.html" %}
+{% block title %}Pas de connexion{% endblock %}
+{% block heading %}Pas de connexion à Internet{% endblock %}
+{% block text %}Les parties et l'entraînement ont besoin d'Internet. Vérifier le Wi-Fi ou les données mobiles, puis réessayer.{% endblock %}
+{# An empty address opens the page that failed again. #}
+{% block action %}<a class="button" href="">Réessayer</a>{% endblock %}

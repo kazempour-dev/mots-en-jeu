@@ -41,6 +41,12 @@ PUBLIC_PAGES = {
         "mini-exercice corrigé. Gratuit et sans compte.",
         is_indexed=True,
     ),
+    "core:install": PublicPage(
+        "Installer l'application",
+        "Placer le site sur l'écran d'accueil d'un iPhone, d'un téléphone Android ou d'un "
+        "ordinateur, sans magasin et sans compte.",
+        is_indexed=True,
+    ),
     "questions:credits": PublicPage(
         "Sources et licences",
         "L'origine des questions, des dessins, des photos, des musiques et de la police de "

@@ -43,6 +43,9 @@ main:focus { outline: none; }
 }
 .skip-link:focus { transform: none; }
 
+/* An installed application uses the whole screen: keep clear of the notch and of the home bar. */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
 /* Header and footer */
 .site-header { border-bottom: 1px solid var(--rule); background: var(--card); }
 .site-header__inner {

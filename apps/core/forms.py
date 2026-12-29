@@ -162,6 +162,16 @@ class QuestionCountForm(SectionForm):
         )
 
 
+class AppForm(SectionForm):
+    title = "Application"
+    summary = "Ce que le site garde sur les appareils pour s'ouvrir comme une application."
+    for_owner_only = ("app_is_on",)
+
+    class Meta:
+        model = SiteSettings
+        fields = ("app_is_on",)
+
+
 class CommunityForm(SectionForm):
     title = "Comptes et communauté"
     summary = "Inscriptions, publications, limites, sites autorisés et règles."
@@ -237,4 +247,5 @@ SECTIONS: dict[str, type[SectionForm]] = {
     "communaute": CommunityForm,
     "parties": HostsForm,
     "questions": QuestionCountForm,
+    "application": AppForm,
 }

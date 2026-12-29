@@ -140,6 +140,13 @@ class SiteSettings(models.Model):
         "Attention : n'ajoutez jamais un domaine que des élèves utilisent aussi. Ils verraient "
         "les réponses des questions officielles.",
     )
+    app_is_on = models.BooleanField(
+        "application à installer",
+        default=True,
+        help_text="Le site garde alors ses styles et une page « Pas de connexion » sur chaque "
+        "appareil. En cas de problème, décochez : les appareils les effacent à la visite "
+        "suivante. L'icône reste, et le site fonctionne comme avant.",
+    )
     # How many questions a person may ask for, see core/question_count.py.
     practice_min_questions = models.PositiveSmallIntegerField(
         "questions au minimum, en entraînement",

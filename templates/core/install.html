@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Installer l'application{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/install.css' %}">{% endblock %}
+{% block content %}
+<h1>Installer l'application</h1>
+<p>L'icône du site se place à côté des autres applications. Il n'y a rien à télécharger dans un magasin, et aucun compte n'est nécessaire.</p>
+<p class="notice">Les parties et l'entraînement ont besoin d'Internet, avec ou sans installation. L'application n'envoie aucune notification.</p>
+<p><button class="button button--large" type="button" id="install-now" hidden>Installer maintenant</button></p>
+<details class="device" data-device="apple"><summary>iPhone et iPad</summary>
+  <ol class="shots">
+    <li><svg viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="4" y="4" width="192" height="112" rx="14" class="sheet"/><rect x="18" y="78" width="164" height="26" rx="13" class="bar"/><g class="tap"><circle cx="100" cy="52" r="26"/></g><path d="M91 48h-7v20h32V48h-7M100 58V34M92 41l8-8 8 8" class="line"/></svg><p>Ouvrir le site dans <strong>Safari</strong>, puis toucher <strong>Partager</strong> : le carré avec une flèche. Il est parfois dans le menu « ••• ».</p></li>
+    <li><svg viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="4" y="4" width="192" height="112" rx="14" class="sheet"/><path d="M20 28h110M20 98h90" class="soft"/><rect x="14" y="44" width="172" height="36" rx="9" class="row"/><path d="M24 62h96" class="line"/><rect x="150" y="51" width="22" height="22" rx="5" class="box"/><path d="M161 56v12M155 62h12" class="line"/></svg><p>Descendre dans la liste et toucher <strong>Sur l'écran d'accueil</strong>.</p></li>
+    <li><svg viewBox="0 0 200 120" aria-hidden="true" focusable="false"><rect x="4" y="4" width="192" height="112" rx="14" class="sheet"/><rect x="132" y="14" width="54" height="24" rx="12" class="bar"/><path d="M146 26l8 7 16-14" class="on-bar"/><image href="{% static 'img/icon.svg' %}" x="22" y="52" width="48" height="48"/><path d="M84 68h84M84 86h50" class="soft"/></svg><p>Toucher <strong>Ajouter</strong>. L'icône est maintenant sur l'écran d'accueil.</p></li>
+  </ol>
+  <p>L'application et Safari ne partagent pas leur mémoire : les progrès gardés dans l'un ne sont pas visibles dans l'autre.</p>
+</details>
+<details class="device" data-device="android"><summary>Android</summary>
+  <ol class="steps"><li>Ouvrir le site dans Chrome.</li><li>Toucher le menu « ⋮ » en haut à droite.</li><li>Toucher « Ajouter à l'écran d'accueil » ou « Installer l'application », puis confirmer.</li></ol>
+</details>
+<details class="device" data-device="computer"><summary>Ordinateur</summary>
+  <ol class="steps"><li>Ouvrir le site dans Chrome ou Edge.</li><li>Cliquer sur l'icône d'installation, à droite dans la barre d'adresse.</li></ol>
+</details>
+<details class="device"><summary>Supprimer l'application</summary>
+  <p>Sur un téléphone : garder le doigt sur l'icône, puis « Supprimer » ou « Désinstaller ». Sur un ordinateur : ouvrir l'application, puis le menu « ⋮ » et « Désinstaller ».</p>
+</details>
+<p id="install-status" role="status"></p>
+<p><button class="button button--quiet" type="button" id="install-refuse" hidden>Ne plus me le proposer</button></p>
+{% endblock %}

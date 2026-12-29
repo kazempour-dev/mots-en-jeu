@@ -63,6 +63,19 @@ STORED_ITEMS = (
         BROWSER,
     ),
     StoredItem(
+        "mej-installation",
+        "Ton refus d'installer l'application, pour ne plus la proposer",
+        NINETY_DAYS,
+        BROWSER,
+    ),
+    StoredItem(
+        "mej-app",
+        "Les styles, les scripts, la police et les icônes du site, et la page « Pas de "
+        "connexion ». Rien sur toi",
+        "Jusqu'à la version suivante du site, ou « Tout effacer »",
+        BROWSER,
+    ),
+    StoredItem(
         "mej-fete",
         "La dernière partie fêtée, pour ne pas rejouer les confettis",
         "Jusqu'à la fermeture de l'onglet",

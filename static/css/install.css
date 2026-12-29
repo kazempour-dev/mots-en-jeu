@@ -1,0 +1,15 @@
+/* « Installer l'application »: short drawings of each step. */
+.device { margin-bottom: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); }
+.device summary { padding: var(--space-3); font-weight: 700; cursor: pointer; }
+.device > :not(summary) { margin: 0 var(--space-3) var(--space-3); }
+.shots { display: grid; gap: var(--space-3); padding: 0; list-style: none; counter-reset: shot; }
+.shots li { display: grid; grid-template-columns: 9.5rem 1fr; gap: var(--space-3); align-items: center; }
+.shots p { margin: 0; }
+.shots svg { width: 100%; height: auto; }
+.shots .sheet { fill: var(--paper); stroke: var(--border); stroke-width: 2; }
+.shots .bar { fill: var(--petrol); } .shots .row { fill: var(--yellow-soft); } .shots .box { fill: none; stroke: var(--petrol); stroke-width: 3; }
+.shots .tap circle { fill: var(--yellow-soft); stroke: var(--yellow); stroke-width: 3; }
+.shots .line { fill: none; stroke: var(--petrol); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.shots .on-bar { fill: none; stroke: var(--on-petrol); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.shots .soft { stroke: var(--rule); stroke-width: 8; stroke-linecap: round; }
+@media (max-width: 26rem) { .shots li { grid-template-columns: 1fr; } .shots svg { max-width: 12rem; } }

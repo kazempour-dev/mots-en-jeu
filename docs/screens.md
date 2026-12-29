@@ -43,6 +43,8 @@ Right and wrong are always shown with an icon and a word, never by colour alone.
 
 | Apprendre, one level, one lesson | Rule, table, examples, frequent mistake, 3 exercises with a folded answer, `S'entraîner` | Topic without questions: the button opens the level |
 | Mes préférences | Last choice, progress by topic, switches, `Tout effacer` | Nothing kept, storage blocked, no JavaScript |
+| Installer l'application | Picture guide for iPhone, steps for Android and computers, how to remove it | Install button when the browser allows it, refused, installed |
+| Pas de connexion | Says that games and practice need Internet, `Réessayer` | – |
 | Entraînement: Pour toi | `Reprendre`, topics to review with the reason, `Un mélange pour toi` | Hidden when nothing is kept |
 | Bilan: `Garder mes progrès sur cet appareil ?` | `Oui`, `Non`, asked once | Never shown when the storage is blocked |
 | Signaler cette partie | Reason and comment, in its own tab | Already reported, sent |

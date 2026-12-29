@@ -378,6 +378,9 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D173 | Dark mode is a second set of the same variables (`tokens.css`), inside `@media screen`, so that paper stays light. `memory.js` writes `data-theme` before the first drawing: no white flash, and the Content Security Policy is unchanged. Without JavaScript the site stays light. |
 | D174 | New variables: `--on-petrol` (text on petrol, green or red), `--on-bright` (text on yellow or coral), `--picture` (light ground behind drawings with dark lines). The live game, the certificate, the covers and the previews keep the light set. |
 | D175 | Every state that a browser test checks is checked again with the dark colours (`check_page`), about 130 states. |
+| D176 | The site can be installed. The service worker (`templates/core/worker.js`, address `/application.js`) keeps only versioned styles, scripts, fonts and icons, and one page without data for a lost connection. Every page comes from the network. A file name changes with its content, so an old style never meets a new page, and nothing is reloaded by force. |
+| D177 | The owner can switch it off (Réglages → Application): the address then gives a script that erases what was kept and removes itself, and every page does the same. Tested in Chromium and WebKit with the versioned files of production. |
+| D178 | The offer to install is one link in the footer, never on a live page. It is hidden when the browser cannot install, once installed, and for 90 days after a refusal (`mej-installation`). Safari has no offer of its own, so there the link opens the guide `/installer/`. |
 
 ### Rate limits (confirmed by the load test)
 

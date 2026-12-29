@@ -651,14 +651,176 @@ def time() -> str:
     return scene(SAND, PAPER, clock + calendar + person + watch)
 
 
+def level_b2() -> str:
+    """A discussion in a radio studio."""
+    panel = "".join(
+        box(34 + 44 * n, 38, 38, 38, colour, 5) for n, colour in enumerate((LINE, MIST, LINE, MIST))
+    )
+    sign = box(222, 40, 64, 28, CORAL, 8) + words(236, 54, PAPER, 36)
+
+    def microphone(x: float, turn: float) -> str:
+        head_of_it = box(-9, -17, 18, 30, INK, 9) + line("M-8 -4L8 -4M-8 2L8 2", LINE, 2)
+        return line(f"M{x} 212L{x} 180", INK, 4) + move(head_of_it, x, 168, 1, turn)
+
+    left = (
+        torso(92, 142, LEAF, wide=43, neck="shirt", under="#7fb39f")
+        + head(92, 100, PORCELAIN, "quiff", AUBURN, look=5, scale=1.080, beard=AUBURN, is_open=True)
+        + arm((56, 166), (48, 206), (78, 212), LEAF, PORCELAIN)
+        + arm((128, 166), (148, 190), (152, 152), LEAF, PORCELAIN)
+    )
+    right = (
+        torso(230, 142, YELLOW, wide=43, neck="open", under=PAPER)
+        + head(230, 100, DARK, "afro", BLACK, look=-5, scale=1.050, glasses=True)
+        + arm((266, 166), (276, 206), (246, 212), YELLOW, DARK)
+        + arm((194, 166), (180, 200), (200, 210), YELLOW, DARK)
+    )
+    desk = box(14, 212, 300, 30, PETROL) + box(14, 212, 300, 6, DEEP)
+    return scene(
+        MIST, PAPER, panel + sign + left + right + microphone(124, 24) + microphone(192, -24) + desk
+    )
+
+
+def level_c1() -> str:
+    """Writing among books."""
+    shelf = box(24, 60, 272, 6, WOOD) + box(24, 116, 272, 6, WOOD)
+    books = ""
+    for row, bottom in enumerate((60, 116)):
+        x = 40.0
+        for n in range(17):
+            wide, tall = 9 + (n * 5 + row * 3) % 7, 26 + (n * 7 + row * 5) % 15
+            colour = (PETROL, CORAL, YELLOW, LEAF, LINE, DEEP)[(n * 5 + row) % 6]
+            books += box(x, bottom - tall, wide, tall, colour, 1.5)
+            x += wide + 2
+    person = (
+        torso(160, 146, CORAL, wide=46, neck="shirt", under="#f7b9a8")
+        + head(160, 104, OLIVE, "bun", BLACK, look=3, scale=1.120, glasses=True)
+        + arm((119, 170), (104, 210), (136, 216), CORAL, OLIVE)
+        + arm((201, 170), (222, 206), (190, 208), CORAL, OLIVE)
+    )
+    desk = box(10, 220, 310, 30, WOOD) + box(10, 220, 310, 5, "#d59a68")
+    sheet = shape("M122 212L188 212L194 222L116 222Z", "#ffffff") + line(
+        "M188 206L202 184", INK, 4.500
+    )
+    lamp = (
+        line("M258 220L258 172L238 150", INK, 4)
+        + shape("M222 158L236 138L254 152L236 170Z", YELLOW)
+        + box(244, 214, 28, 6, INK, 3)
+    )
+    pile = box(48, 210, 48, 10, PETROL, 2) + box(52, 200, 42, 10, YELLOW, 2)
+    return scene(SAND, PAPER, shelf + books + person + desk + pile + sheet + lamp)
+
+
+def media() -> str:
+    """Reading the newspaper, with a radio on the table."""
+    radio = (
+        line("M66 170L46 118", INK, 3)
+        + box(36, 168, 78, 46, CORAL, 7)
+        + oval(58, 191, 14, 14, DEEP)
+        + oval(58, 191, 6, 6, LINE)
+        + box(80, 178, 26, 9, PAPER, 2)
+        + oval(86, 200, 4, 4, YELLOW)
+        + oval(99, 200, 4, 4, YELLOW)
+    )
+    waves = "".join(
+        line(f"M{40 - 9 * n} 104Q{46 - 4 * n} {92 - 8 * n} 58 {90 - 9 * n}", LINE, 4)
+        for n in range(2)
+    )
+    person = torso(202, 130, PETROL, wide=46, neck="round") + head(
+        202, 88, BROWN, "bob", BLACK, look=-1, scale=1.120, glasses=True
+    )
+    paper = (
+        shape("M136 146L202 154L202 224L136 214Z", "#ffffff")
+        + shape("M268 146L202 154L202 224L268 214Z", "#ece7dc")
+        + shape("M145 156L193 162L193 170L145 164Z", INK)
+        + shape("M145 172L166 175L166 197L145 194Z", LINE)
+        + line("M173 179L193 182M173 188L193 191M173 197L193 200M146 203L193 210", "#8b8698", 3)
+        + line("M211 170L258 164M211 180L258 174M211 190L258 184M211 200L240 196", "#8b8698", 3)
+    )
+    hands = arm((160, 154), (128, 200), (138, 186), PETROL, BROWN) + arm(
+        (244, 154), (278, 200), (267, 186), PETROL, BROWN
+    )
+    table = box(10, 214, 310, 30, WOOD) + box(10, 214, 310, 5, "#d59a68")
+    return scene(MIST, PAPER, waves + radio + person + hands + paper + table)
+
+
+def office() -> str:
+    """At the counter of an office."""
+    board = (
+        box(40, 42, 112, 34, PETROL, 6)
+        + words(52, 54, LINE, 52, 34)
+        + box(120, 50, 22, 18, YELLOW, 3)
+    )
+    clerk = (
+        torso(100, 146, LEAF, wide=42, neck="shirt", under="#7fb39f")
+        + head(100, 106, GOLDEN, "short", GREY, look=5, scale=1.050, glasses=True)
+        + arm((65, 168), (56, 200), (84, 208), LEAF, GOLDEN)
+        + arm((135, 168), (150, 196), (160, 204), LEAF, GOLDEN)
+    )
+    visitor = (
+        torso(236, 140, CORAL, wide=44, neck="hood")
+        + head(236, 98, DARK, "long", BLACK, look=-5, scale=1.080, is_open=True)
+        + arm((273, 164), (282, 202), (252, 206), CORAL, DARK)
+        + arm((199, 164), (188, 194), (196, 204), CORAL, DARK)
+    )
+    desk = box(10, 210, 310, 34, WOOD) + box(10, 210, 310, 5, "#d59a68")
+    form = shape("M150 196L206 196L212 212L144 212Z", "#ffffff") + line(
+        "M158 201L186 201M156 206L176 206", PETROL, 2.500
+    )
+    stamp = box(48, 204, 22, 7, INK, 2) + box(54, 190, 10, 14, CORAL, 4)
+    return scene(SAND, PAPER, board + clerk + visitor + desk + form + stamp)
+
+
+def idioms() -> str:
+    """« Poser un lapin »: somebody waits, and only a rabbit came."""
+    rabbit = (
+        move(shape("M0 0C-13 -14 -13 -44 -3 -54C8 -46 10 -16 6 0Z", PAPER), 222, 112, 1, -8)
+        + move(shape("M0 0C-6 -14 -6 -34 -1 -42C5 -34 5 -14 3 0Z", CORAL), 222, 108, 1, -8)
+        + move(shape("M0 0C-8 -14 -6 -46 5 -54C14 -44 14 -14 7 0Z", PAPER), 238, 112, 1, 12)
+        + move(shape("M0 0C-4 -14 -2 -34 4 -42C9 -34 8 -14 4 0Z", CORAL), 239, 108, 1, 12)
+        + shape("M190 230C184 176 204 156 232 156C260 156 280 176 274 230Z", PAPER)
+        + oval(231, 130, 30, 27, PAPER)
+        + oval(220, 126, 3, 4, INK)
+        + oval(240, 126, 3, 4, INK)
+        + shape("M226 135L234 135L230 140Z", CORAL)
+        + line("M230 140Q226 146 221 143M230 140Q234 146 239 143", INK, 2)
+        + line("M212 137L196 134M212 141L197 143M248 137L264 134M248 141L263 143", LINE, 2)
+        + shape("M231 160L214 152L214 170ZM231 160L248 152L248 170Z", YELLOW)
+        + oval(231, 161, 4, 5, "#e2ab1d")
+    )
+    chair = box(196, 176, 78, 10, WOOD, 4) + line("M196 180L190 240M274 180L280 240", WOOD, 7)
+    person = (
+        torso(92, 142, YELLOW, wide=43, neck="open", under=PAPER)
+        + head(92, 100, OLIVE, "quiff", BLACK, look=5, scale=1.080)
+        + arm((55, 166), (46, 204), (76, 206), YELLOW, OLIVE)
+        + arm((129, 166), (146, 196), (122, 176), YELLOW, OLIVE)
+    )
+    table = box(40, 208, 146, 8, PETROL, 4) + box(108, 216, 10, 30, DEEP)
+    cup = shape("M146 190L170 190L167 208L149 208Z", CORAL) + line("M170 194q8 1 0 8", CORAL, 3)
+    wonder = bubble(
+        118,
+        38,
+        40,
+        40,
+        PETROL,
+        line("M132 52Q138 44 144 50Q146 57 138 60L138 63", PAPER, 4)
+        + oval(138, 70, 2.500, 2.500, PAPER),
+    )
+    return scene(MIST, "#e9f1ef", chair + rabbit + person + table + cup + wonder)
+
+
 PICTURES = {
     "a1": level_a1,
     "a2": level_a2,
     "b1": level_b1,
+    "b2": level_b2,
+    "c1": level_c1,
     "tous-les-themes": every_topic,
+    "demarches-et-societe": office,
     "environnement": nature,
+    "expressions-imagees": idioms,
     "famille": family,
     "logement": home,
+    "medias": media,
     "nombres-et-heure": time,
     "nourriture": food,
     "sante": health,

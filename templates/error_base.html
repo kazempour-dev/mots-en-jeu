@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
@@ -14,7 +14,7 @@
   <main class="page page--narrow">
     <h1>{% block heading %}{% endblock %}</h1>
     <p>{% block text %}{% endblock %}</p>
-    <p><a class="button" href="/">Retour à l'accueil</a></p>
+    <p>{% block action %}<a class="button" href="/">Retour à l'accueil</a>{% endblock %}</p>
   </main>
   <footer class="site-footer">{% include "components/credit.html" with name="Mots en jeu" %}</footer>
 </body>

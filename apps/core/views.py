@@ -3,10 +3,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
-from django.templatetags.static import static
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from apps.core.app import describe_app, write_worker
 from apps.core.forms import SECTIONS
 from apps.core.permissions import (
     admin_required,
@@ -84,28 +85,32 @@ def sitemap(request: HttpRequest) -> HttpResponse:
 @login_not_required
 @require_safe
 def manifest(request: HttpRequest) -> HttpResponse:
-    """The name and the icon of the site on the home screen of a phone."""
-    name = get_site_settings().site_name
-    icons = [
-        ("img/icons/icon-192.png", "192x192", "any"),
-        ("img/icons/icon-512.png", "512x512", "any"),
-        ("img/icons/maskable-512.png", "512x512", "maskable"),
-    ]
-    data = {
-        "name": name,
-        "short_name": name,
-        "lang": "fr",
-        "start_url": reverse("core:home"),
-        # An ordinary page of the browser: the site does not work without a network.
-        "display": "browser",
-        "background_color": "#f8f6f1",
-        "theme_color": "#0b5c68",
-        "icons": [
-            {"src": static(path), "sizes": size, "type": "image/png", "purpose": purpose}
-            for path, size, purpose in icons
-        ],
-    }
+    data = describe_app(get_site_settings().site_name)
     return JsonResponse(data, content_type="application/manifest+json")
+
+
+@login_not_required
+@require_safe
+def worker(request: HttpRequest) -> HttpResponse:
+    """At the root of the site, because a service worker only sees what is below it."""
+    is_on = get_site_settings().app_is_on
+    script = write_worker() if is_on else render_to_string("core/worker_off.js")
+    response = HttpResponse(script, content_type="text/javascript; charset=utf-8")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@login_not_required
+@require_safe
+def offline(request: HttpRequest) -> HttpResponse:
+    """What the installed application shows without a connection. The same page for everybody."""
+    return render(request, "core/offline.html")
+
+
+@login_not_required
+@require_safe
+def install(request: HttpRequest) -> HttpResponse:
+    return render(request, "core/install.html")
 
 
 def _render_legal_page(request: HttpRequest, title: str, name: str, **more: object) -> HttpResponse:
@@ -167,7 +172,7 @@ def site_settings_section(request: HttpRequest, slug: str) -> HttpResponse:
     if slug not in SECTIONS:
         raise Http404
     form = SECTIONS[slug](
-        request.POST or None,
+        request.POST if request.method == "POST" else None,
         instance=get_site_settings(),
         is_owner=current_user(request).is_owner,
     )

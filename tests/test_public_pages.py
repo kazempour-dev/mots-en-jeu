@@ -27,6 +27,8 @@ INDEXED = [name for name, page in PUBLIC_PAGES.items() if page.is_indexed]
 WITHOUT_DESCRIPTION = {
     "accounts:login_code",
     "core:manifest",
+    "core:worker",
+    "core:offline",
     "core:robots",
     "core:sitemap",
     "games:play",

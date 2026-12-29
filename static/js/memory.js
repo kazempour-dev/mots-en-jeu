@@ -8,6 +8,7 @@
     progress: "mej-progres",
     motion: "mej-mouvement",
     theme: "mej-apparence",
+    install: "mej-installation",
   };
   const KEPT_DAYS = 90;
   const MAX_RUNS = 5;
@@ -45,6 +46,13 @@
     if (window.memory) {
       window.memory.setMotion(null);
       window.memory.setTheme("auto");
+      window.caches?.keys().then((names) => {
+        for (const name of names) if (name.startsWith("mej-app")) caches.delete(name);
+      });
+      // The next page installs it again: it must not stay without its files.
+      navigator.serviceWorker?.getRegistrations().then((all) => {
+        for (const registration of all) registration.unregister();
+      });
     }
   }
 
@@ -168,6 +176,9 @@
   applyTheme();
   night.addEventListener?.("change", applyTheme);
 
+  const isInstallRefused = () => read(NAMES.install) === "non";
+  const refuseInstall = () => keep(NAMES.install, "non");
+
   // The one rule for movement, read by the style sheets (`data-motion`) and by the scripts.
   // The choice of the person wins, then the setting of the device.
   const device = matchMedia("(prefers-reduced-motion: reduce)");
@@ -219,6 +230,8 @@
   window.memory = {
     theme,
     setTheme,
+    isInstallRefused,
+    refuseInstall,
     motion,
     setMotion,
     switchMotion,
