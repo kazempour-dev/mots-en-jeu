@@ -57,6 +57,12 @@ STORED_ITEMS = (
         BROWSER,
     ),
     StoredItem(
+        "mej-apparence",
+        "« Clair » ou « Sombre », si tu l'as choisi",
+        NINETY_DAYS,
+        BROWSER,
+    ),
+    StoredItem(
         "mej-fete",
         "La dernière partie fêtée, pour ne pas rejouer les confettis",
         "Jusqu'à la fermeture de l'onglet",

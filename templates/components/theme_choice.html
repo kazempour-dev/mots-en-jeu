@@ -1,0 +1,6 @@
+{# Needs `name`, different for each place on the page. #}
+<fieldset class="theme-choice"><legend{% if is_quiet %} class="visually-hidden"{% endif %}>Apparence du site</legend>
+  <label><input type="radio" name="{{ name }}" value="clair" data-theme-choice> <span>Clair</span></label>
+  <label><input type="radio" name="{{ name }}" value="sombre" data-theme-choice> <span>Sombre</span></label>
+  <label><input type="radio" name="{{ name }}" value="auto" data-theme-choice> <span>Automatique</span></label>
+</fieldset>

@@ -7,6 +7,7 @@
     choice: "mej-choix",
     progress: "mej-progres",
     motion: "mej-mouvement",
+    theme: "mej-apparence",
   };
   const KEPT_DAYS = 90;
   const MAX_RUNS = 5;
@@ -41,7 +42,10 @@
       // Nothing can be stored, so nothing is left.
     }
     // `chosen` does not exist yet when an old visit is erased at the start.
-    if (window.memory) window.memory.setMotion(null);
+    if (window.memory) {
+      window.memory.setMotion(null);
+      window.memory.setTheme("auto");
+    }
   }
 
   const today = () => new Date().toLocaleDateString("sv");
@@ -135,6 +139,35 @@
     return { weak, old };
   }
 
+  // « Clair », « Sombre » or « Automatique ». Before the first drawing, so there is no white flash.
+  const night = matchMedia("(prefers-color-scheme: dark)");
+  let look = read(NAMES.theme);
+
+  function applyTheme() {
+    const isDark = look === "sombre" || (look !== "clair" && night.matches);
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  }
+
+  function forget(name) {
+    try {
+      localStorage.removeItem(name);
+    } catch {
+      // Nothing was stored.
+    }
+  }
+
+  function setTheme(answer) {
+    look = answer === "auto" ? null : answer;
+    if (look) keep(NAMES.theme, look);
+    else forget(NAMES.theme);
+    applyTheme();
+    document.dispatchEvent(new Event("themechange"));
+  }
+
+  const theme = () => look ?? "auto";
+  applyTheme();
+  night.addEventListener?.("change", applyTheme);
+
   // The one rule for movement, read by the style sheets (`data-motion`) and by the scripts.
   // The choice of the person wins, then the setting of the device.
   const device = matchMedia("(prefers-reduced-motion: reduce)");
@@ -150,13 +183,7 @@
   function setMotion(answer) {
     chosen = answer;
     if (answer) keep(NAMES.motion, answer);
-    else {
-      try {
-        localStorage.removeItem(NAMES.motion);
-      } catch {
-        // Nothing was stored.
-      }
-    }
+    else forget(NAMES.motion);
     applyMotion();
   }
 
@@ -190,6 +217,8 @@
   device.addEventListener?.("change", applyMotion);
 
   window.memory = {
+    theme,
+    setTheme,
     motion,
     setMotion,
     switchMotion,

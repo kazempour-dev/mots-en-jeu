@@ -33,7 +33,7 @@
 .answer:active:enabled { transform: scale(0.98); }
 .answer:disabled { color: var(--ink); cursor: default; }
 .answers--pictures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.answers--pictures .answer { position: relative; justify-content: center; }
+.answers--pictures .answer { position: relative; justify-content: center; background: var(--picture); }
 .answers--pictures .answer__letter { position: absolute; top: 0; left: 0; width: 2.2rem; height: 2.2rem; border-radius: 0 0 var(--radius-s) 0; font-size: 1.1rem; }
 .answer__picture { align-self: center; width: 100%; max-width: 9rem; padding: 0.5rem; aspect-ratio: 1; object-fit: contain; }
 
@@ -50,11 +50,11 @@
 .verdict { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius); background: var(--bad-soft); color: var(--bad); }
 .verdict h1 { margin: 0; font-size: 1.8rem; }
 .verdict p { margin: 0; color: var(--ink); line-height: 1.25; }
-.verdict__icon { flex: none; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: var(--radius-s); background: var(--bad); color: #fff; font-size: 1.7rem; font-weight: 800; line-height: 1; }
+.verdict__icon { flex: none; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: var(--radius-s); background: var(--bad); color: var(--on-petrol); font-size: 1.7rem; font-weight: 800; line-height: 1; }
 .verdict[data-kind="right"] { background: var(--good-soft); color: var(--good); }
 .verdict[data-kind="right"] .verdict__icon { background: var(--good); }
 .verdict[data-kind="almost"] { background: var(--yellow-soft); color: var(--ink); }
-.verdict[data-kind="almost"] .verdict__icon { background: var(--yellow); color: var(--ink); }
+.verdict[data-kind="almost"] .verdict__icon { background: var(--yellow); color: var(--on-bright); }
 .solution { margin: var(--space-3) 0; padding: var(--space-3); border-radius: var(--radius); background: var(--card); color: var(--ink); }
 .solution p { margin-bottom: var(--space-2); }
 .solution > :last-child, .solution > div:last-child > :last-child { margin-bottom: 0; }
@@ -67,13 +67,13 @@
 .statement { font-size: 1.6rem; font-weight: 700; }
 .media__image { display: block; max-width: 100%; max-height: 13rem; margin: 0 auto var(--space-3) 0; border-radius: var(--radius); }
 /* A drawing has no size of its own and would fill the page. */
-.media__image[src$=".svg"] { width: auto; height: 8.5rem; padding: 0.4rem; background: var(--card); }
+.media__image[src$=".svg"] { width: auto; height: 8.5rem; padding: 0.4rem; background: var(--picture); }
 
 .order { display: grid; gap: var(--space-2); justify-items: start; }
 .order__sentence, .order__bank { display: flex; flex-wrap: wrap; gap: var(--space-2); width: 100%; }
 .order__sentence { min-height: 4.2rem; padding: var(--space-2); border: 2px dashed var(--border); border-radius: var(--radius); background: var(--card); }
 .word { min-width: 2.75rem; min-height: 2.75rem; max-width: 100%; padding: 0.3rem 0.9rem; border: 2px solid var(--border); border-radius: var(--radius-s); background: var(--card); color: var(--ink); font: inherit; font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
 .word:active:enabled { transform: scale(0.96); }
-.order__sentence .word { border-color: var(--petrol); background: var(--petrol); color: #fff; }
+.order__sentence .word { border-color: var(--petrol); background: var(--petrol); color: var(--on-petrol); }
 .word:disabled { cursor: default; }
 .order__bank .word:disabled { border-color: var(--rule); color: var(--ink-soft); }

@@ -1,7 +1,9 @@
-/* Petrol, ink and light paper. Yellow is only an accent. The live game is dark, everything else is light. */
+/* Petrol, ink and light paper. Yellow is only an accent. The live game has its own dark petrol. */
 @font-face { font-family: Outfit; src: url("../fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
-:root {
+/* The light colours. The live game, the certificate and the previews of a game always keep them. */
+:root, .live, .night, .cover, .certificate, .phone, .big-screen, .qr-setup {
+  color-scheme: light;
   --petrol: #0b5c68;
   --petrol-deep: #07434c;
   --petrol-line: #8fbcc2;
@@ -20,12 +22,50 @@
   --bad: #a3213f;
   --bad-soft: #fbe6ea;
 
+  /* Text on petrol, green or red, and text on yellow or coral. */
+  --on-petrol: #ffffff;
+  --on-bright: #1f1b2e;
+  /* Behind drawings with dark lines. */
+  --picture: #ffffff;
+
   /* The letters of the answers, always the same. White text on them passes WCAG AA. */
   --choice-a: #1f5fa8;
   --choice-b: #7a3e9d;
   --choice-c: #a84b00;
   --choice-d: #1f1b2e;
+}
 
+/* The dark ones. memory.js writes `data-theme`. Paper stays light, whatever the screen shows. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --petrol: #8fd0d8;
+    --petrol-deep: #b9e3e8;
+    --petrol-line: #4d7f87;
+    --petrol-soft: #1a444c;
+    --ink: #ecf2f1;
+    --ink-soft: #b3c7c9;
+    --paper: #0a2329;
+    --card: #113239;
+    --rule: #2b515a;
+    --border: #7c9ea4;
+    --yellow-soft: #463a12;
+    --good: #86d7ab;
+    --good-soft: #143d2c;
+    --bad: #ffa6b6;
+    --bad-soft: #4a1f2b;
+    --on-petrol: #06262c;
+    --picture: #eef3f2;
+
+    /* The same four colours, a little lighter to stand out on a dark card. */
+    --choice-a: #2b6cb8;
+    --choice-b: #8a4fae;
+    --choice-c: #ae5208;
+    --choice-d: #665f80;
+  }
+}
+
+:root {
   --font: Outfit, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --text-s: 0.95rem;
   --text-m: 1.0625rem;

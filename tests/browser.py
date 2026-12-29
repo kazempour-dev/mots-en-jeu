@@ -66,6 +66,7 @@ def check_page(page: Page, name: str) -> None:
     # The size of buttons is a WCAG 2.2 rule that axe leaves out by default.
     results = Axe().run(page, options={"rules": {"target-size": {"enabled": True}}})
     assert results.violations_count == 0, results.generate_report()
+    _check_dark(page, name)
     _check_width(page, f"{name} at 320 px")
     page.evaluate(APPLY_STYLE, TEXT_SPACING)
     _check_width(page, f"{name} with wide text spacing")
@@ -79,6 +80,20 @@ def check_page(page: Page, name: str) -> None:
     page.set_viewport_size({"width": 1280, "height": 800})
     page.screenshot(path=SCREENSHOTS / f"{name}-desktop.png", full_page=True)
     page.set_viewport_size({"width": 320, "height": 640})
+
+
+def _check_dark(page: Page, name: str) -> None:
+    """The same state with the dark colours. The live game keeps its own."""
+    if page.locator("body.live").count():
+        return
+    page.evaluate("document.documentElement.dataset.theme = 'dark'")
+    page.wait_for_timeout(150)
+    results = Axe().run(page, options={"runOnly": ["color-contrast"]})
+    assert results.violations_count == 0, f"{name}, dark: {results.generate_report()}"
+    SCREENSHOTS.mkdir(exist_ok=True)
+    page.screenshot(path=SCREENSHOTS / f"{name}-sombre.png", full_page=True)
+    page.evaluate("document.documentElement.dataset.theme = 'light'")
+    page.wait_for_timeout(150)
 
 
 def reach_with_keyboard(page: Page, target: Locator) -> None:

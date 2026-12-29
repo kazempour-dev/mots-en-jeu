@@ -24,11 +24,14 @@
       <tbody></tbody>
     </table>
   </div>
+  <h2>Clair ou sombre</h2>
+  <p>« Automatique » suit ton appareil. Le grand écran et la partie gardent leurs couleurs.</p>
+  {% include "components/theme_choice.html" with name="apparence" is_quiet=True %}
   <h2>Les animations</h2>
   <p id="motion-now"></p>
   <p><button class="button button--quiet" type="button" id="motion"></button></p>
   <h2>Tout effacer</h2>
-  <p>Ce bouton efface ton dernier choix, tes progrès, ton choix pour les animations et les réglages du son. Sans visite pendant 90 jours, le site efface tout à ta visite suivante.</p>
+  <p>Ce bouton efface ton dernier choix, tes progrès, tes choix pour l'apparence et les animations, et les réglages du son. Sans visite pendant 90 jours, le site efface tout à ta visite suivante.</p>
   <p><button class="button button--bad" type="button" id="erase">Tout effacer sur cet appareil</button></p>
 </div>
 <p><a href="{% url 'core:privacy' %}#memoire">Tous les cookies et toutes les données de ce navigateur</a></p>

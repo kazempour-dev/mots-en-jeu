@@ -124,10 +124,10 @@ Il sert à prévenir d'une connexion inhabituelle et à empêcher \
 qu'une autre personne bloque le compte.
 Le cinquième existe seulement si tu coches « Se souvenir de cet appareil » à la connexion. \
 Il évite de demander un code sur cet appareil, pendant 30 jours.
-Le reste est dans la mémoire du navigateur : le dernier choix, les progrès, le choix \
-pour les animations et les réglages du son. Le site ne le reçoit pas. Après 90 jours \
-sans visite, tout est effacé à la visite suivante. Le tableau à la fin de cette page \
-donne la liste exacte.
+Le reste est dans la mémoire du navigateur : le dernier choix, les progrès, les choix \
+pour l'apparence (claire ou sombre) et pour les animations, et les réglages du son. \
+Le site ne le reçoit pas. Après 90 jours sans visite, tout est effacé \
+à la visite suivante. Le tableau à la fin de cette page donne la liste exacte.
 
 ## Protection contre les abus
 Pour bloquer les attaques, le site garde une empreinte codée de l'adresse Internet, \

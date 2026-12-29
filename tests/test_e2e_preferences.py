@@ -205,3 +205,37 @@ def test_the_number_without_javascript(browser: Browser, live_site: str, bank: N
     page.get_by_role("button", name="Commencer").click()
     expect(page.get_by_text("Question 1 sur 3")).to_be_visible()
     context.close()
+
+
+def test_light_dark_and_automatic(browser: Browser, live_site: str, bank: None) -> None:
+    context = browser.new_context(base_url=live_site, color_scheme="light")
+    page = context.new_page()
+    theme = "document.documentElement.dataset.theme"
+    page.goto("/connexion/")
+    assert page.evaluate(theme) == "light"
+    page.locator(".theme-menu summary").click()
+    page.get_by_role("radio", name="Sombre").check()
+    assert page.evaluate(theme) == "dark"
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("radio", name="Sombre")).to_be_hidden()
+    assert stored(page)["mej-apparence"] == '"sombre"'
+
+    # The next page is dark from its first drawing: the script stands before the body.
+    page.add_init_script("""addEventListener("DOMContentLoaded", () => {
+        window.first = getComputedStyle(document.body).backgroundColor; });""")
+    page.goto("/entrainement/")
+    assert page.evaluate("window.first") == "rgb(10, 35, 41)"
+    # Paper stays light.
+    page.emulate_media(media="print")
+    assert page.evaluate("getComputedStyle(document.body).color") == "rgb(31, 27, 46)"
+    page.emulate_media(media="screen")
+
+    page.goto("/preferences/")
+    page.locator("#preferences").get_by_role("radio", name="Automatique").check()
+    assert "mej-apparence" not in stored(page)
+    assert page.evaluate(theme) == "light"
+    page.emulate_media(color_scheme="dark")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    page.goto("/adresse-inconnue/")
+    assert page.evaluate(theme) == "dark"
+    context.close()

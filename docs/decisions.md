@@ -375,6 +375,9 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D170 | Too small, empty or not a whole number is refused with a sentence. Larger than what is available is lowered and said. A saved quiz of two questions still plays: the minimum is never above what exists. |
 | D171 | The number the person asked for comes back when a larger choice allows it again. Without this, touching a small topic by mistake would lower it for good. |
 | D172 | One drawing for all three (`questions/domain/drawing.py`): levels in turn, then topics, then the type used least. Practice was a pure chance before. |
+| D173 | Dark mode is a second set of the same variables (`tokens.css`), inside `@media screen`, so that paper stays light. `memory.js` writes `data-theme` before the first drawing: no white flash, and the Content Security Policy is unchanged. Without JavaScript the site stays light. |
+| D174 | New variables: `--on-petrol` (text on petrol, green or red), `--on-bright` (text on yellow or coral), `--picture` (light ground behind drawings with dark lines). The live game, the certificate, the covers and the previews keep the light set. |
+| D175 | Every state that a browser test checks is checked again with the dark colours (`check_page`), about 130 states. |
 
 ### Rate limits (confirmed by the load test)
 
