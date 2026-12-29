@@ -13,6 +13,7 @@ from pytest_django import Settings
 from pytest_django.live_server_helper import LiveServer
 
 from apps.accounts.models import User
+from apps.core.models import SiteSettings
 from apps.questions.domain.drafts import Kind
 from apps.questions.models import ImportJob, Status
 from apps.questions.services.questions import report_error
@@ -71,6 +72,7 @@ def page(browser: Browser, live_server: LiveServer) -> Iterator[Page]:
 
 
 def test_public_pages_are_accessible(page: Page) -> None:
+    SiteSettings.objects.update_or_create(pk=1, defaults={"registration_is_open": True})
     for url in PUBLIC:
         page.goto(url)
         check_page(page, url.strip("/").replace("/", "-") or "accueil")
@@ -112,6 +114,9 @@ def test_invitation_journey(
     page.get_by_label("Mot de passe", exact=True).fill("Mot-de-passe-neuf-1")
     page.get_by_label("Confirmez le mot de passe").fill("Mot-de-passe-neuf-1")
     page.get_by_role("button", name="Activer mon compte").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Mieux protéger votre compte ?")
+    check_page(page, "protection-proposee")
+    page.get_by_role("link", name="Plus tard").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour Nouvelle Prof")
     expect(page.get_by_role("link", name="Utilisateurs")).to_have_count(0)
 
@@ -121,6 +126,9 @@ def test_two_step_login_is_set_up_and_used(page: Page, teacher: User) -> None:
     page.goto("/espace/profil/")
     check_page(page, "profil-sans-deux-etapes")
     page.get_by_role("link", name="Activer").click()
+    check_page(page, "deux-etapes-methode")
+    page.get_by_label("Votre mot de passe").fill(PASSWORD)
+    page.get_by_role("button", name="Continuer").click()
     check_page(page, "deux-etapes")
     code = next_code(teacher)
     page.get_by_label("Code", exact=True).fill(code)

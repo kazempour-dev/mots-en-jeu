@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour {{ user.name }},
+
+{% if change == "on" %}La connexion en deux étapes est maintenant active sur votre compte {{ site_name }}. À chaque connexion, le site demande un code en plus du mot de passe.{% elif change == "off" %}La connexion en deux étapes n'est plus active sur votre compte {{ site_name }}. Le mot de passe suffit pour se connecter.{% else %}De nouveaux codes de secours ont été créés pour votre compte {{ site_name }}. Les anciens ne fonctionnent plus.{% endif %}
+Date : {{ moment|date:"j F Y à H:i" }}.
+
+C'était vous ? Vous n'avez rien à faire.
+
+Ce n'était pas vous ? Changez tout de suite votre mot de passe :
+{{ link }}
+{% endautoescape %}

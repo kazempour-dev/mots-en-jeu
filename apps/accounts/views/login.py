@@ -2,6 +2,7 @@
 
 import time
 from typing import Any
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -17,20 +18,31 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.crypto import constant_time_compare
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.accounts import services, two_steps
+from apps.accounts import email_codes, services, two_steps
 from apps.accounts.browsers import is_known_browser, remember_browser
+from apps.accounts.devices import (
+    is_trusted_device,
+    may_trust_devices,
+    remove_devices,
+    trust_device,
+)
 from apps.accounts.emails import send_new_browser_email
-from apps.accounts.forms import AcceptInvitationForm, CodeForm, LoginForm, ResetPasswordForm
-from apps.accounts.models import TWO_STEPS_PASSED, User, normalize_email
+from apps.accounts.forms import (
+    AcceptInvitationForm,
+    LoginCodeForm,
+    LoginForm,
+    ResetPasswordForm,
+)
+from apps.accounts.models import TWO_STEPS_PASSED, TwoStepMethod, User, normalize_email
 from apps.accounts.selectors import find_usable_invitation
 from apps.core.errors import BusinessError
-from apps.core.permissions import signed_in_required
+from apps.core.permissions import current_user, signed_in_required
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt, take_turn
 
 QUARTER_HOUR = 15 * 60
@@ -88,13 +100,17 @@ class LoginView(auth_views.LoginView):
         user = form.get_user()
         assert isinstance(user, User)  # noqa: S101 - the only model of accounts
         if user.two_steps_since is None:
-            return _finish_login(self.request, user, self.get_success_url())
+            return finish_login(self.request, user, self.get_success_url())
+        if is_trusted_device(self.request, user):
+            return finish_login(self.request, user, self.get_success_url(), passed_two_steps=True)
         self.request.session[PENDING] = {
             "user": user.pk,
             "password": user.get_session_auth_hash(),
             "started_at": time.time(),
             "next": self.get_success_url(),
         }
+        if user.two_steps_method == TwoStepMethod.EMAIL:
+            _send_code(self.request, user)
         return redirect("accounts:login_code")
 
 
@@ -110,16 +126,33 @@ def login_code(request: HttpRequest) -> HttpResponse:
         messages.info(request, "Entrez d'abord votre adresse e-mail et votre mot de passe.")
         return redirect("accounts:login")
     account = str(user.pk)
-    form = CodeForm(request.POST or None)
+    by_email = user.two_steps_method == TwoStepMethod.EMAIL
+    if by_email and "resend" in request.POST:
+        _send_code(request, user)
+        return redirect("accounts:login_code")
+    form = LoginCodeForm(request.POST or None, may_remember=may_trust_devices(user))
     if form.is_valid():
         if is_exceeded(CODE_PER_ACCOUNT, account):
             return render(request, "accounts/too_many_attempts.html", status=429)
         if two_steps.check_code(user.pk, form.cleaned_data["code"]):
             del request.session[PENDING]
-            return _finish_login(request, user, pending["next"], passed_two_steps=True)
+            response = finish_login(request, user, pending["next"], passed_two_steps=True)
+            if form.cleaned_data.get("remember"):
+                trust_device(request, response, user)
+            return response
         record_attempt(CODE_PER_ACCOUNT, account)
-        form.add_error("code", "Ce code n'est pas juste, ou il a déjà servi.")
-    return render(request, "accounts/login_code.html", {"form": form})
+        form.add_error("code", "Ce code n'est pas juste, il a déjà servi ou il n'est plus valable.")
+    context = {"form": form, "by_email": by_email, "email": user.email}
+    return render(request, "accounts/login_code.html", context)
+
+
+def _send_code(request: HttpRequest, user: User) -> None:
+    try:
+        email_codes.send_code(user)
+    except BusinessError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Un code est parti vers votre adresse e-mail.")
 
 
 def _find_pending_user(pending: dict[str, Any] | None) -> User | None:
@@ -132,15 +165,19 @@ def _find_pending_user(pending: dict[str, Any] | None) -> User | None:
     return user if same_password else None
 
 
-def _finish_login(
+def finish_login(
     request: HttpRequest, user: User, address: str, *, passed_two_steps: bool = False
 ) -> HttpResponse:
+    """Open the session, then go to this address of the site."""
     is_new_browser = not is_known_browser(request, user)
     login(request, user)
     if passed_two_steps:
         request.session[TWO_STEPS_PASSED] = True
     if is_new_browser and (user.is_admin or passed_two_steps):
         send_new_browser_email(user)
+    if not user.is_admin and user.two_steps_since is None and user.two_steps_offered_at is None:
+        two_steps.note_offer(user)
+        address = f"{reverse('accounts:two_step_offer')}?{urlencode({'next': address})}"
     response = HttpResponseRedirect(address)
     remember_browser(request, response, user)
     return response
@@ -171,6 +208,8 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
 
     def form_valid(self, form: SetPasswordForm) -> HttpResponse:
         messages.success(self.request, "Votre mot de passe est modifié. Connectez-vous.")
+        assert isinstance(form.user, User)  # noqa: S101 - the only model of accounts
+        remove_devices(form.user)
         return super().form_valid(form)
 
 
@@ -181,6 +220,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
 
     def form_valid(self, form: PasswordChangeForm) -> HttpResponse:
         messages.success(self.request, "Votre mot de passe est modifié.")
+        remove_devices(current_user(self.request))
         return super().form_valid(form)
 
 
@@ -211,11 +251,8 @@ def accept_invitation(request: HttpRequest, token: str) -> HttpResponse:
         except BusinessError as error:
             form.add_error(None, str(error))
         else:
-            login(request, user)
             messages.success(request, "Bienvenue ! Votre compte est prêt.")
-            response = redirect("accounts:dashboard")
-            remember_browser(request, response, user)
-            return response
+            return finish_login(request, user, reverse("accounts:dashboard"))
     return render(
         request, "accounts/accept_invitation.html", {"form": form, "invitation": invitation}
     )

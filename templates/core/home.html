@@ -62,6 +62,11 @@
         <li>Tu réponds aux questions de français, niveaux A1 à B1.</li>
       </ol>
     </div>
+    {% if site_settings.registration_is_open and not user.is_authenticated %}<div class="home__account" data-appears>
+      <h2>Envie de créer des questions ?</h2>
+      <p>Avec un compte gratuit, dès 16 ans, tu écris des questions et tu les partages avec la communauté. Pour jouer, tu n'as pas besoin de compte.</p>
+      <p><a class="button button--quiet" href="{% url 'accounts:register' %}">Créer un compte</a></p>
+    </div>{% endif %}
   </div>
 </section>
 {% endblock %}

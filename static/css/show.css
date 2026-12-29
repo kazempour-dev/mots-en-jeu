@@ -50,6 +50,7 @@
 [data-appears].is-waiting { opacity: 0; transform: translateY(1.2rem); }
 .home__about > div { display: grid; gap: var(--space-5); max-width: 68rem; margin: 0 auto; padding: var(--space-4) var(--space-3) var(--space-5); }
 .home__about h2 { margin-top: 0; }
+.home__account { grid-column: 1 / -1; padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .home__steps { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .home__steps li { display: grid; grid-template-columns: 2rem 1fr; counter-increment: step; }
 .home__steps li::before { content: counter(step); color: var(--petrol); font-size: 1.6rem; font-weight: 800; line-height: 1.1; }

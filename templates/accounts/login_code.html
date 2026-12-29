@@ -3,12 +3,14 @@
 {% block main_class %}page page--narrow{% endblock %}
 {% block content %}
 <h1>Deuxième étape</h1>
-<p>Ouvrez votre application d'authentification et recopiez le code à 6 chiffres.</p>
+{% if by_email %}<p>Recopiez le code à 6 chiffres envoyé à votre adresse e-mail. Il est valable 10 minutes.</p>
+{% else %}<p>Ouvrez votre application d'authentification et recopiez le code à 6 chiffres.</p>{% endif %}
 <form method="post" class="form" novalidate>
   {% csrf_token %}
   {{ form }}
   <button class="button">Continuer</button>
 </form>
-<p>Vous n'avez pas votre téléphone ? Entrez un de vos codes de secours. Sans code, écrivez à un administrateur du site.</p>
+{% if by_email %}<form method="post">{% csrf_token %}<p>Rien n'arrive ? Regardez dans les messages indésirables. <button class="button button--quiet" name="resend" value="1">Renvoyer un code</button></p></form>
+<p>Vous n'avez pas accès à votre boîte e-mail ? Entrez un de vos codes de secours.{% else %}<p>Vous n'avez pas votre téléphone ? Entrez un de vos codes de secours.{% endif %} Sans code, écrivez à un administrateur du site.</p>
 <p><a href="{% url 'accounts:login' %}">Retour à la connexion</a></p>
 {% endblock %}

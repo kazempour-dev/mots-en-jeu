@@ -19,6 +19,11 @@ class Role(models.TextChoices):
     OWNER = "owner", "Propriétaire"
 
 
+class TwoStepMethod(models.TextChoices):
+    APP = "app", "Application d'authentification"
+    EMAIL = "email", "Code par e-mail"
+
+
 ERASED_NAME = "Compte supprimé"
 TEACHING_ROLES = (Role.TEACHER, Role.ADMIN, Role.OWNER)
 ADMIN_ROLES = (Role.ADMIN, Role.OWNER)
@@ -57,6 +62,14 @@ class User(AbstractBaseUser):
     # The key shared with the authenticator app. Used only once `two_steps_since` is set.
     totp_key = models.CharField(max_length=32, blank=True, editable=False)
     two_steps_since = models.DateTimeField("connexion en deux étapes depuis", null=True)
+    two_steps_method = models.CharField(
+        "méthode de la deuxième étape",
+        max_length=5,
+        choices=TwoStepMethod,
+        default=TwoStepMethod.APP,
+    )
+    # The two-step login is suggested once, after the first login.
+    two_steps_offered_at = models.DateTimeField(null=True, blank=True, editable=False)
     # When the guided tour was finished or skipped. Empty for a new teacher.
     tour_seen_at = models.DateTimeField(null=True, blank=True, editable=False)
     # Shown beside what this person writes for the community. Teachers choose it when they join.
@@ -86,7 +99,20 @@ class User(AbstractBaseUser):
                 condition=~Q(role="owner") | Q(is_active=True), name="user_owner_is_active"
             ),
             models.CheckConstraint(
-                condition=Q(two_steps_since=None) | ~Q(totp_key=""), name="user_two_steps_has_key"
+                condition=Q(two_steps_since=None)
+                | Q(two_steps_method=TwoStepMethod.EMAIL)
+                | ~Q(totp_key=""),
+                name="user_two_steps_has_key",
+            ),
+            models.CheckConstraint(
+                condition=Q(two_steps_method__in=TwoStepMethod.values),
+                name="user_two_steps_method_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(two_steps_since=None)
+                | Q(two_steps_method=TwoStepMethod.APP)
+                | ~Q(role__in=ADMIN_ROLES),
+                name="user_admin_uses_the_app",
             ),
             models.UniqueConstraint(
                 Lower("public_name"), condition=~Q(public_name=""), name="user_public_name_once"
@@ -227,7 +253,7 @@ class EmailChange(models.Model):
 
 
 class RecoveryCode(models.Model):
-    """Replaces the authenticator app once, when the phone is lost."""
+    """Replaces the code of the app or of the email once."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
     code_hash = models.CharField(max_length=64)
@@ -240,6 +266,42 @@ class RecoveryCode(models.Model):
 
     def __str__(self) -> str:
         return f"Code de secours de {self.user}"
+
+
+class EmailCode(models.Model):
+    """The code of six digits sent by email: a single one for each account."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="email_code")
+    code_hash = models.CharField(max_length=64)
+    sent_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    tries = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(tries__lte=5), name="email_code_five_tries"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Code envoyé à {self.user}"
+
+
+class TrustedDevice(models.Model):
+    """A browser that skips the second step for 30 days, because its owner asked for it."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="trusted_devices")
+    token_hash = models.CharField(max_length=64, unique=True)
+    # What a person recognises, such as "Firefox sur Windows".
+    name = models.CharField(max_length=60)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-used_at"]
+
+    def __str__(self) -> str:
+        return self.name
 
 
 def normalize_email(email: str) -> str:

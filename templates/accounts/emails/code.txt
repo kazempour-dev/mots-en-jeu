@@ -1,0 +1,8 @@
+{% autoescape off %}Bonjour {{ user.name }},
+
+Votre code pour {{ site_name }} : {{ code }}
+
+Il fonctionne une seule fois, pendant 10 minutes. Ne le donnez à personne : nous ne vous le demanderons jamais.
+
+Vous n'avez rien demandé ? Quelqu'un connaît peut-être votre mot de passe. Changez-le dans votre profil.
+{% endautoescape %}

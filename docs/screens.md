@@ -64,7 +64,9 @@ Removing a player and ending the game ask for confirmation. Volume and mute are 
 | Tableau de bord (1) | Guided tour of 5 steps, first steps for a new teacher, shortcuts | Tour open, skipped or restarted. First steps: next one highlighted, done ones ticked, gone after the first real game |
 | Aide | 9 sections with pictures of the site, frequent problems | |
 | Guide à imprimer | One A4 page: before, during and after the lesson, problems | Without the header and footer on paper |
-| Profil (1) | Name, password, two-step login | |
+| Profil (1) | Name, password, two-step login, devices that need no code | |
+| Mieux protéger votre compte | Offered once after the first login, `Plus tard` | |
+| Connexion en deux étapes | Method and password, then the first code and the recovery codes | Wrong or expired code, too many codes |
 | Connexion en deux étapes | QR code, key, first code, then 10 recovery codes shown once | Required for administrators |
 | Mes questions, or Banque de questions for administrators (2) | Search, filters, status, group publishing | No result |
 | Question: modifier (2) | Good and bad example, form by type, live checks, preview on phone and big screen, folded options, image from the library or from the device, shown at once | Topic now inactive |

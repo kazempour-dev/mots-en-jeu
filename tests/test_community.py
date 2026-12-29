@@ -62,6 +62,7 @@ def _mail_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
 def member(name: str, *, days: int = 30, role: Role = Role.CONTRIBUTOR) -> User:
     user = User.objects.create_user(f"{name}@example.test".lower(), name, PASSWORD, role)
     user.public_name, user.community_since = name, timezone.now()
+    user.two_steps_offered_at = timezone.now()
     user.created_at = timezone.now() - timedelta(days=days)
     user.save()
     return user

@@ -15,6 +15,7 @@ from django.utils import timezone
 from pytest_django import DjangoAssertNumQueries, Settings
 
 from apps.accounts.models import User
+from apps.core.legal_changes import change_sentences
 from apps.core.legal_defaults import PRIVACY_POLICY
 from apps.core.models import SiteSettings
 from apps.core.ratelimit import RateLimit, client_address, is_exceeded, record_attempt
@@ -382,3 +383,19 @@ def test_the_privacy_text_forgets_the_avatars_and_keeps_the_rest() -> None:
     migration.forget_the_avatars(django_apps, None)
     site.refresh_from_db()
     assert site.privacy_policy == "Texte test : le pseudonyme au grand écran."
+
+
+@pytest.mark.django_db
+def test_legal_changes_reach_the_stored_text_but_spare_what_was_rewritten() -> None:
+    changes = (("Ancienne phrase.", "Nouvelle phrase."),)
+    get_site_settings()
+    long_ago = date(2020, 1, 1)
+    for text, expected, changed_on in (
+        ("Début.\r\nAncienne phrase.\r\nFin.", "Début.\nNouvelle phrase.\nFin.", None),
+        ("Texte de l'école.\r\n", "Texte de l'école.\r\n", long_ago),
+    ):
+        SiteSettings.objects.update(privacy_policy=text, privacy_policy_changed_on=long_ago)
+        change_sentences(django_apps, "privacy_policy", changes)
+        site = SiteSettings.objects.get()
+        assert site.privacy_policy == expected
+        assert site.privacy_policy_changed_on == (changed_on or timezone.localdate())

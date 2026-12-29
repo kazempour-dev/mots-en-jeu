@@ -50,6 +50,8 @@ urlpatterns = [
     path("espace/profil/", profile.profile, name="profile"),
     path("espace/profil/mot-de-passe/", login.PasswordChangeView.as_view(), name="password_change"),
     path("espace/profil/deux-etapes/", profile.two_step_setup, name="two_step_setup"),
+    path("espace/profil/protection/", profile.two_step_offer, name="two_step_offer"),
+    path("espace/profil/appareils/", profile.forget_device, name="forget_device"),
     path("espace/profil/deux-etapes/codes/", profile.recovery_codes, name="recovery_codes"),
     path(
         "espace/profil/deux-etapes/desactiver/", profile.two_step_disable, name="two_step_disable"

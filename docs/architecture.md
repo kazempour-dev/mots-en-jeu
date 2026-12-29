@@ -110,7 +110,7 @@ erDiagram
 
 | Entity | Main fields |
 |---|---|
-| User | email (login), name, role `contributor`, `teacher`, `admin` or `owner` (a single one, always active), active, key and date of the two-step login |
+| User | email (login), name, role `contributor`, `teacher`, `admin` or `owner` (a single one, always active), active, method, key and date of the two-step login. `EmailCode` holds the hash of the code sent by email, `TrustedDevice` the browsers that skip it for 30 days |
 | RecoveryCode | user, hash of the code, used date |
 | Invitation | email, role, token hash, expiry, used date, sender |
 | Classroom | name, school year, teacher |

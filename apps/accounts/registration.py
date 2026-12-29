@@ -17,9 +17,11 @@ from apps.accounts.emails import (
 from apps.accounts.models import (
     ERASED_NAME,
     EmailChange,
+    EmailCode,
     Invitation,
     Registration,
     Role,
+    TrustedDevice,
     User,
     normalize_email,
 )
@@ -157,6 +159,8 @@ def confirm_email_change(user_id: int, token: str) -> None:
     user.email = change.email
     user.save(update_fields=["email"])
     change.delete()
+    # A code already sent to the former address must not work any more.
+    EmailCode.objects.filter(user=user).delete()
     transaction.on_commit(lambda: send_email_changed_notice(former))
 
 
@@ -183,6 +187,8 @@ def erase_account(user_id: int, *, by: User) -> None:
     user.set_unusable_password()
     user.save()
     user.recovery_codes.all().delete()
+    user.trusted_devices.all().delete()
+    EmailCode.objects.filter(user=user).delete()
     EmailChange.objects.filter(user=user).delete()
     Registration.objects.filter(email=former_email).delete()
     Invitation.objects.filter(email=former_email).delete()
@@ -192,7 +198,8 @@ def forget_unconfirmed() -> None:
     """Called every hour by the clock."""
     limit = timezone.now() - UNCONFIRMED_LIFETIME
     Registration.objects.filter(created_at__lt=limit).delete()
-    EmailChange.objects.filter(expires_at__lt=timezone.now()).delete()
+    for model in (EmailChange, EmailCode, TrustedDevice):
+        model.objects.filter(expires_at__lt=timezone.now()).delete()
 
 
 def _free_public_name(name: str) -> str:

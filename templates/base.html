@@ -50,6 +50,7 @@
           {% else %}
             <li><a href="{% url 'practice:choose' %}"{% if request.resolver_match.app_name == "practice" %} aria-current="true"{% endif %}>S'entraîner</a></li>
             <li><a href="{% url 'accounts:login' %}">Se connecter</a></li>
+            {% if site_settings.registration_is_open %}<li><a class="nav__account" href="{% url 'accounts:register' %}">Créer un compte</a></li>{% endif %}
           {% endif %}
         </ul>
       </nav>

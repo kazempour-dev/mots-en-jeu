@@ -50,7 +50,9 @@ SIGNED_IN = {
     "accounts:password_change",
     "accounts:profile",
     "accounts:recovery_codes",
+    "accounts:forget_device",
     "accounts:two_step_disable",
+    "accounts:two_step_offer",
     "accounts:two_step_setup",
 }
 ADMIN = {

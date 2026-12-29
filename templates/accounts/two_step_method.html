@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Connexion en deux étapes{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Connexion en deux étapes</h1>
+{% if user.is_admin %}<p class="notice">Votre rôle permet de gérer tout le site. Cette protection est donc obligatoire pour continuer, avec une application sur votre téléphone.</p>
+{% else %}<p>À la connexion, vous entrerez votre mot de passe, puis un code. Comment voulez-vous recevoir ce code ?</p>{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.method %}
+  <fieldset class="options">
+    <legend>Méthode</legend>
+    {{ form.method.errors }}
+    <label class="option">{{ form.method.0.tag }} <span><strong>Application d'authentification</strong> <span class="tag tag--published">Plus sûr</span><br>Une application gratuite sur votre téléphone affiche le code, même sans réseau.</span></label>
+    <label class="option">{{ form.method.1.tag }} <span><strong>Code par e-mail</strong> <span class="tag">Plus simple</span><br>Un code de 6 chiffres arrive à {{ user.email }}. Il est valable 10 minutes.</span></label>
+  </fieldset>
+  {% endif %}
+  {{ form.password.as_field_group }}
+  <button class="button">Continuer</button>
+  {% if not user.is_admin %}<a href="{% url 'accounts:profile' %}">Plus tard</a>{% endif %}
+</form>
+{% endblock %}

@@ -8,7 +8,7 @@ from django.core import signing
 
 from apps.accounts.domain.public_names import MAX_LENGTH
 from apps.accounts.emails import background_sender
-from apps.accounts.models import Invitation, User, normalize_email
+from apps.accounts.models import Invitation, TwoStepMethod, User, normalize_email
 from apps.accounts.registration import check_address, check_public_name
 from apps.core.errors import BusinessError
 from apps.core.selectors import get_site_settings
@@ -224,6 +224,21 @@ class CodeForm(forms.Form):
     )
 
 
+class LoginCodeForm(CodeForm):
+    """The second step of a login."""
+
+    remember = forms.BooleanField(
+        label="Se souvenir de cet appareil pendant 30 jours",
+        required=False,
+        help_text="Ne cochez pas cette case sur un ordinateur partagé, par exemple à l'école.",
+    )
+
+    def __init__(self, *args: Any, may_remember: bool, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if not may_remember:
+            del self.fields["remember"]
+
+
 class PasswordForm(forms.Form):
     """Asks again for the password before a change that protects the account."""
 
@@ -243,6 +258,24 @@ class PasswordForm(forms.Form):
         if self.user and not self.user.check_password(password):
             raise forms.ValidationError("Ce mot de passe n'est pas juste.")
         return password
+
+
+class TwoStepMethodForm(PasswordForm):
+    """Before the second step is set up. Administrators have no choice of method."""
+
+    method = forms.ChoiceField(
+        label="Méthode",
+        choices=TwoStepMethod,
+        initial=TwoStepMethod.APP,
+        widget=forms.RadioSelect,
+        error_messages={"required": "Choisissez une méthode."},
+    )
+    field_order = ["method", "password"]
+
+    def __init__(self, *args: Any, user: User, **kwargs: Any) -> None:
+        super().__init__(*args, user=user, **kwargs)
+        if user.is_admin:
+            del self.fields["method"]
 
 
 class ChangeEmailForm(PasswordForm):

@@ -3,7 +3,7 @@
 {% block main_class %}page page--narrow{% endblock %}
 {% block content %}
 <h1>Vos codes de secours</h1>
-<p class="notice"><strong>Gardez ces codes maintenant.</strong> Ils ne seront plus jamais affichés. Chaque code remplace votre téléphone une seule fois.</p>
+<p class="notice"><strong>Gardez ces codes maintenant.</strong> Ils ne seront plus jamais affichés. Quand vous ne pouvez pas recevoir le code habituel, entrez un de ceux-ci. Chacun fonctionne une seule fois.</p>
 <ul class="recovery-codes">
   {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
 </ul>

@@ -63,8 +63,11 @@ Les enseignants reçoivent une invitation.
 ## Comptes : que gardons-nous ?
 L'adresse e-mail, un mot de passe protégé, la date d'inscription et la date de la \
 dernière connexion. \
-Avec la connexion en deux étapes : une clé pour vérifier les codes, \
-et des codes de secours protégés.
+Avec la connexion en deux étapes : la méthode choisie, une clé pour vérifier les codes de \
+l'application ou un code envoyé par e-mail, et des codes de secours protégés. \
+Un code envoyé par e-mail est valable 10 minutes.
+Avec « Se souvenir de cet appareil » : le nom du navigateur et de l'appareil, par exemple \
+« Firefox sur Windows », et la date de la dernière utilisation, pendant 30 jours.
 Pour les enseignants et les administrateurs, nous gardons aussi le nom et ce qu'ils créent : \
 classes, quiz, questions et parties. Nous gardons aussi l'adresse e-mail des personnes invitées.
 Pour les membres de la communauté, nous gardons aussi le nom public et la date à laquelle \
@@ -89,17 +92,19 @@ Dans les copies de sécurité, ces données disparaissent après environ 14 jour
 
 ## Où sont les données ?
 {serveur}
-Les e-mails du site (invitation, confirmation du compte, nouveau mot de passe, \
+Les e-mails du site (invitation, confirmation du compte, code de connexion, nouveau mot de passe, \
 changement d'adresse et alerte de sécurité) passent par ce service : {service_email}
 
 ## Cookies
-Le site utilise seulement quatre cookies nécessaires.
+Le site utilise seulement cinq cookies nécessaires.
 Le premier retrouve ta place dans une partie, pendant 12 heures.
 Le deuxième sert à l'entraînement et à la connexion aux comptes, pendant 12 heures.
 Le troisième protège les formulaires, pendant un an.
 Le quatrième reconnaît le navigateur après une connexion à un compte, pendant un an. \
 Il sert à prévenir d'une connexion inhabituelle et à empêcher \
 qu'une autre personne bloque le compte.
+Le cinquième existe seulement si tu coches « Se souvenir de cet appareil » à la connexion. \
+Il évite de demander un code sur cet appareil, pendant 30 jours.
 Les réglages du son restent dans le navigateur de l'enseignant. Le site ne les reçoit pas.
 
 ## Protection contre les abus

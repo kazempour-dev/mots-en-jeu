@@ -115,6 +115,9 @@ def test_new_contributor(client: Client, is_open: SiteSettings) -> None:
     assert (user.role, user.public_name) == (Role.CONTRIBUTOR, "Nouvelle Plume")
     assert user.community_since
     assert Client().get(link).status_code == 410
+    # A more secure login is suggested, never required.
+    assert page.redirect_chain[-1][0].startswith("/espace/profil/protection/")
+    page = client.get("/espace/", follow=True)
     # Contributors see their space only.
     assert page.redirect_chain[-1][0] == "/communaute/"
     assert "/classes/" not in page.text
@@ -316,3 +319,14 @@ def test_who_may_erase_whom(owner: User, admin_user: User, teacher: User) -> Non
     admin_client.post(f"/administration/utilisateurs/{teacher.pk}/reactiver/")
     teacher.refresh_from_db()
     assert not teacher.is_active
+
+
+def test_everybody_finds_the_registration(client: Client, contributor_client: Client) -> None:
+    address = 'href="/inscription/"'
+    for url in ("/", "/connexion/"):
+        assert address not in client.get(url).text
+    SiteSettings.objects.update(registration_is_open=True)
+    for url, count in (("/", 2), ("/connexion/", 2), ("/entrainement/", 1)):
+        assert client.get(url).text.count(address) == count
+    assert "vous n'avez pas besoin de compte" in client.get("/inscription/").text
+    assert address not in contributor_client.get("/").text

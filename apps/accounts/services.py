@@ -4,8 +4,16 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.emails import send_invitation_email
-from apps.accounts.models import Invitation, Role, User, normalize_email
+from apps.accounts.models import (
+    ADMIN_ROLES,
+    Invitation,
+    Role,
+    TwoStepMethod,
+    User,
+    normalize_email,
+)
 from apps.accounts.tokens import generate_token, hash_token
+from apps.accounts.two_steps import forget
 from apps.core.errors import BusinessError
 
 INVITATION_LIFETIME = timedelta(days=7)
@@ -32,6 +40,9 @@ def change_role(user_id: int, role: Role, *, by: User) -> None:
     account = User.objects.select_for_update().get(pk=user_id)
     if possible_role(account, by=by) != role:
         raise BusinessError("Vous ne pouvez pas donner ce rôle à ce compte.")
+    if role in ADMIN_ROLES and account.two_steps_method == TwoStepMethod.EMAIL:
+        # The new administrator sets up the app at the next page.
+        forget(account)
     account.role = role
     account.save(update_fields=["role"])
 

@@ -16,10 +16,22 @@
 <p><a href="{% url 'accounts:change_email' %}">Changer d'adresse e-mail</a> · <a href="{% url 'accounts:password_change' %}">Changer le mot de passe</a></p>
 <h2>Connexion en deux étapes</h2>
 {% if user.two_steps_since %}
-<p>Active depuis le {{ user.two_steps_since|date:"j F Y" }}. Codes de secours restants : {{ codes_left }}.</p>
+<p>Active depuis le {{ user.two_steps_since|date:"j F Y" }}. Méthode : {{ user.get_two_steps_method_display|lower }}. Codes de secours restants : {{ codes_left }}.</p>
 <p><a href="{% url 'accounts:recovery_codes' %}">Créer de nouveaux codes de secours</a>{% if not user.is_admin %} · <a href="{% url 'accounts:two_step_disable' %}">Désactiver</a>{% endif %}</p>
+{% if may_trust_devices %}<h3>Appareils qui n'ont pas besoin de code</h3>
+{% if devices %}<form method="post" action="{% url 'accounts:forget_device' %}">
+  {% csrf_token %}
+  <ul class="rows">
+    {% for device in devices %}<li class="row">
+      <div><strong>{{ device.name }}</strong><span class="row__detail">Utilisé le {{ device.used_at|date:"j F Y" }}, jusqu'au {{ device.expires_at|date:"j F Y" }}</span></div>
+      <button class="button button--quiet" name="device" value="{{ device.pk }}">Retirer<span class="visually-hidden"> {{ device.name }}, utilisé le {{ device.used_at|date:"j F, H:i" }}</span></button>
+    </li>{% endfor %}
+  </ul>
+  {% if devices|length > 1 %}<p><button class="button button--quiet" name="all" value="1">Retirer tous les appareils</button></p>{% endif %}
+</form>
+{% else %}<p>Aucun. À la connexion, vous pouvez cocher « Se souvenir de cet appareil » sur votre propre téléphone ou ordinateur.</p>{% endif %}{% endif %}
 {% else %}
-<p>Avec un code de votre téléphone en plus du mot de passe, un mot de passe volé ne suffit plus.</p>
+<p>C'est facultatif. Avec un code en plus du mot de passe, un mot de passe volé ne suffit plus.</p>
 <p><a class="button button--quiet" href="{% url 'accounts:two_step_setup' %}">Activer</a></p>
 {% endif %}
 <h2>Supprimer le compte</h2>

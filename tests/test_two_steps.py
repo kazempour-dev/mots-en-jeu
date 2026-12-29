@@ -1,16 +1,30 @@
 import re
 import time
+from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.core import mail
+from django.core.cache import cache
+from django.core.mail import EmailMessage
 from django.core.management import CommandError, call_command
 from django.test import Client
+from django.utils import timezone
 
-from apps.accounts import two_steps
+from apps.accounts import email_codes, services, two_steps
 from apps.accounts.domain import totp
+from apps.accounts.domain.browser_names import describe_browser
 from apps.accounts.emails import background_sender
-from apps.accounts.models import RecoveryCode, User
-from tests.conftest import PASSWORD, TOTP_KEY, sign_in
+from apps.accounts.models import (
+    EmailCode,
+    RecoveryCode,
+    Role,
+    TrustedDevice,
+    TwoStepMethod,
+    User,
+)
+from apps.core.errors import BusinessError
+from tests.conftest import PASSWORD, TOTP_KEY, create_account, sign_in
 
 pytestmark = pytest.mark.django_db
 
@@ -89,6 +103,9 @@ def test_new_administrator_must_set_it_up(client: Client, owner: User) -> None:
         assert client.get(url).headers["Location"] == SETUP
     page = client.get(SETUP)
     assert "obligatoire" in page.text
+    assert "scannez" not in page.text
+    assert client.post(SETUP, {"password": PASSWORD}).headers["Location"] == SETUP
+    client.get(SETUP)
     assert "no-store" in page.headers["Cache-Control"]
     owner.refresh_from_db()
     assert "pas juste" in client.post(SETUP, {"code": "000000"}).text
@@ -102,6 +119,7 @@ def test_older_session_does_not_escape_the_new_step(teacher: User) -> None:
     old.session.flush()
     old.force_login(teacher)
     new.force_login(teacher)
+    new.post(SETUP, {"method": "app", "password": PASSWORD})
     new.get(SETUP)
     teacher.refresh_from_db()
     new.post(SETUP, {"code": current_code(teacher.totp_key)})
@@ -171,3 +189,187 @@ def test_guesses_from_many_addresses_slow_down_only_strangers(teacher: User) -> 
     assert give_password(Client(), teacher, address="203.0.113.2") == "429"
     # The browser of the teacher is not affected, whatever the attacker does.
     assert give_password(known, teacher, address="203.0.113.3") == "/espace/"
+
+
+# The email code and the devices that need no code
+
+
+def sent_messages() -> list[EmailMessage]:
+    background_sender.submit(lambda: None).result(timeout=10)
+    return mail.outbox
+
+
+def last_code() -> str:
+    found = re.search(r"\b(\d{6})\b", str(sent_messages()[-1].body))
+    assert found
+    return found[1]
+
+
+def start_email_codes(user: User) -> Client:
+    """Switch the email code on, as a person does it."""
+    client = sign_in(user)
+    assert "Plus sûr" in client.get(SETUP).text
+    refused = client.post(SETUP, {"method": "email", "password": "faux"})
+    assert "pas juste" in refused.text
+    assert not EmailCode.objects.exists()
+    client.post(SETUP, {"method": "email", "password": PASSWORD})
+    assert client.post(SETUP, {"code": last_code()}).text.count("<li><code>") == 10
+    user.refresh_from_db()
+    return client
+
+
+def test_email_code_from_the_profile_to_the_login(teacher: User) -> None:
+    start_email_codes(teacher)
+    assert teacher.two_steps_method == TwoStepMethod.EMAIL
+    assert "maintenant active" in str(sent_messages()[-1].body)
+    EmailCode.objects.all().delete()
+
+    client = Client()
+    assert give_password(client, teacher) == CODE
+    code = last_code()
+    # Only the hash is stored, and the subject shows nothing on a locked phone.
+    assert code not in EmailCode.objects.get().code_hash
+    assert code not in mail.outbox[-1].subject
+    page = client.get(CODE).text
+    assert "adresse e-mail" in page
+    assert "checked" not in page
+    assert client.get("/espace/").status_code == 302
+    assert client.post(CODE, {"code": code}).status_code == 302
+    assert client.get("/espace/").status_code == 200
+    # Used once.
+    other = Client()
+    give_password(other, teacher)
+    assert "déjà servi" in other.post(CODE, {"code": code}).text
+
+
+def test_email_code_expires_and_allows_five_tries(teacher: User) -> None:
+    start_email_codes(teacher)
+    for is_expired in (True, False):
+        EmailCode.objects.all().delete()
+        email_codes.send_code(teacher)
+        code = last_code()
+        wrong = f"{(int(code) + 1) % 1_000_000:06}"
+        if is_expired:
+            EmailCode.objects.update(expires_at=timezone.now())
+        else:
+            for _ in range(5):
+                assert not two_steps.check_code(teacher.pk, wrong)
+        assert not two_steps.check_code(teacher.pk, code)
+
+
+def test_email_codes_are_sent_with_moderation(teacher: User) -> None:
+    for number in range(9):
+        EmailCode.objects.update(sent_at=timezone.now() - timedelta(minutes=2))
+        if number < 8:
+            email_codes.send_code(teacher)
+            with pytest.raises(BusinessError, match="une minute"):
+                email_codes.send_code(teacher)
+        else:
+            with pytest.raises(BusinessError, match="une heure"):
+                email_codes.send_code(teacher)
+
+
+def test_codes_are_never_logged(teacher: User, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level("DEBUG")
+    email_codes.send_code(teacher)
+    code = last_code()
+    two_steps.check_code(teacher.pk, code)
+    assert code not in caplog.text
+
+
+def test_administrators_keep_the_app(client: Client, admin_user: User, teacher: User) -> None:
+    two_steps.reset(admin_user.pk)
+    give_password(client, admin_user)
+    client.post(SETUP, {"method": "email", "password": PASSWORD})
+    assert "scannez" in client.get(SETUP).text
+    with pytest.raises(BusinessError):
+        two_steps.enable(admin_user.pk, "000000", TwoStepMethod.EMAIL)
+    # A promoted teacher starts again with the app.
+    start_email_codes(teacher)
+    services.change_role(teacher.pk, Role.ADMIN, by=create_account(Role.OWNER))
+    teacher.refresh_from_db()
+    assert (teacher.two_steps_since, teacher.two_steps_method) == (None, TwoStepMethod.APP)
+
+
+def login_with_code(client: Client, user: User, **data: str) -> None:
+    EmailCode.objects.all().delete()
+    assert give_password(client, user) == CODE
+    assert client.post(CODE, {"code": last_code()} | data).status_code == 302
+
+
+def test_a_remembered_device_needs_no_code(teacher: User) -> None:
+    start_email_codes(teacher)
+    forgetful, chosen = Client(), Client(headers={"user-agent": "X (Windows NT) Firefox/140"})
+    login_with_code(forgetful, teacher)
+    login_with_code(chosen, teacher, remember="on")
+    cookie = chosen.cookies["trusted_device"]
+    assert (cookie["httponly"], cookie["samesite"], cookie["max-age"]) == (True, "Lax", 2592000)
+    assert TrustedDevice.objects.get().token_hash != cookie.value
+    for client in (forgetful, chosen):
+        client.post("/deconnexion/")
+    assert give_password(forgetful, teacher) == CODE
+    assert give_password(chosen, teacher) == "/espace/"
+    # Another account on the same computer still needs its own code.
+    page = chosen.get("/espace/profil/").text
+    assert "Firefox sur Windows" in page
+    chosen.post("/espace/profil/appareils/", {"device": TrustedDevice.objects.get().pk})
+    chosen.post("/deconnexion/")
+    assert give_password(chosen, teacher) == CODE
+
+
+def test_a_device_is_forgotten_after_a_change(teacher: User, contributor: User) -> None:
+    start_email_codes(teacher)
+    for change in ("age", "password", "other"):
+        cache.clear()
+        client = Client()
+        login_with_code(client, teacher, remember="on")
+        client.post("/deconnexion/")
+        if change == "age":
+            TrustedDevice.objects.update(expires_at=timezone.now())
+        elif change == "password":
+            teacher.set_password(PASSWORD)
+            teacher.save()
+        else:
+            # Somebody else cannot remove it.
+            data = {"device": TrustedDevice.objects.latest("pk").pk}
+            sign_in(contributor).post("/espace/profil/appareils/", data)
+            assert give_password(client, teacher) == "/espace/"
+            continue
+        assert give_password(client, teacher) == CODE
+
+
+def test_every_change_sends_a_message(
+    teacher: User, django_capture_on_commit_callbacks: Any
+) -> None:
+    client = start_email_codes(teacher)
+    for page, expected in (("codes/", "codes de secours"), ("desactiver/", "n'est plus active")):
+        with django_capture_on_commit_callbacks(execute=True):
+            client.post(SETUP + page, {"password": PASSWORD})
+        assert expected in str(sent_messages()[-1].body)
+    teacher.refresh_from_db()
+    assert teacher.two_steps_since is None
+
+
+def test_second_step_is_offered_once(client: Client, teacher: User) -> None:
+    User.objects.update(two_steps_offered_at=None)
+    address = give_password(client, teacher, next="/quiz/")
+    assert address == "/espace/profil/protection/?next=%2Fquiz%2F"
+    page = client.get(address).text
+    assert "Plus tard" in page
+    assert 'href="/quiz/"' in page
+    assert "evil" not in client.get("/espace/profil/protection/?next=https://evil.test/").text
+    client.post("/deconnexion/")
+    assert give_password(client, teacher, next="/quiz/") == "/quiz/"
+
+
+@pytest.mark.parametrize(
+    ("agent", "name"),
+    [
+        ("Mozilla/5.0 (iPhone; like Mac OS X) Version/19 Safari/604", "Safari sur iPhone"),
+        ("Mozilla/5.0 (Linux; Android 15) Chrome/140 Safari/537", "Chrome sur Android"),
+        ("Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537 Edg/140", "Edge sur Windows"),
+        ("curl/8", "Navigateur"),
+    ],
+)
+def test_names_of_devices(agent: str, name: str) -> None:
+    assert describe_browser(agent) == name

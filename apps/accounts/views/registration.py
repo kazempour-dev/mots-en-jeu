@@ -1,7 +1,7 @@
 """Opening an account, changing its address and closing it, without an administrator."""
 
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -10,9 +10,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts import registration as services
-from apps.accounts.browsers import remember_browser
 from apps.accounts.forms import ChangeEmailForm, PasswordForm, RegistrationForm
 from apps.accounts.models import User
+from apps.accounts.views.login import finish_login
 from apps.core.errors import BusinessError
 from apps.core.permissions import admin_required, current_user, signed_in_required
 from apps.core.ratelimit import RateLimit, client_address, take_turn
@@ -77,11 +77,8 @@ def confirm_registration(request: HttpRequest, token: str) -> HttpResponse:
         except BusinessError as error:
             form.add_error("password", str(error))
         else:
-            login(request, user)
             messages.success(request, f"Bienvenue, {user.public_name} ! Votre compte est prêt.")
-            response = redirect("accounts:dashboard")
-            remember_browser(request, response, user)
-            return response
+            return finish_login(request, user, reverse("accounts:dashboard"))
     return render(request, "accounts/confirm_registration.html", {"form": form, "asked": asked})
 
 

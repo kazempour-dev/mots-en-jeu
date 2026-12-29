@@ -101,6 +101,34 @@ def send_email_changed_notice(former_email: str) -> None:
     )
 
 
+def send_code_email(user: User, code: str) -> None:
+    # Not in the subject: it would show on a locked phone.
+    site_name = get_site_settings().site_name
+    context = {"user": user, "site_name": site_name, "code": code}
+    send_in_background(
+        subject=f"Votre code de connexion {site_name}",
+        message=render_to_string("accounts/emails/code.txt", context),
+        recipient=user.email,
+    )
+
+
+def send_two_steps_email(user: User, change: str) -> None:
+    """After the second step was switched "on" or "off", or got new recovery "codes"."""
+    site_name = get_site_settings().site_name
+    context = {
+        "user": user,
+        "site_name": site_name,
+        "change": change,
+        "moment": timezone.localtime(),
+        "link": _link("accounts:password_reset"),
+    }
+    send_in_background(
+        subject=f"Connexion en deux étapes : changement sur {site_name}",
+        message=render_to_string("accounts/emails/two_steps.txt", context),
+        recipient=user.email,
+    )
+
+
 def _link(name: str, *args: str) -> str:
     return settings.PUBLIC_BASE_URL + reverse(name, args=args)
 

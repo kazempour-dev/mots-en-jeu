@@ -351,6 +351,10 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D147 | Grammar cards are words set in the font of the site, not pictures: no weight, and sharp at every size. The text of a card lives in `questions/domain/cards.py`, found by the name of the topic. A topic that an administrator adds or renames goes to "Autres thèmes", with its name as the cover, until the file names it. |
 | D148 | An automatic quiz uses official published questions only. Levels, then topics, take turns, and each time the type used least comes next (`quizzes/domain/mix.py`). The easiest level comes first. |
 | D149 | An automatic quiz stays in the session until it is saved, so an abandoned one leaves nothing in the list. Each answer shown counts in the daily limit of D122. |
+| D150 | The two-step login by email: six random digits, stored with a keyed hash (an ordinary hash of six digits is guessed at once), 10 minutes, one use, 5 tries, 8 codes an hour and one a minute. The subject of the message never contains the code. |
+| D151 | "Se souvenir de cet appareil" is not offered to administrators: their code is asked at every login. A new password, another method or switching off the second step forgets every device. |
+| D152 | The offer of a second step is shown once, right after the first login. The method cannot be changed in one step: switch it off, then on again, with the password each time. |
+| D153 | Legal texts live in the database, so `core/legal_changes.py` replaces only the sentences that a migration names. A sentence that the owner rewrote stays. |
 
 ### Rate limits (confirmed by the load test)
 

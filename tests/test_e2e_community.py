@@ -47,7 +47,7 @@ def test_new_member_publishes(pages: list[Page], monkeypatch: pytest.MonkeyPatch
     site.save()
     page = pages[0]
     page.goto("/connexion/")
-    page.get_by_role("link", name="Créer un compte de contributeur").click()
+    page.get_by_role("main").get_by_role("link", name="Créer un compte").click()
     expect(page.get_by_label("Laissez ce champ vide")).not_to_be_in_viewport()
     check_page(page, "communaute-inscription")
     page.get_by_label("Nom public").fill("Nouvelle Plume")
@@ -71,6 +71,7 @@ def test_new_member_publishes(pages: list[Page], monkeypatch: pytest.MonkeyPatch
     page.get_by_label("Votre mot de passe").fill(PASSWORD)
     page.get_by_role("button", name="Confirmer mon compte").click()
     expect(page.get_by_text("Bienvenue, Nouvelle Plume")).to_be_visible()
+    page.get_by_role("link", name="Plus tard").click()
 
     page.get_by_role("link", name="Contribuer").click()
     check_page(page, "communaute-contribuer")

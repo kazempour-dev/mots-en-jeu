@@ -33,8 +33,8 @@ TOTP_KEY = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
 
 
 def skip_tour(user: User) -> None:
-    """The guided tour would cover the dashboard in every browser test."""
-    user.tour_seen_at = timezone.now()
+    """The guided tour and the offer of a second step would come first in every browser test."""
+    user.tour_seen_at = user.two_steps_offered_at = timezone.now()
     user.save()
 
 

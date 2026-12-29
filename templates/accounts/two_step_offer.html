@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Mieux protéger votre compte{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Mieux protéger votre compte ?</h1>
+<p>Vous pouvez ajouter un code à la connexion. Si quelqu'un trouve votre mot de passe, il ne peut pas entrer.</p>
+<p>C'est facultatif et cela prend deux minutes. Vous le trouverez aussi plus tard dans votre profil.</p>
+<p class="toolbar"><a class="button" href="{% url 'accounts:two_step_setup' %}">Choisir une méthode</a> <a class="button button--quiet" href="{{ next }}">Plus tard</a></p>
+{% endblock %}

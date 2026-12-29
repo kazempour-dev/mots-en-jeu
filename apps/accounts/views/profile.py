@@ -1,18 +1,22 @@
 """The pages that somebody sees about their own account."""
 
+import time
+
 import segno
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from apps.accounts import services, two_steps
+from apps.accounts import devices, email_codes, services, two_steps
 from apps.accounts.domain.totp import setup_address
 from apps.accounts.first_steps import TOUR, find_first_steps
-from apps.accounts.forms import CodeForm, PasswordForm, ProfileForm
-from apps.accounts.models import TWO_STEPS_PASSED, User
+from apps.accounts.forms import CodeForm, PasswordForm, ProfileForm, TwoStepMethodForm
+from apps.accounts.models import TWO_STEPS_PASSED, TwoStepMethod, User
 from apps.core.errors import BusinessError
 from apps.core.permissions import (
     before_two_steps,
@@ -21,6 +25,10 @@ from apps.core.permissions import (
     teacher_required,
 )
 from apps.core.selectors import get_site_settings
+
+# In the session, between the password and the first code.
+SETUP = "two_step_setup"
+SETUP_SECONDS = 15 * 60
 
 
 @signed_in_required
@@ -55,8 +63,24 @@ def profile(request: HttpRequest) -> HttpResponse:
         services.rename_user(user, form.cleaned_data["name"])
         messages.success(request, "Votre profil est enregistré.")
         return redirect("accounts:profile")
-    context = {"form": form, "codes_left": two_steps.count_recovery_codes(user)}
+    context = {
+        "form": form,
+        "codes_left": two_steps.count_recovery_codes(user),
+        "devices": devices.list_devices(user),
+        "may_trust_devices": devices.may_trust_devices(user),
+    }
     return render(request, "accounts/profile.html", context)
+
+
+@signed_in_required
+@never_cache
+@require_safe
+def two_step_offer(request: HttpRequest) -> HttpResponse:
+    """Shown once, after the first login. Nothing here is required."""
+    address = request.GET.get("next", "")
+    is_safe = url_has_allowed_host_and_scheme(address, allowed_hosts=None)
+    context = {"next": address if is_safe else reverse("accounts:dashboard")}
+    return render(request, "accounts/two_step_offer.html", context)
 
 
 @signed_in_required
@@ -64,7 +88,7 @@ def profile(request: HttpRequest) -> HttpResponse:
 @never_cache
 @require_http_methods(["GET", "POST"])
 def two_step_setup(request: HttpRequest) -> HttpResponse:
-    """Show the QR code for the app, and start asking for codes once a first one is right."""
+    """Ask for the method and the password, then for a first code."""
     user = current_user(request)
     if user.two_steps_since is not None:
         if user.has_passed_two_steps(request.session):
@@ -72,23 +96,78 @@ def two_step_setup(request: HttpRequest) -> HttpResponse:
         # This session only knows the password: it must not see or change anything.
         logout(request)
         return redirect("accounts:login")
+    if "restart" in request.POST:
+        request.session.pop(SETUP, None)
+        return redirect("accounts:two_step_setup")
+    method = _chosen_method(request, user)
+    if method is None:
+        return _choose_method(request, user)
+    if "resend" in request.POST and method == TwoStepMethod.EMAIL:
+        _send_first_code(request, user)
+        return redirect("accounts:two_step_setup")
     form = CodeForm(request.POST or None)
     if form.is_valid():
         try:
-            codes = two_steps.enable(user.pk, form.cleaned_data["code"])
+            codes = two_steps.enable(user.pk, form.cleaned_data["code"], method)
         except BusinessError as error:
             form.add_error("code", str(error))
         else:
+            del request.session[SETUP]
             request.session[TWO_STEPS_PASSED] = True
             return render(request, "accounts/recovery_codes.html", {"codes": codes})
-    key = two_steps.prepare_key(user)
-    address = setup_address(key, account=user.email, site=get_site_settings().site_name)
-    context = {
-        "form": form,
-        "key": " ".join(key[start : start + 4] for start in range(0, len(key), 4)),
-        "qr_code": segno.make(address, micro=False).svg_data_uri(scale=5, light="white"),
-    }
+    context: dict[str, object] = {"form": form, "by_email": method == TwoStepMethod.EMAIL}
+    if method == TwoStepMethod.APP:
+        key = two_steps.prepare_key(user)
+        address = setup_address(key, account=user.email, site=get_site_settings().site_name)
+        context |= {
+            "key": " ".join(key[start : start + 4] for start in range(0, len(key), 4)),
+            "qr_code": segno.make(address, micro=False).svg_data_uri(scale=5, light="white"),
+        }
     return render(request, "accounts/two_step_setup.html", context)
+
+
+def _chosen_method(request: HttpRequest, user: User) -> TwoStepMethod | None:
+    """The method chosen with the password a few minutes ago."""
+    started = request.session.get(SETUP)
+    if started is None or time.time() - started["at"] > SETUP_SECONDS:
+        return None
+    method = TwoStepMethod(started["method"])
+    return None if user.is_admin and method != TwoStepMethod.APP else method
+
+
+def _choose_method(request: HttpRequest, user: User) -> HttpResponse:
+    form = TwoStepMethodForm(request.POST or None, user=user)
+    if form.is_valid():
+        method = form.cleaned_data.get("method", TwoStepMethod.APP)
+        request.session[SETUP] = {"method": method, "at": time.time()}
+        if method == TwoStepMethod.EMAIL:
+            _send_first_code(request, user)
+        return redirect("accounts:two_step_setup")
+    return render(request, "accounts/two_step_method.html", {"form": form})
+
+
+def _send_first_code(request: HttpRequest, user: User) -> None:
+    try:
+        email_codes.send_code(user)
+    except BusinessError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"Un code est parti vers {user.email}.")
+
+
+@signed_in_required
+@require_POST
+def forget_device(request: HttpRequest) -> HttpResponse:
+    """Remove one device, or all of them with the other button."""
+    number = request.POST.get("device", "")
+    user = current_user(request)
+    if number.isdecimal():
+        devices.remove_devices(user, int(number))
+        messages.success(request, "Cet appareil devra de nouveau donner un code.")
+    elif "all" in request.POST:
+        devices.remove_devices(user)
+        messages.success(request, "Tous vos appareils devront de nouveau donner un code.")
+    return redirect("accounts:profile")
 
 
 @signed_in_required

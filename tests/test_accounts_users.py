@@ -49,7 +49,8 @@ def test_invited_teacher_creates_an_account(admin_client: Client, client: Client
     link = last_link()
 
     assert "nouvelle@example.test" in client.get(link).text
-    response = client.post(link, NEW_ACCOUNT, follow=True)
+    client.post(link, NEW_ACCOUNT)
+    response = client.get("/espace/")
 
     assert "Bonjour Nouvelle Prof" in response.text
     user = User.objects.get(email="nouvelle@example.test")
