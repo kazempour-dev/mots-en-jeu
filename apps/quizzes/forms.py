@@ -33,6 +33,10 @@ class QuizForm(forms.ModelForm):
 class NewQuizForm(forms.Form):
     """An automatic quiz. The template draws the choices itself, as cards."""
 
+    # The page for visitors says « tu ».
+    nothing_chosen = "Choisissez au moins un niveau ou un thème."
+    no_question = "Ajoutez le niveau ou retirez le thème."
+
     levels = forms.MultipleChoiceField(label="Niveaux", required=False, choices=Level)
     topics = forms.ModelMultipleChoiceField(
         label="Thèmes",
@@ -53,14 +57,13 @@ class NewQuizForm(forms.Form):
         if self.errors:
             return data
         if not levels and not topics:
-            raise forms.ValidationError("Choisissez au moins un niveau ou un thème.")
+            raise forms.ValidationError(self.nothing_chosen)
         if levels and topics:
             asked = practice_questions().filter(level__in=levels)
             empty = topics.exclude(question__in=asked).values_list("name", flat=True)
             if empty:
                 raise forms.ValidationError(
-                    f"Aucune question à ce niveau pour : {', '.join(empty)}. "
-                    "Ajoutez le niveau ou retirez le thème."
+                    f"Aucune question à ce niveau pour : {', '.join(empty)}. {self.no_question}"
                 )
         return data
 

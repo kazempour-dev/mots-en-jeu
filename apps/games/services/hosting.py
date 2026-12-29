@@ -1,14 +1,14 @@
 """Everything that moves a game forward: the teacher's commands and the clock."""
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime, timedelta
 from fractions import Fraction
 from random import SystemRandom
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -31,7 +31,7 @@ from apps.games.models import (
     Team,
 )
 from apps.games.selectors import active_players
-from apps.games.services.limits import check_member_game
+from apps.games.services.limits import GUEST_QUESTIONS, check_guest_game, check_member_game
 from apps.games.tokens import generate_pin
 from apps.questions.domain.checking import WRONG, check_choice, check_order, check_text
 from apps.questions.domain.drafts import Kind
@@ -39,11 +39,13 @@ from apps.questions.domain.drawing import Candidate
 from apps.questions.domain.word_order import arrange, shuffle_words
 from apps.questions.models import Question
 from apps.quizzes.models import Quiz
-from apps.quizzes.selectors import playable_items
+from apps.quizzes.selectors import draft_questions, playable_items
 
 # Answers sent just before the end need this time to travel.
 NETWORK_GRACE = timedelta(milliseconds=500)
 IDLE_LIMIT = timedelta(minutes=60)
+# A visitor who leaves must not keep one of the few places.
+GUEST_IDLE_LIMIT = timedelta(minutes=15)
 PIN_ATTEMPTS = 20
 _random = SystemRandom()
 
@@ -78,25 +80,58 @@ def create_game(
         raise BusinessError("Ce quiz ne contient aucune question publiée.")
     if not is_test:
         questions = _choose_questions(questions, question_count, is_shuffled=is_shuffled)
-    site = get_site_settings()
-    weights = weights_for(mode, Weights(site.weight_base, site.weight_speed, site.weight_accuracy))
-    game = _create_with_unique_pin(
-        Game(
-            title=quiz.title,
-            teacher=teacher,
-            quiz=quiz,
-            classroom=classroom,
-            mode=mode.value,
-            team_count=team_count,
-            auto_seconds=auto_seconds,
-            is_test=is_test,
-            is_by_member=is_by_member,
-            weight_base=weights.base,
-            weight_speed=weights.speed,
-            weight_accuracy=weights.accuracy,
-            last_activity_at=timezone.now(),
-        )
+    game = Game(
+        title=quiz.title,
+        teacher=teacher,
+        quiz=quiz,
+        classroom=classroom,
+        mode=mode.value,
+        team_count=team_count,
+        auto_seconds=auto_seconds,
+        is_test=is_test,
+        is_by_member=is_by_member,
     )
+    return _open_lobby(game, questions)
+
+
+@transaction.atomic
+def create_guest_game(
+    question_ids: Sequence[int],
+    *,
+    title: str,
+    mode: Mode,
+    team_count: int = 0,
+    auto_seconds: int = 0,
+) -> Game:
+    """A game without an account and without a quiz. The site chose the questions and the title."""
+    check_guest_game()
+    if mode is Mode.EVALUATION:
+        raise BusinessError("Ce mode demande un accès enseignant.")
+    # Official questions only: nothing private can enter, whatever the numbers are.
+    questions = draft_questions(question_ids)[:GUEST_QUESTIONS]
+    if not questions:
+        raise BusinessError("Il n'y a pas encore de question pour ce choix.")
+    game = Game(
+        title=title,
+        mode=mode.value,
+        team_count=team_count,
+        auto_seconds=auto_seconds,
+        is_by_member=True,
+    )
+    return _open_lobby(game, questions)
+
+
+def _open_lobby(game: Game, questions: list[Question]) -> Game:
+    """Save the new game with its PIN, a copy of each question, and its teams."""
+    site = get_site_settings()
+    weights = weights_for(
+        Mode(game.mode), Weights(site.weight_base, site.weight_speed, site.weight_accuracy)
+    )
+    game.weight_base = weights.base
+    game.weight_speed = weights.speed
+    game.weight_accuracy = weights.accuracy
+    game.last_activity_at = timezone.now()
+    game = _create_with_unique_pin(game)
     copies = GameQuestion.objects.bulk_create(
         _copy_question(game, question, position)
         for position, question in enumerate(questions, start=1)
@@ -106,7 +141,7 @@ def create_game(
         for copy, question in zip(copies, questions, strict=True)
         for position, picture in enumerate(question.pictures, start=1)
     )
-    Team.objects.bulk_create(Team(game=game, position=n) for n in range(1, team_count + 1))
+    Team.objects.bulk_create(Team(game=game, position=n) for n in range(1, game.team_count + 1))
     return game
 
 
@@ -230,12 +265,15 @@ def close_if_everyone_answered(game_id: int, position: int) -> bool:
 
 
 def end_idle_games(*, now: datetime) -> int:
-    idle = Game.objects.exclude(state=State.FINISHED).filter(last_activity_at__lt=now - IDLE_LIMIT)
+    is_idle = Q(last_activity_at__lt=now - IDLE_LIMIT)
+    is_idle |= Q(last_activity_at__lt=now - GUEST_IDLE_LIMIT, teacher=None)
+    idle = Game.objects.exclude(state=State.FINISHED).filter(is_idle)
     ended = 0
     for game_id in idle.values_list("pk", flat=True):
         with transaction.atomic():
             game = lock_game(game_id)
-            if game.state != State.FINISHED and game.last_activity_at < now - IDLE_LIMIT:
+            limit = GUEST_IDLE_LIMIT if game.is_by_guest else IDLE_LIMIT
+            if game.state != State.FINISHED and game.last_activity_at < now - limit:
                 _finish(game)
                 ended += 1
     return ended
@@ -278,7 +316,7 @@ def _choose_questions(
     return [questions[place] for place in mix_kinds(places, kinds)]
 
 
-def _require_same_teacher(teacher_id: int, classroom: Classroom | None) -> None:
+def _require_same_teacher(teacher_id: int | None, classroom: Classroom | None) -> None:
     if classroom and classroom.teacher_id != teacher_id:
         raise BusinessError("Cette classe appartient à un autre enseignant.")
 

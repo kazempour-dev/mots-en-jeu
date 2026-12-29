@@ -1,0 +1,25 @@
+{% extends "play_base.html" %}
+{% load static %}
+{% block title %}Créer une partie sans compte{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/cards.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/topic-cards.js' %}"></script><script type="module" src="{% static 'js/game-options.js' %}"></script>{% endblock %}
+{% block content %}
+<h1>Créer une partie</h1>
+<p>Joue avec tes amis, sans compte. Choisis un niveau, affiche cette partie sur un écran, et chacun répond sur son téléphone avec le code. Le site choisit les questions. Jusqu'à {{ most_players }} joueurs.</p>
+{% if running %}<p class="notice">Ta partie « {{ running.title }} » est encore ouverte. <a href="{% url 'games:guest_host' running.public_id %}">Reprendre la partie</a>. Une nouvelle partie la termine.</p>{% endif %}
+<form method="post" novalidate data-topic-cards>
+  {% csrf_token %}
+  {% if form.errors %}<div class="form-errors" role="alert"><ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}{% for field in form %}{% if field.name != "count" %}{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}{% endif %}{% endfor %}</ul></div>{% endif %}
+  {% include "quizzes/_cards.html" with all_topics_detail="si tu ne choisis rien d'autre" %}
+  <div class="form">
+    {{ form.mode.as_field_group }}{{ form.team_count.as_field_group }}{{ form.is_automatic.as_field_group }}{{ form.auto_seconds.as_field_group }}
+    <dl class="modes">
+      <div data-mode="classique"><dt>Classique</dt><dd>Chacun pour soi. Répondre vite rapporte plus de points.</dd></div>
+      <div data-mode="precision"><dt>Précision</dt><dd>La vitesse ne compte pas. Chacun prend le temps de lire.</dd></div>
+      <div data-mode="equipes"><dt>Équipes</dt><dd>Une équipe marque la moyenne des points de ses membres.</dd></div>
+    </dl>
+  </div>
+  <p>La partie est effacée dans les 24 heures après sa fin. Chacun écrit un prénom ou un pseudonyme, jamais son nom de famille.</p>
+  <div class="go"><button class="button button--large">Créer la partie</button></div>
+</form>
+{% endblock %}

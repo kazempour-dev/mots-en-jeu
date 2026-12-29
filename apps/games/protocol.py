@@ -126,7 +126,7 @@ host_messages: TypeAdapter[HostMessage] = TypeAdapter(
 ERRORS = {
     "invalid_message": "Ce message n'est pas valable.",
     "invalid_transition": "Cette action n'est pas possible maintenant.",
-    "stale_state": "L'écran n'était pas à jour. Vérifiez, puis réessayez.",
+    "stale_state": "L'écran n'était pas à jour. Un nouvel essai est possible.",
     "answer_too_early": "La question n'a pas encore commencé.",
     "answer_too_late": "Trop tard, la question est fermée.",
     "already_answered": "Tu as déjà répondu à cette question.",

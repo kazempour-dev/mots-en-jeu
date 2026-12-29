@@ -30,6 +30,10 @@
 .night .pin-form .button { border-color: var(--yellow); background: var(--yellow); color: var(--ink); }
 .night .pin-form .button:hover { border-color: #fff; background: #fff; }
 .night .pin-form p.pin-form__error { color: #fff; }
+/* Under the code: for friends who have no game yet. */
+.welcome__create { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; }
+.night .welcome__create .button { border-color: var(--petrol-line); background: transparent; color: #fff; }
+.night .welcome__create .button:hover { border-color: #fff; }
 .night__tools { width: 100%; max-width: 68rem; min-height: 2.75rem; margin: 0 auto; padding: 0 var(--space-3) var(--space-3); text-align: right; }
 .night__tools .button { min-height: 2.75rem; padding: 0.3rem 0.8rem; border-color: var(--petrol-line); background: var(--petrol-deep); color: #fff; font-size: var(--text-s); }
 .demo { display: grid; padding: var(--space-3); border: 1px solid var(--petrol-line); border-radius: var(--radius); background: var(--petrol); color: #fff; }

@@ -193,6 +193,8 @@ class SiteSettings(models.Model):
         validators=[MinValueValidator(2), MaxValueValidator(200)],
         help_text="Un enseignant vérifié peut avoir 200 joueurs.",
     )
+    # Games created without an account. Their limits are fixed, in `games/services/limits.py`.
+    guest_games_are_open = models.BooleanField(default=True, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

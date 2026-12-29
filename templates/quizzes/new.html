@@ -12,26 +12,7 @@
 <form method="post" action="{% url 'quizzes:new' %}" novalidate data-topic-cards>
   {% csrf_token %}
   {% if form.errors %}<div class="form-errors" role="alert"><ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}{% for field in form %}{% if field.name != "count" %}{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}{% endif %}{% endfor %}</ul></div>{% endif %}
-  <fieldset class="choice">
-    <legend>Quels niveaux ?</legend>
-    <ul class="tiles tiles--levels tiles--compact">{% for card in levels %}
-      <li><label class="tile"><input type="checkbox" name="levels" value="{{ card.level }}"{% if card.level in chosen_levels %} checked{% endif %}><span class="tile__body">{% include "components/level_card.html" %}</span></label></li>{% endfor %}
-    </ul>
-  </fieldset>
-  {% include "components/question_count.html" %}
-  <fieldset class="choice">
-    <legend>Quels thèmes ?</legend>
-    <div class="tiles tiles--all"><label class="tile tile--wide"><input type="checkbox" name="all_topics"{% if not chosen_topics %} checked{% endif %}><span class="tile__body">{% include "components/all_topics_card.html" with detail="si vous ne choisissez rien d'autre" %}</span></label></div>
-    {% for group, tiles in groups %}
-      <section data-group>
-        <h2>{{ group }}</h2>
-        <ul class="tiles">{% for tile in tiles %}
-          <li data-levels="{{ tile.levels|join:' ' }}" data-counts="{{ tile.counts_by_level }}"><label class="tile"><input type="checkbox" name="topics" value="{{ tile.pk }}"{% if tile.pk|stringformat:"d" in chosen_topics %} checked{% endif %}><span class="tile__body">{% include "components/topic_card.html" with show_levels=True %}</span></label></li>{% endfor %}
-        </ul>
-      </section>
-    {% empty %}<p class="empty">Aucune question officielle n'est encore publiée.</p>
-    {% endfor %}
-  </fieldset>
+  {% include "quizzes/_cards.html" with all_topics_detail="si vous ne choisissez rien d'autre" %}
   <div class="go"><button class="button button--large">Créer le quiz</button></div>
 </form>
 {% endblock %}

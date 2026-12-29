@@ -1,6 +1,7 @@
 """Count attempts in Redis, without storing the identity in clear."""
 
 from dataclasses import dataclass
+from ipaddress import IPv6Address, ip_address, ip_network
 
 from django.conf import settings
 from django.core.cache import cache
@@ -51,6 +52,18 @@ def client_address(request: HttpRequest) -> str:
     if proxies and len(forwarded) >= proxies:
         return forwarded[-proxies].strip()
     return str(request.META["REMOTE_ADDR"])
+
+
+def client_network(request: HttpRequest) -> str:
+    """The address, or its /64 network: one home owns a whole IPv6 network."""
+    address = client_address(request)
+    try:
+        found = ip_address(address)
+    except ValueError:
+        return address
+    if isinstance(found, IPv6Address) and found.ipv4_mapped is None:
+        return str(ip_network(f"{found}/64", strict=False))
+    return address
 
 
 def _key(limit: RateLimit, identity: str) -> str:

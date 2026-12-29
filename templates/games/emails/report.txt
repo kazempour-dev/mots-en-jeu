@@ -2,8 +2,8 @@
 
 Un joueur signale une partie sur {{ site_name }}.
 Partie : {{ game.title }} (code {{ game.pin }})
-Compte : {{ game.teacher.name }} ({{ game.teacher.email }})
+{% if game.teacher %}Compte : {{ game.teacher.name }} ({{ game.teacher.email }}){% else %}Partie créée sans compte{% endif %}
 
-Lisez le signalement, arrêtez la partie ou bloquez le compte ici :
+Lisez le signalement, arrêtez la partie{% if game.teacher %} ou bloquez le compte{% endif %} ici :
 {{ link }}
 {% endautoescape %}

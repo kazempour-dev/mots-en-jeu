@@ -2,6 +2,7 @@
 
 import io
 import uuid
+from typing import Any
 
 import segno
 from django.conf import settings
@@ -22,6 +23,7 @@ from apps.games.domain import sounds
 from apps.games.domain.fun import Reaction
 from apps.games.domain.states import State
 from apps.games.forms import LaunchForm
+from apps.games.models import Game
 from apps.games.selectors import awards_of, games_of, real_games_of, with_player_count
 from apps.games.services.hosting import create_game
 from apps.games.services.playing import start_test_game
@@ -108,8 +110,16 @@ def test_screens(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
 @require_safe
 def host(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = get_object_or_404(games_of(current_user(request)), public_id=game_id)
-    context = {
+    response = render(request, "games/host.html", host_context(game))
+    return allow_own_frame(response) if game.is_test else response
+
+
+def host_context(game: Game) -> dict[str, Any]:
+    """The big screen. The answers arrive later, by WebSocket."""
+    qr_view = "games:guest_qr_code" if game.is_by_guest else "games:qr_code"
+    return {
         "game": game,
+        "qr_address": reverse(qr_view, args=[game.public_id]),
         "pin": f"{game.pin[:3]} {game.pin[3:]}",
         "reactions": list(Reaction),
         "join_address": settings.PUBLIC_BASE_URL.partition("://")[2],
@@ -118,8 +128,6 @@ def host(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
         "question_tracks": sounds.QUESTION_TRACKS,
         "sound_files": sounds.FILES,
     }
-    response = render(request, "games/host.html", context)
-    return allow_own_frame(response) if game.is_test else response
 
 
 @signed_in_required
@@ -150,7 +158,7 @@ def certificate(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
 @require_safe
 def qr_code(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = get_object_or_404(games_of(current_user(request)), public_id=game_id)
-    return _qr_image(reverse("games:join", args=[game.pin]))
+    return qr_image(game)
 
 
 @signed_in_required
@@ -165,6 +173,10 @@ def poster(request: HttpRequest) -> HttpResponse:
 @require_safe
 def poster_qr_code(request: HttpRequest) -> HttpResponse:
     return _qr_image(reverse("games:enter_pin"))
+
+
+def qr_image(game: Game) -> HttpResponse:
+    return _qr_image(reverse("games:join", args=[game.pin]))
 
 
 def _qr_image(path: str) -> HttpResponse:

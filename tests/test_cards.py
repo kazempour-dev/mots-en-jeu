@@ -239,7 +239,7 @@ class TestAutomaticQuiz:
     ) -> None:
         assert "au moins un niveau ou un thème" in ask(teacher_client)
         page = ask(teacher_client, levels="B1", topics=official[0].topic_id)
-        assert "Aucune question à ce niveau pour : Articles" in page
+        assert "Aucune question à ce niveau pour : Articles" in page
         assert "pas encore de question" in ask(teacher_client, levels="B1")
         assert "plus de question" in ask(teacher_client, topics="999999")
         assert "Nombre réduit à 2" in ask(teacher_client, levels="A2")

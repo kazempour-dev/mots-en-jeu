@@ -47,6 +47,7 @@ def moderation(request: HttpRequest) -> HttpResponse:
         "running": with_player_count(running_games().filter(is_test=False)),
         "reports": safety.open_reports(),
         "member_games_are_open": get_site_settings().member_games_are_open,
+        "guest_games_are_open": get_site_settings().guest_games_are_open,
     }
     return render(request, "games/moderation.html", context)
 
@@ -79,4 +80,16 @@ def switch_member_games(request: HttpRequest) -> HttpResponse:
         messages.success(request, "Les membres peuvent de nouveau lancer des parties.")
     else:
         messages.success(request, f"Les parties des membres sont arrêtées. Terminées : {ended}.")
+    return redirect("games:moderation")
+
+
+@owner_required
+@require_POST
+def switch_guest_games(request: HttpRequest) -> HttpResponse:
+    are_open = "open" in request.POST
+    ended = safety.set_guest_games(are_open=are_open, by=current_user(request))
+    if are_open:
+        messages.success(request, "Tout le monde peut de nouveau créer une partie sans compte.")
+    else:
+        messages.success(request, f"Les parties sans compte sont arrêtées. Terminées : {ended}.")
     return redirect("games:moderation")

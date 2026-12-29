@@ -138,7 +138,7 @@ TEACHER = {
     "reports:game_questions",
 }
 # Only the owner: members can host again, or not at all.
-OWNER = {"games:switch_member_games"}
+OWNER = {"games:switch_guest_games", "games:switch_member_games"}
 EXPECTED = (
     dict.fromkeys(SIGNED_IN, Access.SIGNED_IN)
     | dict.fromkeys(TEACHER, Access.TEACHER)
@@ -226,6 +226,7 @@ def test_every_websocket_declares_a_role() -> None:
     }
     assert declared == {
         "ws/jeu/<uuid:game_id>/": Access.PUBLIC,
+        "ws/partie/<uuid:game_id>/": Access.PUBLIC,
         "ws/pilotage/<uuid:game_id>/": Access.SIGNED_IN,
     }
 

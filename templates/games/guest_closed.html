@@ -1,0 +1,7 @@
+{% extends "play_base.html" %}
+{% block title %}Créer une partie{% endblock %}
+{% block content %}
+<h1>Créer une partie</h1>
+<p>Les parties sans compte sont arrêtées pour le moment. Tu peux toujours entrer dans une partie avec un code, ou t'entraîner seul.</p>
+<p class="toolbar"><a class="button" href="{% url 'games:enter_pin' %}">Entrer un code PIN</a> <a href="{% url 'practice:choose' %}">Entraînement libre</a></p>
+{% endblock %}

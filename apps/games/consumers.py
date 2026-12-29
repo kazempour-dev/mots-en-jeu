@@ -35,6 +35,8 @@ REACTION_DELAY = 1.0
 MAX_REACTIONS_PER_SECOND = 8
 
 PLAYER_COOKIE = "player_session"
+# In the session of a visitor: the public number of the game they created.
+GUEST_GAME = "guest-game"
 
 
 class Close:
@@ -251,10 +253,6 @@ class HostConsumer(GameConsumer):
         await super().connect()
 
     async def identify(self) -> str | None:
-        self.user_id = self.scope["user"].pk  # type: ignore[union-attr]
-        if self.user_id is None:
-            await self.close(Close.NOT_AUTHENTICATED)
-            return None
         game = await run_in_thread(self._find_game)
         if game is None:
             await self.close(Close.NOT_FOUND)
@@ -335,8 +333,19 @@ class HostConsumer(GameConsumer):
             await self.send_error("invalid_transition")
 
     def _find_game(self) -> Game | None:
-        user = User.objects.filter(pk=self.user_id, is_active=True).first()
+        user = User.objects.filter(pk=self.scope["user"].pk, is_active=True).first()  # type: ignore[union-attr]
         if user is None:
             return None
         public_id = self.scope["url_route"]["kwargs"]["game_id"]
         return selectors.games_of(user).filter(public_id=public_id).first()
+
+
+class GuestHostConsumer(HostConsumer):
+    """The big screen of a visitor: only the browser that created the game opens it."""
+
+    access = Access.PUBLIC
+
+    def _find_game(self) -> Game | None:
+        game = selectors.find_guest_game(self.scope["session"].get(GUEST_GAME))
+        is_right = game and game.public_id == self.scope["url_route"]["kwargs"]["game_id"]
+        return game if is_right else None

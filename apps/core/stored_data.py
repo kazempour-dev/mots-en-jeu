@@ -18,7 +18,10 @@ class StoredItem:
 STORED_ITEMS = (
     StoredItem("player_session", "Retrouver ta place dans une partie", "12 heures", COOKIE),
     StoredItem(
-        "sessionid", "L'entraînement en cours et la connexion à un compte", "12 heures", COOKIE
+        "sessionid",
+        "L'entraînement en cours, la partie créée sans compte et la connexion à un compte",
+        "12 heures",
+        COOKIE,
     ),
     StoredItem("csrftoken", "Protéger les formulaires", "7 jours", COOKIE),
     StoredItem(

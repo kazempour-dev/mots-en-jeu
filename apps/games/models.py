@@ -38,8 +38,9 @@ class Game(models.Model):
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     pin = models.CharField(max_length=6)
     title = models.CharField("titre", max_length=100)
+    # Empty when somebody without an account created the game: only their session leads to it.
     teacher = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="games"
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="games"
     )
     quiz = models.ForeignKey(Quiz, on_delete=models.SET_NULL, null=True, related_name="games")
     classroom = models.ForeignKey(
@@ -61,7 +62,7 @@ class Game(models.Model):
     next_at = models.DateTimeField(null=True)
     # Played by the teacher alone, to try a quiz. Left out of every list and report.
     is_test = models.BooleanField(default=False)
-    # Hosted by a member who is not a verified teacher: smaller limits, names kept for one day.
+    # Hosted by somebody who is not a verified teacher: smaller limits, names kept for one day.
     is_by_member = models.BooleanField(default=False)
     weight_base = models.PositiveSmallIntegerField()
     weight_speed = models.PositiveSmallIntegerField()
@@ -114,6 +115,10 @@ class Game(models.Model):
                 name="game_of_member_is_simple",
             ),
             models.CheckConstraint(
+                condition=Q(teacher__isnull=False) | Q(is_by_member=True, is_test=False, quiz=None),
+                name="game_of_guest_is_simple",
+            ),
+            models.CheckConstraint(
                 condition=Q(auto_seconds=0, is_paused=False, next_at=None)
                 | Q(auto_seconds__range=(MIN_READING, MAX_READING)),
                 name="game_auto_seconds",
@@ -127,6 +132,10 @@ class Game(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def is_by_guest(self) -> bool:
+        return self.teacher_id is None
 
     @property
     def is_competitive(self) -> bool:

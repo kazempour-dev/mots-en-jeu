@@ -236,6 +236,10 @@ Selectors always start from what the user may see, so another teacher's object r
 
 An account becomes `teacher` by invitation, by the exact domain of its confirmed address (`SiteSettings.teacher_domains`, never a subdomain), or by the decision of an administrator on a `TeacherRequest`. A new address needs a new check: until then the account is a member again and keeps its classes. `games/services/limits.py` holds every limit, under a lock on the account. `Game.is_by_member` is written once at the start; a constraint forbids it a class or the mode `Évaluation`. When 250 players are connected, members start no game and their games accept nobody new, so classes come first. A player reports a game with its cookie (`GameReport`, one for each player); the first report sends an email to the administrators.
 
+### Games without an account
+
+`games/views/guest.py` and `GuestHostConsumer` are public. Both look the game up with `find_guest_game`, which only knows games without a teacher, by the number in the session of the browser. `games_of` never returns these games, so no report, list or export shows them. `check_guest_game` locks the settings, so that visitors enter one at a time. `erase_guest_games` deletes them completely.
+
 ## Security and privacy
 
 - HTTPS, Secure and HttpOnly cookies, CSRF protection, strict Content Security Policy without inline scripts, no page inside a frame except a test game on this site, WebSocket origin check, Argon2.

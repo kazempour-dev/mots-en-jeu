@@ -22,7 +22,7 @@
     <p class="connection" id="connection" role="status">Connexion…</p>
   </header>
   <noscript><p class="notice">Cette page a besoin de JavaScript.</p></noscript>
-  <main id="game" data-game="{{ game.public_id }}">
+  <main id="game" data-game="{{ game.public_id }}"{% block game_data %}{% endblock %}>
     <section class="countdown" data-screen="countdown" hidden>
       <p class="progress" data-field="progress"></p>
       <h1 tabindex="-1">Prépare-toi !</h1>

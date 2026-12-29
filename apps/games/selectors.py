@@ -25,7 +25,17 @@ PODIUM_SIZE = 3
 
 
 def games_of(user: User) -> QuerySet[Game]:
-    return Game.objects.all() if user.is_admin else Game.objects.filter(teacher=user)
+    """Administrators do not host the games of visitors: they only watch and stop them."""
+    if user.is_admin:
+        return Game.objects.exclude(teacher=None)
+    return Game.objects.filter(teacher=user)
+
+
+def find_guest_game(public_id: object) -> Game | None:
+    """The game of a visitor. The caller has read its number in their session."""
+    if not isinstance(public_id, str):
+        return None
+    return Game.objects.filter(teacher=None, public_id=public_id).first()
 
 
 def real_games_of(user: User) -> QuerySet[Game]:

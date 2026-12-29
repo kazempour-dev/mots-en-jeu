@@ -30,7 +30,8 @@ Il n'y a pas de publicité, et aucun autre site ne suit ta visite.
 Nous gardons le prénom ou le pseudonyme que tu écris, ton équipe, tes réponses, \
 le moment et la durée de tes réponses, tes points, et si tu as choisi « J'ai compris » \
 ou « À revoir ».
-Une partie est animée par un enseignant vérifié ou par un membre du site. \
+Une partie est animée par un enseignant vérifié, par un membre du site ou par une personne sans \
+compte. \
 Un enseignant peut relier la partie à une classe. \
 Le site ne contient aucune liste d'élèves.
 Ces données servent à faire fonctionner la partie et à montrer les résultats \
@@ -39,7 +40,9 @@ Ces données servent à faire fonctionner la partie et à montrer les résultats
 ## Combien de temps ?
 Ton prénom ou ton pseudonyme est remplacé par « Joueur 1 », « Joueur 2 », etc. : \
 {jours} jours après la fin d'une partie animée par un enseignant, \
-et dans les 24 heures après la fin d'une partie animée par un membre. \
+et dans les 24 heures après la fin d'une partie animée par un membre. Une partie créée sans compte \
+est effacée en entier dans les 24 heures après sa fin, ou après la décision d'un administrateur \
+si quelqu'un l'a signalée. \
 Les réponses que tu as écrites au clavier sont effacées en même temps.
 Les autres résultats restent, sans ton nom : les points, les choix et les durées.
 Cette règle vaut aussi pour les copies de sécurité du site. Chaque copie est effacée \
@@ -51,6 +54,7 @@ au grand écran, et tes points si tu es parmi les premiers. \
 À la fin, ils voient aussi les noms des joueurs qui gagnent un prix. \
 Ensuite, un enseignant voit les résultats de chaque joueur de sa partie et peut les télécharger \
 dans un fichier. Un membre voit seulement les résultats de tout le groupe, sans les noms. \
+Une personne sans compte voit seulement le grand écran de sa partie. \
 Les administrateurs du site peuvent aussi voir les résultats. Nous ne vendons pas ces données.
 
 ## Quand tu t'entraînes seul
@@ -117,7 +121,8 @@ passent par ce service : {service_email}
 ## Cookies
 Le site utilise seulement cinq cookies nécessaires.
 Le premier retrouve ta place dans une partie, pendant 12 heures.
-Le deuxième sert à l'entraînement et à la connexion aux comptes, pendant 12 heures.
+Le deuxième sert à l'entraînement, à animer une partie sans compte et à la connexion aux comptes, \
+pendant 12 heures.
 Le troisième protège les formulaires, pendant 7 jours.
 Le quatrième reconnaît le navigateur après une connexion à un compte, pendant 180 jours. \
 Il sert à prévenir d'une connexion inhabituelle et à empêcher \

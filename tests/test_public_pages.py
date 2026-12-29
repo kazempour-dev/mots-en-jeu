@@ -42,6 +42,8 @@ WITHOUT_DESCRIPTION = {
     "practice:lesson",
     "games:report_game",
     "practice:retry",
+    "games:guest_host",
+    "games:guest_qr_code",
     "practice:summary",
     "technique/login/",
 }

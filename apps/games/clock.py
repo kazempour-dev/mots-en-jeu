@@ -22,7 +22,11 @@ from apps.games.services.hosting import (
     end_idle_games,
     move_on_if_due,
 )
-from apps.games.services.privacy import anonymise_old_games, forget_closed_reports
+from apps.games.services.privacy import (
+    anonymise_old_games,
+    erase_guest_games,
+    forget_closed_reports,
+)
 from apps.questions.services.imports import erase_expired_previews
 
 logger = logging.getLogger(__name__)
@@ -61,6 +65,7 @@ def move_games_on() -> None:
 
 
 def forget_old_data() -> None:
+    erase_guest_games(now=timezone.now())
     anonymise_old_games(now=timezone.now())
     forget_closed_reports(now=timezone.now())
     erase_expired_previews()

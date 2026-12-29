@@ -7,11 +7,11 @@
 <ul class="rows">{% for report in reports %}
   <li class="row">
     <div><strong>{{ report.get_reason_display }}</strong>{% if report.comment %} : {{ report.comment }}{% endif %}
-    <span class="row__detail">Partie « {{ report.game.title }} », PIN {{ report.game.pin }}, {{ report.created_at|date:"j F, H:i" }} · {{ report.game.teacher }} ({{ report.game.teacher.email }}) · {{ report.game.teacher.get_role_display }}</span></div>
+    <span class="row__detail">Partie « {{ report.game.title }} », PIN {{ report.game.pin }}, {{ report.created_at|date:"j F, H:i" }} · {% if report.game.teacher %}{{ report.game.teacher }} ({{ report.game.teacher.email }}) · {{ report.game.teacher.get_role_display }}{% else %}Sans compte{% endif %}</span></div>
     <div class="row__actions">
       {% if report.game.quiz_id %}<a href="{% url 'quizzes:detail' report.game.quiz_id %}">Voir le quiz<span class="visually-hidden"> {{ report.game.title }}</span></a>{% endif %}
       {% if report.game.state != "FINISHED" %}<form method="post" action="{% url 'games:stop' report.game.public_id %}">{% csrf_token %}<button class="button button--bad">Arrêter la partie<span class="visually-hidden"> {{ report.game.title }}</span></button></form>{% endif %}
-      {% if report.game.teacher.role != "owner" %}<a href="{% url 'accounts:deactivate_user' report.game.teacher_id %}">Bloquer le compte<span class="visually-hidden"> de {{ report.game.teacher }}</span></a>{% endif %}
+      {% if report.game.teacher and report.game.teacher.role != "owner" %}<a href="{% url 'accounts:deactivate_user' report.game.teacher_id %}">Bloquer le compte<span class="visually-hidden"> de {{ report.game.teacher }}</span></a>{% endif %}
       <form method="post" action="{% url 'games:close_reports' report.game.public_id %}">{% csrf_token %}<button class="button button--quiet">Classer<span class="visually-hidden"> le signalement de {{ report.game.title }}</span></button></form>
     </div>
   </li>{% endfor %}
@@ -21,12 +21,17 @@
 {% if running %}
 <ul class="rows">{% for game in running %}
   <li class="row">
-    <div><strong>{{ game.title }}</strong> <span class="tag">{% if game.is_by_member %}Membre{% else %}Enseignant{% endif %}</span>
-    <span class="row__detail">PIN {{ game.pin }} · {{ game.player_count }} joueur{{ game.player_count|pluriel }} · {{ game.get_state_display }} · {{ game.teacher }}</span></div>
+    <div><strong>{{ game.title }}</strong> <span class="tag">{% if game.is_by_guest %}Sans compte{% elif game.is_by_member %}Membre{% else %}Enseignant{% endif %}</span>
+    <span class="row__detail">PIN {{ game.pin }} · {{ game.player_count }} joueur{{ game.player_count|pluriel }} · {{ game.get_state_display }}{% if game.teacher %} · {{ game.teacher }}{% endif %}</span></div>
     <form method="post" action="{% url 'games:stop' game.public_id %}">{% csrf_token %}<button class="button button--quiet">Arrêter<span class="visually-hidden"> {{ game.title }}</span></button></form>
   </li>{% endfor %}
 </ul>
 {% else %}<p class="empty">Aucune partie en cours.</p>{% endif %}
+<h2>Parties sans compte</h2>
+{% if guest_games_are_open %}<p>Tout le monde peut créer une partie sans compte, avec des questions officielles seulement. Ce bouton arrête tout de suite ces parties et empêche les nouvelles. Les autres parties continuent.</p>
+{% else %}<p class="notice"><strong>Arrêtées.</strong> Il faut un compte pour lancer une partie.</p>{% endif %}
+{% if user.is_owner %}<form method="post" action="{% url 'games:switch_guest_games' %}">{% csrf_token %}{% if guest_games_are_open %}<button class="button button--bad">Arrêter toutes les parties sans compte</button>{% else %}<button class="button" name="open" value="1">Autoriser de nouveau les parties sans compte</button>{% endif %}</form>
+{% else %}<p>Seul le propriétaire du site change ce réglage.</p>{% endif %}
 <h2>Parties des membres</h2>
 {% if member_games_are_open %}<p>Les membres peuvent lancer des parties. Ce bouton arrête tout de suite leurs parties en cours et empêche les nouvelles. Les parties des enseignants vérifiés continuent.</p>
 {% else %}<p class="notice"><strong>Arrêtées.</strong> Seuls les enseignants vérifiés peuvent lancer des parties.</p>{% endif %}

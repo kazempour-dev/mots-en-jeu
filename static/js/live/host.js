@@ -49,7 +49,6 @@ const HINTS = {
 };
 
 const root = document.querySelector("#game");
-const game = root.dataset.game;
 const message = document.querySelector("#host-message");
 const players = document.querySelector("#players");
 const lock = document.querySelector("#lock");
@@ -76,7 +75,7 @@ let isPaused = false;
 let planned = [];
 const teamHistory = new TeamHistory();
 
-const connection = new Connection(`/ws/pilotage/${game}/`, {
+const connection = new Connection(root.dataset.socket, {
   onStatus(status) {
     showStatus(status);
     if (status === "stopped") {
@@ -418,7 +417,7 @@ function confirm(text, action) {
 
 function command(type) {
   const isSent = connection.send(type, { state_version: state.version });
-  if (!isSent) message.textContent = "Pas de connexion. Attendez le retour du réseau.";
+  if (!isSent) message.textContent = "Pas de connexion. Il faut attendre le retour du réseau.";
 }
 
 for (const button of document.querySelectorAll("[data-command]")) {
@@ -428,7 +427,7 @@ for (const button of document.querySelectorAll("[data-command]")) {
 if (auto) {
   pause.addEventListener("click", () => {
     const isSent = connection.send("game.pause", { paused: !isPaused });
-    if (!isSent) message.textContent = "Pas de connexion. Attendez le retour du réseau.";
+    if (!isSent) message.textContent = "Pas de connexion. Il faut attendre le retour du réseau.";
   });
   setInterval(showAuto, 250);
 }

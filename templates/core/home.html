@@ -12,6 +12,7 @@
   <div>
     <h1>Prêt à jouer en français ?</h1>
     {% include "games/_pin_form.html" %}
+    {% if site_settings.guest_games_are_open and not user.is_authenticated %}<p class="welcome__create"><span>Pas de code ?</span> <a class="button button--quiet" href="{% url 'games:guest_new' %}">Créer une partie</a></p>{% endif %}
   </div>
   {# A picture of the game, not real questions: nothing here can be pressed. #}
   <div class="demo" aria-hidden="true">
@@ -59,14 +60,14 @@
     <div data-appears>
       <h2>Comment ça marche ?</h2>
       <ol class="home__steps">
-        <li>Ton enseignant lance une partie et affiche un code à 6 chiffres.</li>
+        <li>Un enseignant ou un ami lance une partie et affiche un code à 6 chiffres.</li>
         <li>Tu entres le code sur ton téléphone et tu écris un prénom ou un pseudonyme.</li>
         <li>Tu réponds aux questions de français, niveaux A1 à C1.</li>
       </ol>
     </div>
     {% if site_settings.registration_is_open and not user.is_authenticated %}<div class="home__account" data-appears>
-      <h2>Envie d'animer une partie ?</h2>
-      <p>Avec un compte gratuit, dès 16 ans, tu prépares un quiz en quelques clics et tu joues en direct avec ta classe, ta famille ou tes amis. Pour jouer, personne n'a besoin de compte.</p>
+      <h2>Envie d'animer souvent des parties ?</h2>
+      <p>Avec un compte gratuit, dès 16 ans, tu prépares tes propres quiz, tu écris tes questions et tu retrouves les résultats. Pour jouer ou pour créer une partie rapide avec tes amis, personne n'a besoin de compte.</p>
       <p><a class="button button--quiet" href="{% url 'accounts:register' %}">Créer un compte</a></p>
     </div>{% endif %}
   </div>

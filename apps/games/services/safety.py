@@ -14,7 +14,7 @@ from apps.core.models import SiteSettings
 from apps.core.selectors import get_site_settings
 from apps.games.models import Game, GameReport, Player
 from apps.games.services.hosting import end_game
-from apps.games.services.limits import running_games
+from apps.games.services.limits import running_games, running_guest_games
 from apps.questions.models import Question
 from apps.quizzes.models import Quiz
 
@@ -53,7 +53,15 @@ def set_member_games(*, are_open: bool, by: User) -> int:
     if not by.is_owner:
         raise BusinessError("Seul le propriétaire du site change ce réglage.")
     SiteSettings.objects.filter(pk=get_site_settings().pk).update(member_games_are_open=are_open)
-    return 0 if are_open else _end(running_games().filter(is_by_member=True))
+    return 0 if are_open else _end(running_games().filter(is_by_member=True, teacher__isnull=False))
+
+
+def set_guest_games(*, are_open: bool, by: User) -> int:
+    """The same switch for the games created without an account."""
+    if not by.is_owner:
+        raise BusinessError("Seul le propriétaire du site change ce réglage.")
+    SiteSettings.objects.filter(pk=get_site_settings().pk).update(guest_games_are_open=are_open)
+    return 0 if are_open else _end(running_guest_games())
 
 
 @transaction.atomic

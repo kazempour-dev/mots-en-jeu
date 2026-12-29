@@ -2,6 +2,7 @@
 {% load static %}
 {% block scripts %}<script type="module" src="{% static 'js/live/host.js' %}"></script>{% endblock %}
 {% block body_class %}live--host{% endblock %}
+{% block game_data %} data-socket="/ws/{% if game.is_by_guest %}partie{% else %}pilotage{% endif %}/{{ game.public_id }}/"{% endblock %}
 {% block sky %}<canvas class="sky" id="sky" aria-hidden="true" data-words="mots" hidden></canvas>{% endblock %}
 {% block header %}
 <p class="live-header__name"><strong>{{ game.title }}</strong> <span id="header-pin">· PIN {{ pin }}</span></p>
@@ -18,7 +19,7 @@
     </div>
   </details>
   <button class="button button--quiet" type="button" id="end">Terminer la partie</button>
-  {% if not game.is_test %}<a href="{% url 'games:list' %}">Quitter l'écran</a>{% endif %}
+  {% if game.is_by_guest %}<a href="{% url 'core:home' %}">Quitter l'écran</a>{% elif not game.is_test %}<a href="{% url 'games:list' %}">Quitter l'écran</a>{% endif %}
 </div>
 {% endblock %}
 {% block screens %}
@@ -27,7 +28,7 @@
 
 <div class="host-media" id="media" hidden>
   <div id="image"></div>
-  <audio id="audio" controls hidden>Votre navigateur ne lit pas l'audio.</audio>
+  <audio id="audio" controls hidden>Ce navigateur ne lit pas l'audio.</audio>
 </div>
 
 <section data-screen="LOBBY" hidden>
@@ -38,7 +39,7 @@
       {% include "games/_mode.html" %}
     </div>
     <div class="lobby__code">
-      <img class="lobby__qr" src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="260" height="260">
+      <img class="lobby__qr" src="{{ qr_address }}" alt="Code QR pour rejoindre la partie" width="260" height="260">
       <div class="lobby__tools">
         <button class="button button--quiet" type="button" id="enlarge">Agrandir</button>
         <button class="button button--quiet" type="button" id="copy-link" data-link="{{ join_link }}">Copier le lien</button>
@@ -55,7 +56,8 @@
     <button class="button button--large" type="button" data-command="game.start" disabled>Commencer</button>
     {% if game.auto_seconds %}<p>Ensuite, les questions s'enchaînent toutes seules.</p>{% endif %}
   </div>
-  <p id="sound-hint" hidden>Cliquez sur la page pour lancer la musique.</p>
+  <p id="sound-hint" hidden>Un clic sur la page lance la musique.</p>
+  {% if game.is_by_guest %}<p>Pour jouer aussi, entre le code sur un autre appareil ou dans un autre onglet.</p>{% endif %}
   <p id="lobby-empty">En attente des joueurs…</p>
   <ul class="players" id="players" aria-label="Joueurs"></ul>
 </section>
@@ -124,26 +126,27 @@
   <ul class="awards" id="awards" aria-label="Prix"></ul>
   {% include "games/_goal.html" %}
   {% if game.is_test %}<p>Fin de l'essai. Après une vraie partie, le rapport s'ouvre ici.</p>
+  {% elif game.is_by_guest %}<p class="toolbar"><a class="button" href="{% url 'games:guest_new' %}">Créer une autre partie</a> <a href="{% url 'core:home' %}">Retour à l'accueil</a></p>
   {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">{% if user.is_teacher %}Voir le rapport</a> <a class="button button--quiet" href="{% url 'games:certificate' game.public_id %}">Imprimer un certificat</a>{% else %}Voir les résultats</a>{% endif %} <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
 </section>
 
-<section data-screen="ASSESSMENT_OVER" hidden>
+{% if not game.is_by_guest %}<section data-screen="ASSESSMENT_OVER" hidden>
   <h1 tabindex="-1">Évaluation terminée</h1>
   <p>Chaque élève lit maintenant son résultat et les corrections sur son téléphone.</p>
   <p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>
-</section>
+</section>{% endif %}
 
 <section data-screen="closed" hidden>
   <h1 tabindex="-1">Cet écran n'est plus connecté</h1>
-  <p>Votre session a peut-être expiré.</p>
-  <p><a class="button" href="{% url 'games:host' game.public_id %}">Recharger</a></p>
+  <p>{% if game.is_by_guest %}La partie n'existe peut-être plus.{% else %}Votre session a peut-être expiré.{% endif %}</p>
+  <p><a class="button" href="{% if game.is_by_guest %}{% url 'games:guest_host' game.public_id %}{% else %}{% url 'games:host' game.public_id %}{% endif %}">Recharger</a></p>
 </section>
 
 <div class="flying" id="flying" aria-hidden="true">
   {% for reaction in reactions %}{% with "img/reactions/"|add:reaction|add:".svg" as path %}<template data-reaction="{{ reaction }}"><img src="{% static path %}" alt=""></template>{% endwith %}{% endfor %}
 </div>
 <dialog class="qr-dialog" id="qr-dialog" aria-label="Code QR de la partie">
-  <img src="{% url 'games:qr_code' game.public_id %}" alt="Code QR pour rejoindre la partie" width="600" height="600">
+  <img src="{{ qr_address }}" alt="Code QR pour rejoindre la partie" width="600" height="600">
   <p>Va sur <strong>{{ join_address }}</strong> et entre le code <strong class="qr-dialog__pin">{{ pin }}</strong></p>
   <form method="dialog"><button class="button">Fermer</button></form>
 </dialog>

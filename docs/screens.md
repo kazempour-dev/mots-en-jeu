@@ -48,6 +48,8 @@ Right and wrong are always shown with an icon and a word, never by colour alone.
 | Entraînement: Pour toi | `Reprendre`, topics to review with the reason, `Un mélange pour toi` | Hidden when nothing is kept |
 | Bilan: `Garder mes progrès sur cet appareil ?` | `Oui`, `Non`, asked once | Never shown when the storage is blocked |
 | Signaler cette partie | Reason and comment, in its own tab | Already reported, sent |
+| Créer une partie, without an account | Levels, topics, number of questions, mode, automatic | Own game still running, too many games, site busy, stopped by the owner |
+| Big screen of a game without an account | The screen of teachers, without report, certificate or lists | Other browser: back to « Créer une partie » |
 
 ## Teacher, big screen
 
@@ -74,7 +76,7 @@ Removing a player and ending the game ask for confirmation. Volume and mute are 
 | Je suis enseignant | Name of the school | Accepted at once, waiting, refused less than 7 days ago |
 | Créer ma première partie | Four steps with pictures | |
 | Résultats d'une partie, for a member | Rates by topic and question, no name, no text, review quiz | Too little data, nothing played |
-| Surveillance des parties, for administrators | Reports of players, running games, switch of the games of members | Nothing to read, games of members stopped |
+| Surveillance des parties, for administrators | Reports of players, running games, one switch for the games of members and one for games without an account | Nothing to read, games of members or visitors stopped |
 | Aide | 9 sections with pictures of the site, frequent problems | |
 | Guide à imprimer | One A4 page: before, during and after the lesson, problems | Without the header and footer on paper |
 | Profil (1) | Name, password, two-step login, devices that need no code | |

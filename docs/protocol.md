@@ -15,6 +15,7 @@ Built in Phase 3, completed in Phase 5. Joining uses HTTP, because only an HTTP 
 |---|---|---|
 | `/ws/jeu/<game_id>/` | Student | `player_session` cookie for this game |
 | `/ws/pilotage/<game_id>/` | Teacher and big screen | Teacher session and game ownership |
+| `/ws/partie/<game_id>/` | Big screen of a game without an account | Session of the browser that created this game. Same messages as above |
 
 `game_id` is a random public identifier, not the PIN. The server checks the origin before accepting.
 

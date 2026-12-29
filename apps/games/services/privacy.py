@@ -22,6 +22,17 @@ def forget_closed_reports(*, now: datetime) -> None:
     GameReport.objects.filter(closed_at__lt=now - REPORT_RETENTION).delete()
 
 
+def erase_guest_games(*, now: datetime) -> int:
+    """Nobody can open the results of these games, so nothing stays."""
+    reported = GameReport.objects.filter(closed_at=None).values("game")
+    old = Game.objects.filter(
+        teacher=None, state=State.FINISHED, finished_at__lt=now - MEMBER_RETENTION
+    )
+    game_ids = list(old.exclude(pk__in=reported).values_list("pk", flat=True))
+    Game.objects.filter(pk__in=game_ids).delete()
+    return len(game_ids)
+
+
 def anonymise_old_games(*, now: datetime) -> int:
     """Return how many games were changed. Scores and success rates are kept."""
     limit = now - timedelta(days=get_site_settings().nickname_retention_days)

@@ -70,8 +70,13 @@ PUBLIC_PAGES = {
     ),
     "games:join": PublicPage(
         "Entre dans la partie",
-        "Ton enseignant t'invite à un quiz de français en direct. "
+        "On t'invite à un quiz de français en direct. "
         "Écris un prénom ou un pseudonyme, puis joue sur ton téléphone.",
+    ),
+    "games:guest_new": PublicPage(
+        "Créer une partie sans compte",
+        "Choisis un niveau, partage le code et joue avec tes amis à un quiz de français en "
+        "direct. Sans compte.",
     ),
     "core:community_rules": PublicPage(
         "Règles de la communauté",
