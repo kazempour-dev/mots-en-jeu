@@ -5,7 +5,15 @@ from django.contrib.postgres.aggregates import StringAgg
 from django.db.models import Count, Q, QuerySet
 
 from apps.accounts.models import User
-from apps.questions.domain.cards import Group, TopicCard, find_card, sorting_key
+from apps.questions.domain.cards import (
+    FIRST_LEVELS,
+    LEVEL_CARDS,
+    Group,
+    LevelCard,
+    TopicCard,
+    find_card,
+    sorting_key,
+)
 from apps.questions.domain.drafts import clean_sentence
 from apps.questions.domain.drawing import Candidate
 from apps.questions.models import (
@@ -94,6 +102,12 @@ def practice_questions() -> QuerySet[Question]:
     return playable_questions().filter(collection=Collection.OFFICIAL)
 
 
+def offered_levels() -> list[LevelCard]:
+    """The levels a visitor may choose. A new one waits for its questions."""
+    ready = set(practice_questions().order_by().values_list("level", flat=True).distinct())
+    return [card for card in LEVEL_CARDS if card.level in FIRST_LEVELS or card.level in ready]
+
+
 @dataclass(frozen=True)
 class TopicTile:
     """One topic among the cards, with what the site can ask about it."""
@@ -147,7 +161,7 @@ def list_candidates(levels: Sequence[str], topic_ids: Sequence[int]) -> list[Can
         questions = questions.filter(level__in=levels)
     if topic_ids:
         questions = questions.filter(topic__in=topic_ids)
-    rows = questions.order_by("pk").values_list("pk", "level", "topic_id", "type")
+    rows = questions.order_by("pk").values_list("pk", "level", "topic_id", "type", "image_id")
     return [Candidate(*row) for row in rows]
 
 

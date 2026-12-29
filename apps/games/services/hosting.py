@@ -228,7 +228,9 @@ def _choose_questions(
     questions: list[Question], count: int, *, is_shuffled: bool
 ) -> list[Question]:
     kinds = [question.type for question in questions]
-    candidates = [Candidate(one.pk, one.level, one.topic_id, one.type) for one in questions]
+    candidates = [
+        Candidate(one.pk, one.level, one.topic_id, one.type, one.image_id) for one in questions
+    ]
     places = choose_places(candidates, count, _random.shuffle)
     if is_shuffled:
         _random.shuffle(places)

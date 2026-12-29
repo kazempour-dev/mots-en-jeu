@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Un quiz de français en direct pour la classe, du niveau A1 au niveau B1. L'enseignant affiche les questions au grand écran. Les élèves répondent sur leur téléphone avec un code, sans compte.
+Un quiz de français en direct pour la classe, du niveau A1 au niveau C1. L'enseignant affiche les questions au grand écran. Les élèves répondent sur leur téléphone avec un code, sans compte.
 
 ![Le salon de l'enseignant, avec le code et les joueurs](static/img/aide/salon.webp)
 

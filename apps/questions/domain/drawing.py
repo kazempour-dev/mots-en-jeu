@@ -15,12 +15,14 @@ class Candidate:
     level: str
     topic: int
     kind: str
+    image: int | None = None
 
 
 def balanced_mix(candidates: Sequence[Candidate], count: int, shuffle: Shuffle) -> list[int]:
     """Draw questions so that levels, topics and types are as even as the bank allows.
 
-    Every topic gives one question in turn, and each time the type that was used least.
+    Every topic gives one question in turn, and each time the type that was used least. The same
+    picture comes back only when nothing else is left in the topic.
     The easiest level comes first.
     """
     by_level: dict[str, dict[int, list[Candidate]]] = defaultdict(lambda: defaultdict(list))
@@ -35,6 +37,7 @@ def balanced_mix(candidates: Sequence[Candidate], count: int, shuffle: Shuffle) 
         levels.append(groups)
     chosen: list[Candidate] = []
     kinds: Counter[str] = Counter()
+    images: set[int] = set()
     turn = [0] * len(levels)
     # One question for each level in turn, then the next topic of that level.
     while len(chosen) < count and any(levels):
@@ -43,10 +46,12 @@ def balanced_mix(candidates: Sequence[Candidate], count: int, shuffle: Shuffle) 
                 continue
             place = turn[number] % len(groups)
             group = groups[place]
-            best = min(group, key=lambda candidate: kinds[candidate.kind])
+            best = min(group, key=lambda one: (one.image in images, kinds[one.kind]))
             group.remove(best)
             chosen.append(best)
             kinds[best.kind] += 1
+            if best.image:
+                images.add(best.image)
             if group:
                 turn[number] = place + 1
             else:

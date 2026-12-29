@@ -1,0 +1,296 @@
+# Public lessons of level B2, written for this site. Never copy an official question here.
+
+[[lesson]]
+topic = "Cause et conséquence"
+slug = "cause-et-consequence"
+title = "Cause et conséquence : si bien que, faute de, à force de"
+description = "Aller plus loin que « parce que » et « donc » : choisir une cause ou une conséquence précise au niveau B2, avec exemples et mini-exercice."
+intro = [
+  "Tu connais déjà « parce que » et « donc ». Au niveau B2, le mot choisi dit aussi **ce que tu penses** de la cause : elle est positive (**grâce à**), négative (**à cause de**), répétée (**à force de**) ou absente (**faute de**).",
+  "Regarde ce qui suit le mot. Un nom vient après « en raison de », « faute de », « à la suite de ». Une phrase avec un verbe vient après « étant donné que », « puisque », « sous prétexte que ».",
+  "Pour la conséquence, l'intensité compte : « Il pleuvait **tellement que** la rue était inondée », « Le bruit était **si** fort **qu'**on ne s'entendait plus ».",
+]
+table = { caption = "Une cause, plusieurs couleurs", head = ["Mot", "Il ajoute l'idée…", "Il est suivi de"], rows = [["grâce à", "d'un effet positif", "un nom"], ["faute de", "d'un manque", "un nom ou un infinitif"], ["à force de", "d'une répétition", "un nom ou un infinitif"], ["puisque", "d'une raison déjà connue", "une phrase"], ["sous prétexte que", "d'une raison peut-être fausse", "une phrase"]] }
+examples = [
+  ["**Faute de** neige, la course de ski a été déplacée.", "La neige manquait : c'est la cause."],
+  ["**À force de** répéter, elle a perdu son accent.", "Une action faite de nombreuses fois."],
+  ["Le quai était en travaux, **si bien que** nous avons pris un autre chemin.", "Le résultat est un fait réel, donc à l'indicatif."],
+  ["Il est parti tôt **sous prétexte qu'**il avait un rendez-vous.", "Celui qui parle n'y croit pas vraiment."],
+]
+mistake = { wrong = "À cause de tes conseils, j'ai réussi.", right = "Grâce à tes conseils, j'ai réussi.", why = "« À cause de » annonce un résultat négatif. Pour un résultat heureux, on dit « grâce à »." }
+exercise = [
+  { sentence = "___ de moyens, l'association a dû fermer son atelier.", choices = ["Faute", "Grâce", "Force"], answer = "Faute", why = "L'argent manquait : faute de moyens." },
+  { sentence = "Tu peux conduire, ___ tu as ton permis.", choices = ["si bien que", "puisque", "à cause de"], answer = "puisque", why = "La raison est déjà connue des deux personnes." },
+  { sentence = "La salle était si petite ___ plusieurs personnes sont restées debout.", choices = ["comme", "car", "que"], answer = "que", why = "« Si » + adjectif + « que » introduit la conséquence." },
+]
+related = ["connecteurs", "opposition-et-concession", "nominalisation"]
+
+[[lesson]]
+topic = "Concordance des temps"
+slug = "concordance-des-temps"
+title = "La concordance des temps : bien placer les actions dans le passé"
+description = "Avant, pendant ou après ? Choisir entre imparfait, plus-que-parfait et conditionnel après un verbe au passé, avec une leçon B2 et un exercice."
+intro = [
+  "Quand le premier verbe est au passé, le deuxième verbe s'accorde avec ce moment. On ne regarde plus depuis aujourd'hui, mais **depuis ce jour-là**.",
+  "Pose une seule question : par rapport au premier verbe, l'autre action est-elle **avant**, **en même temps** ou **après** ? Avant : plus-que-parfait. En même temps : imparfait. Après : conditionnel présent.",
+  "Une vérité qui reste valable peut garder le présent : « Le guide nous a rappelé que la Suisse **compte** vingt-six cantons. »",
+]
+table = { caption = "Après « je savais que… »", head = ["L'autre action est…", "Temps", "Exemple"], rows = [["avant", "plus-que-parfait", "il avait déménagé"], ["en même temps", "imparfait", "il cherchait un studio"], ["après", "conditionnel présent", "il trouverait vite"], ["finie avant un moment futur", "conditionnel passé", "il aurait tout rangé avant lundi"]] }
+examples = [
+  ["Je croyais que le guichet **fermait** à dix-huit heures.", "Deux faits au même moment du passé."],
+  ["Elle s'est aperçue qu'elle **avait oublié** son badge.", "L'oubli vient avant la découverte."],
+  ["On nous avait promis que les travaux **finiraient** en mai.", "Le futur, vu depuis le passé."],
+]
+mistake = { wrong = "Je pensais que tu viendras.", right = "Je pensais que tu viendrais.", why = "Après « je pensais », le futur devient un conditionnel." }
+exercise = [
+  { sentence = "Nous ignorions que le musée ___ gratuit ce jour-là.", choices = ["est", "était", "serait été"], answer = "était", why = "Les deux faits se passent en même temps : imparfait." },
+  { sentence = "Il a vu que quelqu'un ___ la fenêtre avant son arrivée.", choices = ["avait ouvert", "ouvrirait", "ouvre"], answer = "avait ouvert", why = "L'action est antérieure : plus-que-parfait." },
+  { sentence = "La météo annonçait qu'il ___ toute la semaine suivante.", choices = ["neigera", "neige", "neigerait"], answer = "neigerait", why = "Un futur vu depuis le passé : conditionnel présent." },
+]
+related = ["discours-rapporte", "plus-que-parfait", "conditionnel-passe"]
+
+[[lesson]]
+topic = "Conditionnel passé"
+slug = "conditionnel-passe"
+title = "Le conditionnel passé : regrets, reproches et occasions manquées"
+description = "J'aurais voulu, tu aurais dû : imaginer un autre passé, exprimer un regret ou un reproche en français B2, avec exemples et mini-exercice."
+intro = [
+  "Le passé ne change plus, mais on peut **l'imaginer autrement**. C'est le travail du conditionnel passé : « Avec une carte, nous **aurions trouvé** la rue. »",
+  "Pour le former, mets **avoir** ou **être** au conditionnel présent, puis ajoute le participe passé : j'aurais pris, elle serait venue, ils se seraient trompés.",
+  "Avec « si », attention à l'ordre : **si + plus-que-parfait**, puis conditionnel passé. « Si j'avais su, je t'**aurais appelé**. »",
+]
+table = { caption = "À quoi sert-il ?", head = ["Idée", "Exemple"], rows = [["un regret", "J'aurais aimé apprendre le piano."], ["un reproche", "Tu aurais pu me prévenir !"], ["un passé imaginé", "Sans toi, je serais tombé."], ["une nouvelle pas confirmée", "Le conducteur se serait endormi."]] }
+examples = [
+  ["Vous **auriez dû** garder le ticket.", "Un reproche, ou un conseil qui arrive trop tard."],
+  ["Si le réveil avait sonné, elle **serait arrivée** à temps.", "Le réveil n'a pas sonné : c'est un passé imaginé."],
+  ["Deux personnes **auraient été** blessées.", "Dans la presse : l'information reste à vérifier."],
+  ["J'**aurais préféré** un appartement plus calme.", "Un souhait qui ne s'est pas réalisé."],
+]
+mistake = { wrong = "Si j'aurais su, je serais resté.", right = "Si j'avais su, je serais resté.", why = "Le conditionnel ne se met pas après ce « si ». On utilise le plus-que-parfait." }
+exercise = [
+  { sentence = "Avec un peu de chance, nous ___ le dernier train.", choices = ["aurions eu", "avions eu", "aurons"], answer = "aurions eu", why = "Un passé imaginé : conditionnel passé." },
+  { sentence = "Tu ___ me le dire plus tôt, maintenant c'est trop tard !", choices = ["devras", "aurais dû", "dois"], answer = "aurais dû", why = "Un reproche sur le passé." },
+  { sentence = "S'ils ___ la notice, ils auraient monté l'armoire correctement.", choices = ["auraient lu", "liraient", "avaient lu"], answer = "avaient lu", why = "Après « si », on met le plus-que-parfait." },
+]
+related = ["conditionnel", "hypothese-avec-si", "concordance-des-temps"]
+
+[[lesson]]
+topic = "Démarches et société"
+slug = "demarches-et-societe"
+title = "Démarches et courriers : le vocabulaire de l'administration"
+description = "Formulaire, justificatif, délai, recours : comprendre une lettre officielle et y répondre au niveau B2, avec exemples et mini-exercice corrigé."
+intro = [
+  "Une lettre officielle paraît froide, mais elle suit toujours le même chemin : **qui écrit**, **pourquoi**, **ce que tu dois faire** et **jusqu'à quand**. Cherche d'abord la date limite, c'est le **délai**.",
+  "Certains mots reviennent partout. Un **justificatif** prouve ce que tu dis, par exemple un contrat. Une **attestation** est un papier signé qui confirme un fait. Un **émolument** est la somme demandée pour un service officiel.",
+  "Tu n'es pas d'accord avec une décision ? La lettre indique souvent les **voies de recours** : à qui écrire, et dans quel délai.",
+]
+table = { caption = "Des verbes qui vont ensemble", head = ["Verbe", "Avec…"], rows = [["remplir, signer", "un formulaire"], ["fournir, joindre", "un justificatif"], ["déposer, retirer", "une demande"], ["respecter, prolonger", "un délai"], ["faire", "recours, une réclamation"]] }
+examples = [
+  ["Veuillez **joindre** une copie de votre bail.", "Ajouter un document à une lettre ou à un message."],
+  ["Votre dossier est **incomplet**.", "Il manque au moins un document."],
+  ["La demande doit parvenir au service **d'ici au** 30 avril.", "Le 30 avril est le dernier jour."],
+  ["Sauf **avis contraire** de votre part, le contrat sera renouvelé.", "Si tu ne dis rien, il continue."],
+]
+mistake = { wrong = "Je vous envoie ci-joint une demande pour remplir le formulaire.", right = "Vous trouverez ci-joint le formulaire rempli.", why = "« Ci-joint » annonce le document qui est dans l'enveloppe ou dans le message." }
+exercise = [
+  { sentence = "Pour prouver ton adresse, il faut un ___ de domicile.", choices = ["recours", "justificatif", "émolument"], answer = "justificatif", why = "Un justificatif prouve une information." },
+  { sentence = "Le ___ est dépassé : la demande arrive deux jours trop tard.", choices = ["dossier", "guichet", "délai"], answer = "délai", why = "Le délai est le temps que l'on a pour faire une démarche." },
+  { sentence = "Elle conteste cette décision et va faire ___.", choices = ["recours", "attestation", "signature"], answer = "recours", why = "Faire recours : demander que la décision soit revue." },
+]
+related = ["travail", "medias", "nominalisation"]
+
+[[lesson]]
+topic = "Expressions imagées"
+slug = "expressions-imagees"
+title = "Dix expressions imagées pour comprendre les conversations"
+description = "Avoir le bras long, poser un lapin, tomber des nues : le vrai sens des expressions françaises de niveau B2, avec exemples et exercice."
+intro = [
+  "« Il m'a posé un lapin. » Personne n'a apporté d'animal : l'ami n'est simplement **pas venu au rendez-vous**. Une expression imagée ne se traduit pas mot à mot.",
+  "Pour deviner, écoute la situation. Quelqu'un est-il surpris, fâché, fatigué ? Le ton et la suite de la phrase aident plus que les mots de l'image.",
+  "Ces expressions sont fréquentes entre collègues et entre amis. Dans une lettre officielle, choisis plutôt le mot simple.",
+]
+table = { caption = "L'image et le sens", head = ["On dit", "On veut dire"], rows = [["avoir un coup de barre", "être soudain très fatigué"], ["donner un coup de main", "aider"], ["mettre les pieds dans le plat", "parler sans précaution d'un sujet gênant"], ["tomber des nues", "être très surpris"], ["avoir le bras long", "avoir de l'influence"]] }
+examples = [
+  ["Tu me **donnes un coup de main** pour le déménagement ?", "Une demande d'aide, simple et amicale."],
+  ["Quand il a lu la facture, il **est tombé des nues**.", "Il ne s'attendait pas du tout à ce prix."],
+  ["Elle **n'y va pas par quatre chemins**.", "Elle dit les choses directement."],
+]
+mistake = { wrong = "Je suis tombé dans les nuages quand j'ai appris la nouvelle.", right = "Je suis tombé des nues quand j'ai appris la nouvelle.", why = "Une expression est figée : on ne change pas ses mots. « Être dans les nuages » veut dire « être distrait »." }
+exercise = [
+  { sentence = "J'ai attendu une heure au café : il m'a posé un ___.", choices = ["chat", "lapin", "canard"], answer = "lapin", why = "Poser un lapin : ne pas venir à un rendez-vous." },
+  { sentence = "Demande-lui, son oncle a le bras ___.", choices = ["long", "lourd", "large"], answer = "long", why = "Avoir le bras long : avoir de l'influence." },
+  { sentence = "Après le repas de midi, j'ai toujours un coup de ___.", choices = ["fil", "main", "barre"], answer = "barre", why = "Avoir un coup de barre : être soudain très fatigué." },
+]
+related = ["medias", "verbes-et-prepositions", "travail"]
+
+[[lesson]]
+topic = "Gérondif et participe présent"
+slug = "gerondif-et-participe-present"
+title = "En travaillant ou travaillant ? Gérondif et participe présent"
+description = "Dire deux actions en même temps, une manière ou une cause avec la forme en -ant : leçon de français B2 avec exemples et mini-exercice."
+intro = [
+  "Les deux formes finissent par **-ant**. Le **gérondif** a le petit mot « en » : « Elle apprend **en écoutant** la radio. » Le **participe présent** n'en a pas : « Les personnes **habitant** ici ont une clé. »",
+  "Le gérondif parle toujours du **sujet** de la phrase. Il répond à « comment ? », « quand ? » ou « à quelle condition ? ».",
+  "Le participe présent appartient surtout à l'écrit. Il remplace « qui » ou « parce que », et il ne s'accorde jamais.",
+]
+table = { caption = "Trois formes à retenir par cœur", head = ["Verbe", "Forme en -ant"], rows = [["être", "étant"], ["avoir", "ayant"], ["savoir", "sachant"]] }
+examples = [
+  ["Il s'est coupé **en ouvrant** une boîte.", "Les deux actions se passent au même moment."],
+  ["**En partant** plus tôt, tu éviterais les bouchons.", "Une condition : si tu partais plus tôt."],
+  ["Nous cherchons une personne **parlant** portugais.", "Dans une annonce : une personne qui parle portugais."],
+  ["**Ne sachant pas** quoi répondre, il a souri.", "Une cause : parce qu'il ne savait pas."],
+]
+mistake = { wrong = "En sortant du bus, mon téléphone est tombé.", right = "En sortant du bus, j'ai fait tomber mon téléphone.", why = "Le gérondif et le verbe principal ont le même sujet. Ici, c'est la personne qui sort, pas le téléphone." }
+exercise = [
+  { sentence = "On progresse vite ___ avec ses voisins.", choices = ["parlant", "en parlant", "en parlé"], answer = "en parlant", why = "Comment progresse-t-on ? La manière demande le gérondif." },
+  { sentence = "Les clients ___ une carte de fidélité paient moins.", choices = ["ayant", "en ayant", "ayants"], answer = "ayant", why = "« Ayant » remplace « qui ont » et ne s'accorde pas." },
+  { sentence = "___ la réponse, elle a levé la main.", choices = ["Sachée", "Savant", "Sachant"], answer = "Sachant", why = "Le participe présent de « savoir » est « sachant »." },
+]
+related = ["cause-et-consequence", "pronoms-relatifs", "nominalisation"]
+
+[[lesson]]
+topic = "Médias"
+slug = "medias"
+title = "Les médias : lire, écouter et vérifier une information"
+description = "Gros titre, source, rumeur, abonné : le vocabulaire de la presse et des réseaux au niveau B2, avec exemples et mini-exercice corrigé."
+intro = [
+  "Une information a une **source** : une personne, un document, une agence. Sans source, ce n'est peut-être qu'une **rumeur**. Le premier réflexe est donc de **recouper**, c'est-à-dire de comparer plusieurs sources.",
+  "Un journal imprimé **paraît**, une émission **est diffusée**, un article en ligne **est mis à jour**. Chaque média a son verbe.",
+  "Distingue le **fait** de l'**opinion**. Un reportage raconte ce qui s'est passé. Un **éditorial** donne l'avis de la rédaction.",
+]
+table = { caption = "Qui fait quoi ?", head = ["Métier ou rôle", "Activité"], rows = [["le rédacteur en chef", "décide de ce que le journal publie"], ["l'envoyée spéciale", "raconte depuis le lieu de l'événement"], ["la présentatrice", "annonce les nouvelles à l'antenne"], ["l'abonné", "paie pour recevoir le journal"]] }
+examples = [
+  ["La nouvelle a fait **la une** de tous les quotidiens.", "La une est la première page d'un journal."],
+  ["Cette photo est **sortie de son contexte**.", "Elle est vraie, mais elle montre un autre moment."],
+  ["Le ministre a **démenti** l'information.", "Il a dit officiellement qu'elle était fausse."],
+]
+mistake = { wrong = "J'ai lu une bonne information dans les nouvelles à la télévision.", right = "J'ai entendu une bonne nouvelle au journal télévisé.", why = "On regarde ou on écoute le journal télévisé. Une « bonne nouvelle » est un fait qui rend heureux." }
+exercise = [
+  { sentence = "Ce magazine ___ tous les premiers jeudis du mois.", choices = ["démarre", "paraît", "recoupe"], answer = "paraît", why = "Un journal ou un magazine paraît." },
+  { sentence = "Avant de partager un message, vérifie sa ___.", choices = ["source", "une", "chaîne"], answer = "source", why = "La source dit d'où vient l'information." },
+  { sentence = "L'entreprise a ___ la rumeur dans un communiqué.", choices = ["abonné", "paru", "démenti"], answer = "démenti", why = "Démentir : déclarer qu'une information est fausse." },
+]
+related = ["conditionnel-passe", "nominalisation", "voix-passive"]
+
+[[lesson]]
+topic = "Nominalisation"
+slug = "nominalisation"
+title = "La nominalisation : passer du verbe au nom"
+description = "Fermer, la fermeture ; arriver, l'arrivée : transformer un verbe en nom pour écrire un titre ou un résumé en français B2, avec exercice."
+intro = [
+  "Compare : « On a fermé la piscine » et « **La fermeture** de la piscine ». La deuxième forme est un nom. Elle est courte, on la trouve dans les titres, les rapports et les notes.",
+  "La fin du nom aide à trouver son genre. **-tion**, **-ure** et **-ée** donnent souvent un nom féminin ; **-ment** et **-age** donnent un nom masculin.",
+  "Parfois, le nom est plus court que le verbe : partir → **le départ**, choisir → **le choix**, oublier → **l'oubli**. Ces noms-là s'apprennent un par un.",
+]
+table = { caption = "Des fins fréquentes", head = ["Fin", "Genre", "Exemples"], rows = [["-tion, -sion", "féminin", "la réparation, la décision"], ["-ment", "masculin", "le paiement, le changement"], ["-age", "masculin", "le nettoyage, le stage"], ["-ure", "féminin", "la signature, la fermeture"]] }
+examples = [
+  ["**L'augmentation** des loyers inquiète les locataires.", "Les loyers augmentent : le verbe devient le sujet."],
+  ["Après **la lecture** du contrat, elle a signé.", "Plus court que « après avoir lu le contrat »."],
+  ["Merci de confirmer votre **présence**.", "L'adjectif « présent » donne aussi un nom."],
+]
+mistake = { wrong = "Le fermage du magasin est à dix-neuf heures.", right = "La fermeture du magasin est à dix-neuf heures.", why = "On ne peut pas choisir la fin au hasard : « le fermage » existe, mais c'est le loyer d'une ferme." }
+exercise = [
+  { sentence = "Le train part à midi. → Le ___ du train est à midi.", choices = ["partage", "départ", "partement"], answer = "départ", why = "Partir → le départ." },
+  { sentence = "On a signé l'accord. → La ___ de l'accord a eu lieu hier.", choices = ["signature", "signation", "signage"], answer = "signature", why = "Signer → la signature." },
+  { sentence = "Il faut nettoyer la cour. → Le ___ de la cour est prévu mardi.", choices = ["nettoyement", "nettoyure", "nettoyage"], answer = "nettoyage", why = "Nettoyer → le nettoyage." },
+]
+related = ["medias", "demarches-et-societe", "voix-passive"]
+
+[[lesson]]
+topic = "Opposition et concession"
+slug = "opposition-et-concession"
+title = "Bien que, alors que, avoir beau : nuancer son avis"
+description = "Opposer deux faits ou reconnaître une objection en français B2 : bien que, même si, tandis que, avoir beau, avec un mini-exercice corrigé."
+intro = [
+  "**Opposer**, c'est comparer deux faits différents : « Lui parle beaucoup, **alors que** sa sœur se tait. » **Concéder**, c'est accepter une objection sans changer d'avis : « **Même si** c'est cher, je le prends. »",
+  "Le verbe dépend du mot. « Même si » et « alors que » demandent l'**indicatif**. « Bien que » et « quoique » demandent le **subjonctif**.",
+  "Très courant à l'oral : **avoir beau** + infinitif. « J'**ai beau** chercher, je ne trouve rien » : je cherche beaucoup, mais sans résultat.",
+]
+table = { caption = "Quelle construction ?", head = ["Mot", "Suite", "Exemple"], rows = [["même si", "indicatif", "même s'il est tard"], ["bien que", "subjonctif", "bien qu'il soit tard"], ["malgré", "nom", "malgré l'heure"], ["avoir beau", "infinitif", "il a beau être tard"]] }
+examples = [
+  ["**Bien qu'**elle ait peu dormi, elle est de bonne humeur.", "On attendrait le contraire : c'est une concession."],
+  ["Il travaille la nuit, **tandis que** sa femme travaille le jour.", "Deux faits comparés, sans surprise."],
+  ["Le quartier est bruyant, **il n'en reste pas moins** agréable.", "Une objection acceptée, puis l'avis final."],
+]
+mistake = { wrong = "Même s'il soit fatigué, il continue.", right = "Même s'il est fatigué, il continue.", why = "« Même si » est suivi de l'indicatif. C'est « bien que » qui demande le subjonctif." }
+exercise = [
+  { sentence = "Elle a ___ expliquer la règle, personne ne l'écoute.", choices = ["bien", "beau", "bon"], answer = "beau", why = "Avoir beau + infinitif : faire un effort sans résultat." },
+  { sentence = "Bien que le vélo ___ vieux, il roule parfaitement.", choices = ["soit", "est", "sera"], answer = "soit", why = "« Bien que » est suivi du subjonctif." },
+  { sentence = "Je sors ___ la pluie.", choices = ["même si", "bien que", "malgré"], answer = "malgré", why = "Devant un nom, on met « malgré »." },
+]
+related = ["cause-et-consequence", "subjonctif-ou-indicatif", "connecteurs"]
+
+[[lesson]]
+topic = "Relatifs composés"
+slug = "relatifs-composes"
+title = "Lequel, auquel, duquel : les pronoms relatifs composés"
+description = "Le collègue avec lequel, la réunion à laquelle, ce à quoi : relier deux phrases avec une préposition en français B2, exemples et exercice."
+intro = [
+  "Quand le verbe a besoin d'une préposition, elle passe **devant** le pronom relatif : je compte **sur** cette aide → « l'aide **sur laquelle** je compte ».",
+  "Le pronom prend le genre et le nombre du nom : lequel, laquelle, lesquels, lesquelles. Avec **à** et **de**, il se colle : **auquel**, **auxquelles**, **duquel**, **desquels**. Mais on écrit « à laquelle » et « de laquelle ».",
+  "Pour une personne, « qui » est aussi possible : « la voisine **avec qui** je partage le jardin ». Pour une idée entière, on dit **ce à quoi**, **ce sur quoi**.",
+]
+table = { caption = "Avec la préposition « à »", head = ["", "singulier", "pluriel"], rows = [["masculin", "auquel", "auxquels"], ["féminin", "à laquelle", "auxquelles"]] }
+examples = [
+  ["Voici le dossier **auquel** il manque une page.", "Il manque une page à ce dossier."],
+  ["La chaise **sur laquelle** tu es assis est cassée.", "Tu es assis sur cette chaise."],
+  ["Le parc **près duquel** nous habitons est fermé le soir.", "« Près de » + lequel donne « près duquel »."],
+  ["**Ce à quoi** je pense, c'est l'avenir de mes enfants.", "Penser à quelque chose, sans nom avant."],
+]
+mistake = { wrong = "C'est une question que je n'ai pas pensé.", right = "C'est une question à laquelle je n'ai pas pensé.", why = "On pense « à » quelque chose. La préposition ne disparaît pas." }
+exercise = [
+  { sentence = "Le projet ___ nous participons commence lundi.", choices = ["auquel", "duquel", "lequel"], answer = "auquel", why = "Participer à un projet : à + lequel = auquel." },
+  { sentence = "Les outils avec ___ il travaille sont neufs.", choices = ["lesquelles", "lesquels", "lequel"], answer = "lesquels", why = "« Outils » est masculin pluriel." },
+  { sentence = "L'arrêt en face ___ se trouve la pharmacie est supprimé.", choices = ["auquel", "dont", "duquel"], answer = "duquel", why = "En face de + lequel = en face duquel." },
+]
+related = ["pronoms-relatifs", "verbes-et-prepositions", "gerondif-et-participe-present"]
+
+[[lesson]]
+topic = "Subjonctif ou indicatif"
+slug = "subjonctif-ou-indicatif"
+title = "Subjonctif ou indicatif ? Le bon mode selon le sens"
+description = "Je pense qu'il vient, je ne pense pas qu'il vienne : comprendre pourquoi le mode change en français B2, avec tableau et mini-exercice."
+intro = [
+  "L'**indicatif** présente un fait comme vrai ou probable. Le **subjonctif** le montre à travers un sentiment, un souhait ou un doute.",
+  "Le même verbe peut donc changer de mode. « Je crois qu'il **a** raison », mais « Je ne crois pas qu'il **ait** raison » : la négation ajoute un doute.",
+  "Ne te fie pas à l'impression : **espérer que** et **il est probable que** prennent l'indicatif, alors que **souhaiter que** et **il est possible que** prennent le subjonctif.",
+]
+table = { caption = "Des voisins qui ne se ressemblent pas", head = ["Indicatif", "Subjonctif"], rows = [["j'espère que", "je souhaite que"], ["il est probable que", "il est possible que"], ["je suis sûr que", "je doute que"], ["après que", "avant que"], ["pendant que", "jusqu'à ce que"]] }
+examples = [
+  ["J'espère que tu **vas** mieux.", "« Espérer » est suivi de l'indicatif."],
+  ["Je regrette que tu **sois** seul ce soir.", "Un sentiment : subjonctif."],
+  ["Je cherche un médecin qui **sache** le tigrinya.", "On ne sait pas s'il existe : subjonctif."],
+  ["J'ai trouvé un médecin qui **sait** le tigrinya.", "Il existe : indicatif."],
+]
+mistake = { wrong = "Après qu'il soit parti, nous avons mangé.", right = "Après qu'il est parti, nous avons mangé.", why = "« Après que » parle d'un fait déjà réel : indicatif. On entend souvent le subjonctif, mais la règle écrite demande l'indicatif." }
+exercise = [
+  { sentence = "Il est probable que le chantier ___ en retard.", choices = ["soit", "sera", "serait été"], answer = "sera", why = "« Il est probable que » est suivi de l'indicatif." },
+  { sentence = "Je doute que ce bus ___ jusqu'à la gare.", choices = ["aille", "va", "ira"], answer = "aille", why = "Un doute demande le subjonctif." },
+  { sentence = "Restez assis jusqu'à ce que le médecin ___.", choices = ["revient", "reviendra", "revienne"], answer = "revienne", why = "« Jusqu'à ce que » est suivi du subjonctif." },
+]
+related = ["subjonctif", "opposition-et-concession", "concordance-des-temps"]
+
+[[lesson]]
+topic = "Verbes et prépositions"
+slug = "verbes-et-prepositions"
+title = "À, de, sur ou rien ? Les verbes et leurs prépositions"
+description = "S'intéresser à, se souvenir de, compter sur : choisir la bonne préposition après un verbe en français B2, avec exemples et mini-exercice."
+intro = [
+  "Beaucoup de verbes ont une préposition fixe. Apprends-les **ensemble**, comme un seul mot : « s'intéresser **à** », « se méfier **de** », « compter **sur** ».",
+  "La préposition change parfois le sens. « Je **tiens** le sac » (dans la main), « je **tiens à** ce sac » (il est important pour moi), « il **tient de** son père » (il lui ressemble).",
+  "Elle décide aussi du pronom. Pour une chose, « à » donne **y** et « de » donne **en** : « J'**y** pense », « je m'**en** souviens ».",
+]
+table = { caption = "Quelques verbes à retenir", head = ["à", "de", "sur, avec, dans"], rows = [["renoncer à", "se plaindre de", "compter sur"], ["s'habituer à", "dépendre de", "insister sur"], ["s'attendre à", "se passer de", "se lancer dans"], ["veiller à", "s'apercevoir de", "se réconcilier avec"]] }
+examples = [
+  ["Elle **s'attendait à** une réponse plus rapide.", "S'attendre à : penser qu'une chose va arriver."],
+  ["Je ne peux pas **me passer de** café.", "Se passer de : vivre sans."],
+  ["Il a fini par **renoncer à** ce voyage.", "Renoncer à : abandonner un projet."],
+  ["Ces chaussures, j'**y** tiens.", "Tenir à + chose devient « y »."],
+]
+mistake = { wrong = "Je me souviens à mon premier jour ici.", right = "Je me souviens de mon premier jour ici.", why = "On se souvient « de » quelque chose, mais on se rappelle quelque chose, sans préposition." }
+exercise = [
+  { sentence = "Le prix dépend ___ la taille du colis.", choices = ["à", "de", "sur"], answer = "de", why = "Dépendre de quelque chose." },
+  { sentence = "On s'est vite habitués ___ bruit du tram.", choices = ["au", "du", "sur le"], answer = "au", why = "S'habituer à : à + le = au." },
+  { sentence = "Son ancien quartier ? Elle s'___ souvient très bien.", choices = ["y", "la", "en"], answer = "en", why = "Se souvenir de quelque chose : « en » remplace « de »." },
+]
+related = ["pronoms-complements", "relatifs-composes", "expressions-imagees"]

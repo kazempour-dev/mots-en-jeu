@@ -13,7 +13,7 @@ Conception et développement : Hossein Kazempour
 {hebergeur}
 
 ## Contenu
-Le site propose des exercices de français pour les niveaux A1, A2 et B1. \
+Le site propose des exercices de français du niveau A1 au niveau C1. \
 Il ne délivre aucun diplôme ni certificat. \
 Les auteurs et les licences sont indiqués sur la page « Sources et licences »."""
 

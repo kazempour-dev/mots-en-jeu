@@ -91,7 +91,7 @@ COLUMN_GROUPS = (
                 "texte (réponse écrite) ou ordre (mots à ranger).",
                 "qcm",
             ),
-            _help("niveau", "Le niveau de français : A1, A2 ou B1.", "A1"),
+            _help("niveau", "Le niveau de français : A1, A2, B1, B2 ou C1.", "A1"),
             _help("theme", "Le nom exact d'un thème du site. La liste est plus bas.", "Articles"),
             _help("enonce", "La question que les élèves lisent.", "Nous ___ en classe."),
             _help(

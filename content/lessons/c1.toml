@@ -1,0 +1,176 @@
+# Public lessons of level C1, written for this site. Never copy an official question here.
+
+[[lesson]]
+topic = "Nuances et registres"
+slug = "nuances-et-registres"
+title = "Nuances et registres : familier, courant ou soutenu ?"
+description = "Choisir le mot juste selon la personne et la situation : registres familier, courant et soutenu au niveau C1, avec exemples et mini-exercice."
+intro = [
+  "Au niveau C1, plusieurs mots sont corrects, mais un seul **convient à la situation**. On ne parle pas à un ami comme on écrit à un tribunal.",
+  "Le registre **familier** vit entre proches, le registre **courant** convient partout, le registre **soutenu** appartient surtout à l'écrit formel. Mélanger les trois dans un même texte surprend le lecteur.",
+  "Une nuance peut aussi être une question de **jugement**. « Prudent » et « craintif » décrivent parfois la même conduite : le premier mot approuve, le second critique.",
+]
+table = { caption = "La même idée, trois registres", head = ["Familier", "Courant", "Soutenu"], rows = [["bosser", "travailler", "œuvrer"], ["une bagnole", "une voiture", "un véhicule"], ["avoir la trouille", "avoir peur", "redouter"], ["laisser tomber", "abandonner", "renoncer à"]] }
+examples = [
+  ["Je **crains** que ce délai ne soit trop court.", "Une façon posée de dire « ça ne va pas aller »."],
+  ["Le projet est **ambitieux**, voire **irréaliste**.", "« Voire » passe du compliment à la critique."],
+  ["Le témoin **serait** déjà à l'étranger.", "Conditionnel de presse : l'information n'est pas confirmée."],
+  ["Cette soupe n'est **pas mauvaise**.", "Une litote : on dit moins pour faire comprendre plus."],
+]
+mistake = { wrong = "Madame la Directrice, votre offre me branche.", right = "Madame la Directrice, votre offre m'intéresse vivement.", why = "« Brancher » est familier : il ne va pas avec une formule officielle." }
+exercise = [
+  { sentence = "Dans une lettre au service des impôts, j'écris : « Je vous ___ de bien vouloir revoir mon dossier. »", choices = ["demande", "prie", "supplie"], answer = "prie", why = "« Je vous prie de bien vouloir » est la formule attendue." },
+  { sentence = "Pour féliciter une collègue qui parle peu, je dis qu'elle est ___.", choices = ["discrète", "renfermée", "muette"], answer = "discrète", why = "« Discrète » est positif ; « renfermée » est une critique." },
+  { sentence = "Dans un rapport, « c'est galère » devient « c'est ___ ».", choices = ["la cata", "relou", "complexe"], answer = "complexe", why = "Les deux autres mots sont familiers." },
+]
+related = ["collocations", "sens-implicite", "expressions-imagees"]
+
+[[lesson]]
+topic = "Collocations"
+slug = "collocations"
+title = "Les collocations : ces mots qui vont toujours ensemble"
+description = "Poser une question, dresser un bilan, une peur bleue : apprendre les mots français qui vont ensemble au niveau C1, avec un mini-exercice."
+intro = [
+  "Une collocation est un couple de mots que l'usage a réunis. On **pose** une question, on ne la « fait » pas. La phrase « faire une question » se comprend, mais elle ne sonne pas français.",
+  "Il n'y a pas de règle à appliquer. Note donc le **couple entier** dans ton cahier : non pas « bilan », mais « **dresser un bilan** ».",
+  "Les adjectifs ont aussi leurs partenaires : un silence **de plomb**, une peur **bleue**, un accueil **chaleureux**.",
+]
+table = { caption = "Remplacer « faire » par un verbe précis", head = ["Nom", "Verbe précis", "Sens"], rows = [["un bilan", "dresser", "résumer les résultats"], ["un accord", "conclure", "se mettre d'accord par écrit"], ["une erreur", "commettre", "se tromper"], ["une hypothèse", "émettre", "proposer une explication"]] }
+examples = [
+  ["Le comité a **dressé** un bilan sévère de l'année.", "Dresser un bilan, une liste, un constat."],
+  ["Sa réponse a **semé le doute** dans mon esprit.", "Semer le doute, la panique, la confusion."],
+  ["Un **silence de plomb** a suivi l'annonce.", "Un silence lourd et total."],
+  ["Les deux pays ont **noué** des relations durables.", "Nouer des liens, un contact, une amitié."],
+]
+mistake = { wrong = "J'ai fait une erreur grosse.", right = "J'ai commis une grave erreur.", why = "On dit « commettre une erreur », et « grave » se place volontiers avant le nom." }
+exercise = [
+  { sentence = "Les chercheurs ont ___ une nouvelle hypothèse.", choices = ["émis", "posé sur", "dressé"], answer = "émis", why = "On émet une hypothèse." },
+  { sentence = "La nouvelle a semé la ___ parmi les passagers.", choices = ["joie", "panique", "patience"], answer = "panique", why = "On sème la panique, le doute, la confusion." },
+  { sentence = "En voyant le serpent, il a eu une peur ___.", choices = ["verte", "noire", "bleue"], answer = "bleue", why = "Une peur bleue est une très grande peur." },
+]
+related = ["nuances-et-registres", "expressions-imagees", "verbes-et-prepositions"]
+
+[[lesson]]
+topic = "Connecteurs avancés"
+slug = "connecteurs-avances"
+title = "Connecteurs avancés : or, dès lors, au demeurant"
+description = "Or, dès lors, au demeurant, en somme : relier les idées avec précision à l'écrit et à l'oral au niveau C1, avec exemples et mini-exercice."
+intro = [
+  "Un bon connecteur montre au lecteur **le chemin de ta pensée**. Au niveau C1, « mais » et « donc » ne suffisent plus : il faut dire quel type d'opposition ou de suite tu veux exprimer.",
+  "« **Or** » introduit un fait nouveau qui change la conclusion. « **Dès lors** » tire cette conclusion. Ensemble, ils forment un raisonnement complet.",
+  "N'en mets pas partout. Un connecteur au début de chaque phrase rend le texte lourd ; garde-les pour les **tournants** importants.",
+]
+table = { caption = "Que veux-tu faire ?", head = ["Intention", "Connecteurs"], rows = [["ajouter un fait qui change tout", "or"], ["tirer une conséquence", "dès lors, par conséquent"], ["ajouter une remarque", "au demeurant, du reste"], ["résumer", "en somme, en définitive"]] }
+examples = [
+  ["Il devait signer lundi. **Or**, lundi était un jour férié.", "Le fait nouveau empêche ce qui était prévu."],
+  ["Le bail est résilié ; **dès lors**, les clés doivent être rendues.", "La conséquence logique d'un fait."],
+  ["C'est un voisin serviable et, **au demeurant**, très discret.", "Une remarque ajoutée en passant."],
+  ["**En définitive**, aucune des deux offres ne convenait.", "La conclusion après réflexion."],
+]
+mistake = { wrong = "Il est tard, or je vais me coucher.", right = "Il est tard, je vais donc me coucher.", why = "« Or » n'exprime pas la conséquence : il apporte un fait nouveau." }
+exercise = [
+  { sentence = "Tout le monde le croyait riche ; ___, il vivait de petits emplois.", choices = ["dès lors", "or", "en somme"], answer = "or", why = "Un fait nouveau contredit ce que l'on croyait." },
+  { sentence = "La salle est louée jusqu'à vingt heures ; ___, il faut finir avant.", choices = ["dès lors", "or", "du reste"], answer = "dès lors", why = "La phrase tire la conséquence du premier fait." },
+  { sentence = "Des retards, des pannes, des disputes : ___, une journée à oublier.", choices = ["or", "au demeurant", "en somme"], answer = "en somme", why = "On résume tout ce qui précède." },
+]
+related = ["connecteurs", "opposition-et-concession", "argumentation"]
+
+[[lesson]]
+topic = "Inversion et mise en relief"
+slug = "inversion-et-mise-en-relief"
+title = "Inversion et mise en relief : changer l'ordre pour insister"
+description = "C'est… que, ce dont, peut-être viendra-t-il : déplacer les mots pour insister en français C1, avec un tableau clair et un mini-exercice."
+intro = [
+  "En français, la place des mots dit ce qui est important. Pour insister sur un élément, on l'encadre : **c'est… qui** pour le sujet, **c'est… que** pour le reste.",
+  "On peut aussi annoncer l'idée : « **Ce que** j'apprécie, **c'est** son calme. » Le début dépend du verbe : ce **que** j'aime, ce **dont** je parle, ce **à quoi** je pense.",
+  "Dans un texte soigné, certains mots placés en tête **inversent** le verbe et le sujet : « Peut-être viendra-t-il », « Ainsi se termine l'histoire ».",
+]
+table = { caption = "Des débuts de phrase qui inversent", head = ["En tête", "Sens", "Exemple"], rows = [["peut-être", "possibilité", "Peut-être pleuvra-t-il."], ["ainsi", "manière, conclusion", "Ainsi parlait mon grand-père."], ["à peine", "juste avant", "À peine était-elle partie…"], ["du moins", "réserve", "Du moins l'espérons-nous."]] }
+examples = [
+  ["**C'est** ma sœur **qui** a choisi la couleur.", "On insiste sur la personne."],
+  ["**Ce dont** nous avons besoin, **c'est** d'un traducteur.", "Avoir besoin de : ce dont."],
+  ["Peut-être **trouveront-ils** une solution ce soir.", "« Peut-être » en tête : inversion à l'écrit."],
+  ["Peut-être **qu'ils trouveront** une solution ce soir.", "Avec « que », pas d'inversion : plus oral."],
+]
+mistake = { wrong = "C'est moi qui a ouvert la lettre.", right = "C'est moi qui ai ouvert la lettre.", why = "Le verbe s'accorde avec « moi » : j'ai, donc « qui ai »." }
+exercise = [
+  { sentence = "Ce ___ je tiens le plus, c'est à mon indépendance.", choices = ["que", "à quoi", "dont"], answer = "à quoi", why = "Tenir à quelque chose : ce à quoi." },
+  { sentence = "C'est vous qui ___ le dernier mot.", choices = ["avez", "a", "ont"], answer = "avez", why = "Le verbe s'accorde avec « vous »." },
+  { sentence = "Peut-être ___ plus tard dans la soirée.", choices = ["ils arriveront", "arriveront-ils", "qu'arriveront-ils"], answer = "arriveront-ils", why = "« Peut-être » en tête demande l'inversion." },
+]
+related = ["relatifs-composes", "pronoms-relatifs", "nuances-et-registres"]
+
+[[lesson]]
+topic = "Propositions participiales"
+slug = "propositions-participiales"
+title = "La proposition participiale : la nuit tombée, le travail fini"
+description = "La nuit tombée, le bail étant signé, ayant tout rangé : dire beaucoup en peu de mots avec les participes au niveau C1, exercice compris."
+intro = [
+  "« Quand la nuit est tombée, nous sommes rentrés » devient « **La nuit tombée**, nous sommes rentrés ». La proposition participiale garde son propre sujet et remplace une phrase entière.",
+  "Elle peut exprimer le **temps** ou la **cause**, parfois la condition. C'est le contexte qui décide, car aucun mot ne le dit.",
+  "Avec « ayant » ou « étant » + participe passé, l'action est **terminée avant** l'autre : « **Ayant** tout **rangé**, elle a éteint la lumière. »",
+]
+table = { caption = "Raccourcir une phrase", head = ["Phrase longue", "Avec un participe"], rows = [["Quand le repas a été fini, …", "Le repas fini, …"], ["Comme le pont était fermé, …", "Le pont étant fermé, …"], ["Parce qu'il avait oublié son code, …", "Ayant oublié son code, …"]] }
+examples = [
+  ["**Les enfants couchés**, la maison retrouve son calme.", "Le temps : quand les enfants sont couchés."],
+  ["**Le guichet étant fermé**, j'ai laissé un message.", "La cause : parce que le guichet était fermé."],
+  ["**N'ayant reçu** aucune réponse, elle a rappelé.", "La négation est placée autour de « ayant »."],
+  ["**Dieu aidant**, disait-elle, tout s'arrangera.", "Une formule ancienne, avec un sens de condition."],
+]
+mistake = { wrong = "En ouvrant la fenêtre, un oiseau est entré.", right = "Alors que j'ouvrais la fenêtre, un oiseau est entré.", why = "Le gérondif a toujours le sujet du verbe principal : ici, ce serait l'oiseau qui ouvre la fenêtre." }
+exercise = [
+  { sentence = "Le contrat ___, les deux parties se sont serré la main.", choices = ["signé", "signant", "a signé"], answer = "signé", why = "Quand le contrat a été signé : un participe passé suffit." },
+  { sentence = "___ perdu son abonnement, il a dû racheter un billet.", choices = ["Étant", "Ayant", "Avait"], answer = "Ayant", why = "« Perdre » se conjugue avec « avoir » : ayant perdu." },
+  { sentence = "L'ascenseur ___ en panne, nous montons à pied.", choices = ["est", "ayant", "étant"], answer = "étant", why = "Être en panne : l'ascenseur étant en panne, une cause." },
+]
+related = ["gerondif-et-participe-present", "cause-et-consequence", "nominalisation"]
+
+[[lesson]]
+topic = "Argumentation"
+slug = "argumentation"
+title = "Argumenter : défendre une idée et répondre aux objections"
+description = "Construire un argument solide, faire une concession et repérer un raisonnement faible en français C1, avec exemples et mini-exercice."
+intro = [
+  "Un argument solide a trois parties : une **affirmation**, une **raison** et un **exemple** ou un chiffre. Sans raison, il ne reste qu'une opinion.",
+  "Accorde quelque chose à l'autre avant de répondre : « **Il est vrai que** le trajet est plus long ; **il n'en reste pas moins que** le train est plus sûr. » Cette concession rend ton texte plus convaincant.",
+  "Apprends aussi à voir les **faux arguments** : attaquer une personne, tirer une règle d'un seul cas, ou ne laisser que deux choix quand il en existe d'autres.",
+]
+table = { caption = "Des formules utiles", head = ["Étape", "Formule"], rows = [["annoncer sa thèse", "Je soutiens que…"], ["concéder", "Il est vrai que…, il n'en reste pas moins que…"], ["illustrer", "Prenons le cas de…"], ["conclure", "Tout porte à croire que…"]] }
+examples = [
+  ["**On pourrait m'objecter que** le prix est élevé.", "On annonce soi-même la critique."],
+  ["**Prenons le cas d'**une famille avec deux enfants.", "Un exemple concret aide à comprendre."],
+  ["Le bus est bondé ; **il n'en reste pas moins** pratique.", "Une concession, puis l'idée défendue."],
+  ["**Tout porte à croire que** la mesure sera adoptée.", "Une conclusion forte, mais prudente."],
+]
+mistake = { wrong = "Mon voisin a guéri sans médicament, donc les médicaments sont inutiles.", right = "Mon voisin a guéri sans médicament, mais un seul cas ne prouve rien.", why = "On ne peut pas tirer une règle générale d'un exemple isolé." }
+exercise = [
+  { sentence = "Je ___ que les cours du soir devraient être gratuits.", choices = ["soutiens", "objecte à", "illustre"], answer = "soutiens", why = "« Soutenir que » annonce la thèse que l'on défend." },
+  { sentence = "Il est vrai que c'est loin ; il n'en ___ pas moins que le quartier est agréable.", choices = ["dit", "reste", "vient"], answer = "reste", why = "L'expression est « il n'en reste pas moins que »." },
+  { sentence = "« Tu es trop jeune pour avoir raison » attaque la ___, pas l'idée.", choices = ["preuve", "thèse", "personne"], answer = "personne", why = "L'âge de quelqu'un ne dit rien sur la valeur de son idée." },
+]
+related = ["connecteurs-avances", "opposition-et-concession", "sens-implicite"]
+
+[[lesson]]
+topic = "Sens implicite"
+slug = "sens-implicite"
+title = "Le sens implicite : comprendre ce qui n'est pas dit"
+description = "Ironie, allusion, demande cachée : lire entre les lignes en français au niveau C1, avec des exemples de la vie quotidienne et un exercice."
+intro = [
+  "On ne dit pas toujours ce que l'on veut dire. « Il se fait tard » peut signifier « **j'aimerais que tu partes** ». Le sens vient de la situation autant que des mots.",
+  "Certains petits mots portent une information cachée. « Il fume **encore** » dit qu'il fumait déjà. « **Même** le chef a ri » dit que son rire était inattendu.",
+  "Pour reconnaître l'**ironie**, compare les mots avec les faits. « Bravo ! » devant une assiette cassée n'est pas un compliment.",
+]
+table = { caption = "Ce que l'on dit, ce que l'on veut dire", head = ["On dit…", "On veut dire…"], rows = [["Il se fait tard.", "Il est temps de partir."], ["C'est original…", "Je n'aime pas vraiment."], ["Tu as deux minutes ?", "Je voudrais te parler."], ["Je vais y réfléchir.", "Ce sera sans doute non."]] }
+examples = [
+  ["Tu as **enfin** rangé ta chambre !", "Cela aurait dû être fait depuis longtemps."],
+  ["Il a **failli** rater son train.", "Il ne l'a pas raté."],
+  ["Quel temps magnifique ! dit-il sous l'orage.", "Ironie : les mots contredisent les faits."],
+  ["Il reste du gâteau, **si ça intéresse quelqu'un**.", "Une invitation à se servir."],
+]
+mistake = { wrong = "Elle a failli tomber, alors elle s'est fait mal en tombant.", right = "Elle a failli tomber, mais elle s'est rattrapée.", why = "« Faillir » + infinitif veut dire que l'action ne s'est pas produite." }
+exercise = [
+  { sentence = "« Lina ne travaille plus ici » veut dire que Lina a ___ travaillé ici.", choices = ["déjà", "jamais", "rarement"], answer = "déjà", why = "« Ne… plus » suppose que l'action existait avant." },
+  { sentence = "« Il y a du courant d'air, non ? » est souvent une façon de demander de fermer la ___.", choices = ["bouche", "séance", "porte"], answer = "porte", why = "La remarque cache une demande." },
+  { sentence = "« Quel génie ! » après une grosse bêtise est une phrase ___.", choices = ["admirative", "ironique", "neutre"], answer = "ironique", why = "On dit le contraire de ce que l'on pense." },
+]
+related = ["nuances-et-registres", "argumentation", "expressions-imagees"]

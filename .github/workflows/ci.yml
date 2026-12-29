@@ -19,5 +19,11 @@ jobs:
       - run: chmod -R a+rwX .
       - run: docker compose run --rm tools scripts/check.sh
       - run: docker compose run --rm tools scripts/audit.sh
-      - run: docker compose run --rm e2e
+      # The names of failed tests go to the summary, where they can be read without an account.
+      - run: |
+          set -o pipefail
+          docker compose run --rm -T e2e | tee e2e.log || {
+            grep -E '^(FAILED|ERROR|E  )' e2e.log | head -8 | sed 's/^/::error::/'
+            exit 1
+          }
       - run: docker build --target proxy .

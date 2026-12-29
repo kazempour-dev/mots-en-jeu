@@ -125,6 +125,13 @@ class TestMix:
         assert len(self.draw(pool, 20)) == 10
         assert self.draw([], 5) == []
 
+    @pytest.mark.parametrize("seed", range(5))
+    def test_a_picture_comes_back_only_at_the_end(self, seed: int) -> None:
+        images = [7, 7, 7, 8, None, None]
+        pool = [Candidate(n, "A1", 1, "q", image) for n, image in enumerate(images)]
+        assert Counter(item.image for item in self.draw(pool, 4, seed)) == {7: 1, 8: 1, None: 2}
+        assert len(self.draw(pool, 6, seed)) == 6
+
     def test_more_topics_than_questions(self) -> None:
         pool = [
             item
@@ -311,3 +318,14 @@ class TestPracticeCards:
         tiles = {t.name: t for _, group in list_topic_tiles(["A1", "B1"]) for t in group}
         assert (tiles["Articles"].count, tiles["Articles"].levels) == (6, ("A1", "B1"))
         assert "Nourriture" not in tiles
+
+
+@pytest.mark.django_db
+def test_a_new_level_waits_for_its_questions(client: Client, teacher: User) -> None:
+    page = client.get("/entrainement/").text
+    assert "?niveau=B1" in page
+    assert "?niveau=B2" not in page and "?niveau=C1" not in page
+    question = make_question(teacher, status=Status.PUBLISHED)
+    Question.objects.filter(pk=question.pk).update(level="B2")
+    page = client.get("/entrainement/").text
+    assert "?niveau=B2" in page and "?niveau=C1" not in page

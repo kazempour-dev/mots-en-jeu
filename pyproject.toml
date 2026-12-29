@@ -59,7 +59,7 @@ ignore = [
 "tests/**" = ["S101", "S105", "S106", "S311"]
 "**/migrations/**" = ["E501", "ANN"]
 # Drawings: one shape a line is easier to read than wrapped coordinates.
-"scripts/make_card_pictures.py" = ["E501"]
+"scripts/make_*_pictures.py" = ["E501"]
 # A tool that runs by hand, with numpy, outside the site.
 "scripts/compose_sounds.py" = ["ANN", "E501", "S603", "S607", "T201", "N"]
 

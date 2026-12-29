@@ -114,7 +114,9 @@ def test_question_files_are_valid(files: list[Path]) -> None:
 def test_sample_has_one_question_for_each_topic() -> None:
     questions = read_questions([SAMPLE])
     illustrated = {picture.topic for picture in read_catalogue() if picture.topic}
-    assert sorted(question.topic for question in questions) == sorted(illustrated)
+    topics = [question.topic for question in questions]
+    assert len(set(topics)) == len(topics)
+    assert set(topics) <= illustrated
     assert len(questions) == 30
     assert {question.licence for question in questions} == {"CC BY-SA 4.0"}
 

@@ -194,7 +194,7 @@ examples = [
 ]
 mistake = { wrong = "ma amie", right = "mon amie", why = "Devant une voyelle ou un h muet, ma, ta et sa deviennent mon, ton et son. C'est plus facile à dire." }
 exercise = [
-  { sentence = "Paul téléphone à ___ mère.", choices = ["son", "sa", "ses"], answer = "sa", why = "« Mère » est féminin. Paul ne change rien." },
+  { sentence = "Lucas prépare le café pour ___ mère.", choices = ["son", "sa", "ses"], answer = "sa", why = "« Mère » est féminin. Lucas ne change rien." },
   { sentence = "Tu me donnes ___ adresse ?", choices = ["ta", "ton", "tes"], answer = "ton", why = "« Adresse » commence par une voyelle." },
   { sentence = "Les élèves rangent ___ livres.", choices = ["leur", "ses", "leurs"], answer = "leurs", why = "Plusieurs élèves et plusieurs livres." },
 ]
@@ -219,7 +219,7 @@ examples = [
 ]
 mistake = { wrong = "Je suis travaille ici.", right = "Je travaille ici.", why = "Le présent est un seul verbe. On n'ajoute pas « être », même pour une action en cours." }
 exercise = [
-  { sentence = "Vous ___ quelle langue à la maison ?", choices = ["parle", "parlez", "parlent"], answer = "parlez", why = "Avec « vous », la fin est -ez." },
+  { sentence = "Vous ___ quelle langue au travail ?", choices = ["parle", "parlez", "parlent"], answer = "parlez", why = "Avec « vous », la fin est -ez." },
   { sentence = "Ils ___ au marché le samedi.", choices = ["vont", "allent", "va"], answer = "vont", why = "« Aller » est irrégulier." },
   { sentence = "On ___ la cuisine ensemble.", choices = ["fait", "fais", "faisons"], answer = "fait", why = "« On » se conjugue comme « il »." },
 ]
@@ -245,7 +245,7 @@ examples = [
 mistake = { wrong = "Est-ce que où tu vas ?", right = "Où est-ce que tu vas ?", why = "Le mot de question est toujours avant « est-ce que »." }
 exercise = [
   { sentence = "___ tu pars ? – À six heures.", choices = ["Où est-ce que", "Quand est-ce que", "Pourquoi est-ce que"], answer = "Quand est-ce que", why = "La réponse donne un moment." },
-  { sentence = "___ est ta couleur préférée ?", choices = ["Quel", "Quelle", "Qui"], answer = "Quelle", why = "« Couleur » est féminin." },
+  { sentence = "___ est ta saison préférée ?", choices = ["Quel", "Quelle", "Qui"], answer = "Quelle", why = "« Saison » est féminin." },
   { sentence = "Tu ne travailles pas aujourd'hui ? – ___, je commence à midi.", choices = ["Oui", "Si", "Non"], answer = "Si", why = "On dit le contraire d'une question négative." },
 ]
 related = ["negation", "nombres-et-heure", "present"]

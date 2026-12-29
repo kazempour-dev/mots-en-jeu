@@ -17,7 +17,7 @@ from apps.questions.domain.drafts import (
 )
 from apps.questions.domain.problems import RowProblem
 
-LEVELS = ("A1", "A2", "B1")
+LEVELS = ("A1", "A2", "B1", "B2", "C1")
 
 _COLUMN_OF_PART = {
     Part.STATEMENT: "enonce",
@@ -80,7 +80,7 @@ def parse_question(raw: Mapping[str, str]) -> tuple[ParsedQuestion | None, list[
     level = get("niveau").upper()
     if level not in LEVELS:
         problem = f"« {level[:20]} » n'existe pas." if level else "la case est vide."
-        errors.append(RowProblem("niveau", problem, "Écrivez A1, A2 ou B1."))
+        errors.append(RowProblem("niveau", problem, "Écrivez A1, A2, B1, B2 ou C1."))
     errors += [
         RowProblem(name, "la case est vide.", fix)
         for name, fix in _FIX_WHEN_EMPTY.items()

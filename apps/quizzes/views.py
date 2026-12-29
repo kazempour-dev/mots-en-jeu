@@ -15,12 +15,12 @@ from apps.core.permissions import current_user, signed_in_required, teacher_requ
 from apps.core.question_count import GAME_SECONDS, describe_lowering
 from apps.core.ratelimit import RateLimit, take_turn
 from apps.core.selectors import quiz_limits
-from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.domain.drawing import balanced_mix
 from apps.questions.models import Level
 from apps.questions.selectors import (
     list_candidates,
     list_topic_tiles,
+    offered_levels,
     playable_questions,
     search_questions,
 )
@@ -93,7 +93,7 @@ def new(request: HttpRequest) -> HttpResponse:
     )
     context = {
         "form": form,
-        "levels": LEVEL_CARDS,
+        "levels": offered_levels(),
         "groups": groups,
         "chosen_levels": chosen_levels,
         "chosen_topics": chosen_topics,

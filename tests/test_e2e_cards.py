@@ -17,7 +17,14 @@ from tests.test_e2e_live import contexts, join, see
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db(transaction=True)]
 __all__ = ["contexts"]
 
-PLACES = (("A1", "Articles"), ("A1", "Nourriture"), ("A2", "Santé"), ("B1", "Subjonctif"))
+PLACES = (
+    ("A1", "Articles"),
+    ("A1", "Nourriture"),
+    ("A2", "Santé"),
+    ("B1", "Subjonctif"),
+    ("B2", "Médias"),
+    ("C1", "Travail"),
+)
 
 
 @pytest.fixture
@@ -195,5 +202,5 @@ def test_cards_do_not_move_the_page(browser: Browser, live_site: str, bank: None
     sizes = page.evaluate("""performance.getEntriesByType("resource")
         .filter((item) => item.name.includes("/cartes/")).map((item) => item.decodedBodySize)""")
     assert sizes and max(sizes) <= 25 * 1024
-    assert Question.objects.count() == 16
+    assert Question.objects.count() == 24
     context.close()

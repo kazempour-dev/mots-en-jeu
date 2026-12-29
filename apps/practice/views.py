@@ -29,7 +29,7 @@ from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
 from apps.questions.forms import PupilErrorReportForm
 from apps.questions.models import Level, Question
-from apps.questions.selectors import TopicTile, list_topic_tiles
+from apps.questions.selectors import TopicTile, list_topic_tiles, offered_levels
 from apps.questions.services.questions import report_error
 
 SESSION_KEY = "practice"
@@ -47,7 +47,7 @@ def choose(request: HttpRequest) -> HttpResponse:
     data = request.POST if request.method == "POST" else request.GET
     level = data.get("niveau", "")
     if level not in Level.values:
-        return render(request, "practice/choose_level.html", {"levels": LEVEL_CARDS})
+        return render(request, "practice/choose_level.html", {"levels": offered_levels()})
     # A link such as the one at the end of a game may name a topic.
     form = StartForm(request.POST or None, level=level, initial={"topic": data.get("theme")})
     if form.is_valid():

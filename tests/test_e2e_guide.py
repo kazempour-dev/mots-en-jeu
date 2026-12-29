@@ -206,7 +206,7 @@ def test_new_teacher_follows_the_help(
     expect(page.get_by_text("4 lignes d'exemple du modèle ignorées.")).to_be_visible()
     # Both problems of the row are shown together.
     expect(page.get_by_text("Voulez-vous dire « Nourriture » ?")).to_be_visible()
-    expect(page.get_by_text("Écrivez A1, A2 ou B1.")).to_be_visible()
+    expect(page.get_by_text("Écrivez A1, A2, B1, B2 ou C1.")).to_be_visible()
     page.evaluate("scrollTo(0, document.querySelector('.stepper').offsetTop - 90)")
     picture(page, "import")
     click("Importer 1 question")

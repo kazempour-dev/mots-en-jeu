@@ -60,9 +60,15 @@ LEVEL_CARDS = (
     LevelCard("A1", "Je débute", "Bonjour, je m'appelle Lina."),
     LevelCard("A2", "Je me débrouille", "Hier, j'ai visité un appartement."),
     LevelCard("B1", "Je suis à l'aise", "Si j'avais le temps, je viendrais."),
+    LevelCard("B2", "Je donne mon avis", "Bien qu'il soit tard, restons discuter."),
+    LevelCard("C1", "Je maîtrise les nuances", "Encore faudrait-il qu'il le sache."),
 )
+# Shown to visitors from the start. A higher level appears with its first official questions.
+FIRST_LEVELS = ("A1", "A2", "B1")
 
 _DRAWN = {
+    "Démarches et société": ("demarches-et-societe", "remplir un formulaire"),
+    "Expressions imagées": ("expressions-imagees", "poser un lapin"),
     "Famille": ("famille", "ma tante, mon cousin"),
     "Nourriture": ("nourriture", "du pain et du fromage"),
     "Nombres et heure": ("nombres-et-heure", "Il est midi et demi."),
@@ -70,6 +76,7 @@ _DRAWN = {
     "Santé": ("sante", "J'ai mal au dos."),
     "Voyages et transports": ("voyages-et-transports", "un aller-retour"),
     "Environnement": ("environnement", "trier ses déchets"),
+    "Médias": ("medias", "la une du journal"),
     "Travail": ("travail", "un entretien d'embauche"),
 }
 _WRITTEN = {
@@ -95,6 +102,22 @@ _WRITTEN = {
     "Pronoms relatifs": (("qui", "que", "dont"), "le livre que je lis"),
     "Subjonctif": (("il faut", "que…"), "Il faut que tu viennes."),
     "Voix passive": (("est écrit", "par"), "Le pain est fait ici."),
+    "Cause et conséquence": (("si bien", "que…"), "faute de temps"),
+    "Concordance des temps": (("il a dit", "qu'il…"), "Il a dit qu'il viendrait."),
+    "Conditionnel passé": (("j'aurais", "voulu"), "Tu aurais dû appeler."),
+    "Gérondif et participe présent": (("en", "parlant"), "en travaillant"),
+    "Nominalisation": (("fermer", "fermeture"), "l'ouverture du musée"),
+    "Opposition et concession": (("bien que", "même si"), "J'ai beau chercher."),
+    "Relatifs composés": (("auquel", "duquel"), "la chaise sur laquelle"),
+    "Subjonctif ou indicatif": (("qu'il est", "qu'il soit"), "Je doute qu'il vienne."),
+    "Verbes et prépositions": (("tenir à", "tenir de"), "compter sur un ami"),
+    "Argumentation": (("certes…", "mais"), "Il est vrai que…"),
+    "Collocations": (("poser", "question"), "une peur bleue"),
+    "Connecteurs avancés": (("or,", "dès lors"), "Quoi qu'il en soit…"),
+    "Inversion et mise en relief": (("peut-être", "ira-t-il"), "C'est lui qui le dit."),
+    "Nuances et registres": (("boulot", "emploi"), "familier ou soutenu"),
+    "Propositions participiales": (("le soir", "venu"), "le travail terminé"),
+    "Sens implicite": (("il se fait", "tard…"), "lire entre les lignes"),
 }
 
 

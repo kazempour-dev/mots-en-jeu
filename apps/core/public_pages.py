@@ -18,9 +18,9 @@ class PublicPage:
 
 PUBLIC_PAGES = {
     "core:home": PublicPage(
-        "Quiz de français en direct, niveaux A1 à B1",
+        "Quiz de français en direct, niveaux A1 à C1",
         "Joue en classe avec un code à 6 chiffres, ou entraîne-toi seul. Des quiz de français "
-        "pour les niveaux A1, A2 et B1. Sans compte et sans publicité.",
+        "du niveau A1 au niveau C1. Sans compte et sans publicité.",
         is_indexed=True,
     ),
     "games:enter_pin": PublicPage(
@@ -30,13 +30,13 @@ PUBLIC_PAGES = {
         is_indexed=True,
     ),
     "practice:choose": PublicPage(
-        "Entraînement libre en français, A1, A2 et B1",
+        "Entraînement libre en français, de A1 à C1",
         "Des exercices de français gratuits, à ton rythme : grammaire, conjugaison et "
         "vocabulaire. Sans compte, sans chronomètre et sans classement.",
         is_indexed=True,
     ),
     "practice:lessons": PublicPage(
-        "Apprendre le français : leçons courtes A1, A2 et B1",
+        "Apprendre le français : leçons courtes de A1 à C1",
         "Une leçon courte pour chaque thème : la règle, des exemples, une erreur fréquente et un "
         "mini-exercice corrigé. Gratuit et sans compte.",
         is_indexed=True,

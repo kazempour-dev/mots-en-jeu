@@ -126,7 +126,8 @@ class QuestionForm(forms.ModelForm):
             "image": PictureSelect,
         }
         help_texts = {
-            "level": "A1 : débutant. A2 : phrases simples. B1 : plus autonome.",
+            "level": "A1 : débutant. A2 : phrases simples. B1 : plus autonome. "
+            "B2 : discute avec aisance. C1 : maîtrise les nuances.",
             "statement": "Une phrase courte et claire. Pour un trou, écrivez « ___ ».",
             "time_limit": "De 5 à 120. Comptez 20 secondes pour un choix, 30 à 40 pour écrire.",
             "audio": "Un fichier de la médiathèque. Le son sort du grand écran.",

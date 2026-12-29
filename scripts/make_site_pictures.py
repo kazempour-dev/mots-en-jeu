@@ -44,7 +44,7 @@ ANSWERS = "".join(
 SHARE = f"""<!doctype html><meta charset="utf-8"><style>{STYLE}</style>
 <div class="text"><div class="name">Mots<br>en jeu</div><div class="bar"></div>
 <div class="what">Le quiz de français<br>en direct</div>
-<div class="levels">Niveaux A1, A2 et B1</div></div>
+<div class="levels">Niveaux A1 à C1</div></div>
 <div class="card"><p>Nous <span></span> en classe.</p><ol>{ANSWERS}</ol></div>"""
 
 

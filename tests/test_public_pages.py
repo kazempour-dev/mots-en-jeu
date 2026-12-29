@@ -121,8 +121,8 @@ def test_search_engines_find_only_the_sitemap(client: Client, settings: Settings
     addresses = re.findall(r"<url><loc>(.*?)</loc></url>", response.text)
     fixed = [f"https://site.example.test{reverse(name)}" for name in INDEXED]
     assert addresses[: len(fixed)] == fixed
-    # The three levels, then their lessons.
-    assert len(addresses) == len(fixed) + 3 + len(all_lessons())
+    # The five levels, then their lessons.
+    assert len(addresses) == len(fixed) + 5 + len(all_lessons())
 
 
 @pytest.mark.parametrize(

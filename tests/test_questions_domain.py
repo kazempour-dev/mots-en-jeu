@@ -126,7 +126,7 @@ def test_written_file_can_be_read_again() -> None:
     ("changes", "message"),
     [
         ({"type": "vrai"}, "type"),
-        ({"niveau": "C1"}, "niveau"),
+        ({"niveau": "C2"}, "niveau"),
         ({"theme": ""}, "theme : la case est vide"),
         ({"licence": ""}, "licence : la case est vide"),
         ({"enonce": ""}, "enonce"),

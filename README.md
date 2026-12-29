@@ -2,7 +2,7 @@
 
 [Français](README.fr.md)
 
-A live French quiz for the classroom, for CEFR levels A1 to B1. The teacher shows the questions on the big screen, and the students answer on their phones with a PIN, without an account.
+A live French quiz for the classroom, for CEFR levels A1 to C1. The teacher shows the questions on the big screen, and the students answer on their phones with a PIN, without an account.
 
 ![The teacher's lobby, with the PIN and the players](static/img/aide/salon.webp)
 

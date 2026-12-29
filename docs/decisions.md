@@ -136,6 +136,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A73 | The top of the home page is dark petrol with moving letters, and a soft coral joins the yellow as an accent. The other light pages stay light. | Asked by the owner in the final work order. It changes A43 for the home page only. |
 | A74 | Levels and topics are chosen on illustrated cards, by pupils and by teachers. A teacher gets an automatic quiz to check before saving. The search with filters stays, as `Choisir moi-même`. | Asked by the owner. A picture and an example help pupils who read little French. |
 | A75 | Everybody with a confirmed account creates quizzes and hosts games. Verified teachers keep the official answers, the classes, the full reports and the assessment. | Work order of the owner, 2026-12-28. |
+| A76 | Levels B2 and C1. The official bank grows from 600 to exactly 2000 questions: A1 400, A2 500, B1 550, B2 450, C1 100. The first 600 stay unchanged. | Work order of the owner, 2026-12-28. |
 
 ## Defaults
 
@@ -381,6 +382,12 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D176 | The site can be installed. The service worker (`templates/core/worker.js`, address `/application.js`) keeps only versioned styles, scripts, fonts and icons, and one page without data for a lost connection. Every page comes from the network. A file name changes with its content, so an old style never meets a new page, and nothing is reloaded by force. |
 | D177 | The owner can switch it off (Réglages → Application): the address then gives a script that erases what was kept and removes itself, and every page does the same. Tested in Chromium and WebKit with the versioned files of production. |
 | D178 | The offer to install is one link in the footer, never on a live page. It is hidden when the browser cannot install, once installed, and for 90 days after a refusal (`mej-installation`). Safari has no offer of its own, so there the link opens the guide `/installer/`. |
+| D179 | B2 and C1 are shown to visitors only when a published official question exists at that level (`offered_levels`). The first three levels are always shown. |
+| D180 | The new questions were written and checked by AI, never by a teacher: automatic rules, a separate checker that solves each question without the answer, then a second check of the French, the level and the explanation. What both found was corrected or rejected, and changed questions were solved again. |
+| D181 | A question that is typed or put in order is worded so that every accepted answer is listed. Two orders that are both right are a reason to reject. |
+| D182 | An automatic choice of questions takes the same picture twice only when nothing else is left in the topic (`balanced_mix`). |
+| D183 | Our own scenes come from `scripts/make_question_pictures.py`, with the people of the cards. Their names and descriptions tell the situation, never the answer. Each topic has a drawing for questions without a picture of their own. |
+| D184 | Two questions with the same type, statement and place of the answer count as copies. So « Quelle phrase est correcte ? » gets a short situation before it. |
 
 ### Rate limits (confirmed by the load test)
 

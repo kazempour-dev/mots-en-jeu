@@ -354,7 +354,9 @@ td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 }
 
 /* The missing word of a statement */
-.gap { display: inline-block; min-width: 2.6em; height: 0.85em; border-bottom: 0.14em solid var(--yellow); }
+/* Real spaces, so that a sign such as « : » stays on the line of its gap. */
+.gap { text-decoration: underline 0.14em var(--yellow); text-underline-offset: 0.08em; text-decoration-skip-ink: none; }
+.gap::before { content: "\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0\a0"; }
 
 /* A page without the menu and the footer, so that only the question remains */
 .focus-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; max-width: 46rem; margin: 0 auto; padding: var(--space-3) var(--space-3) 0; }

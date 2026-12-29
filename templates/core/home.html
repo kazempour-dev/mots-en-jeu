@@ -1,7 +1,7 @@
 {% extends "play_base.html" %}
 {% load static %}
 {% block scripts %}<script type="module" src="{% static 'js/home.js' %}"></script>{% endblock %}
-{% block title %}Quiz de français en direct, niveaux A1 à B1{% endblock %}
+{% block title %}Quiz de français en direct, niveaux A1 à C1{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block content %}
 {# The name of the site for search engines, the same as in the header. #}
@@ -61,7 +61,7 @@
       <ol class="home__steps">
         <li>Ton enseignant lance une partie et affiche un code à 6 chiffres.</li>
         <li>Tu entres le code sur ton téléphone et tu écris un prénom ou un pseudonyme.</li>
-        <li>Tu réponds aux questions de français, niveaux A1 à B1.</li>
+        <li>Tu réponds aux questions de français, niveaux A1 à C1.</li>
       </ol>
     </div>
     {% if site_settings.registration_is_open and not user.is_authenticated %}<div class="home__account" data-appears>
