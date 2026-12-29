@@ -380,6 +380,7 @@ def test_team_game_with_word_order(
     expect(first).to_contain_text("Équipe 1")
     expect(host.locator('[data-screen="LEADERBOARD"] [data-ranking="players"]')).to_be_hidden()
     expect(chloe.locator('[data-screen="leaderboard"]')).to_contain_text("Équipe 1 : 1re place")
+    expect(chloe.locator("#standings .ranking__own")).to_contain_text("Équipe 1 (ton équipe)")
     check_page(host, "ecran-equipes-classement")
     check_page(chloe, "eleve-equipe-classement")
     host.get_by_role("button", name="Voir le podium").click()
@@ -552,9 +553,15 @@ def test_the_show(contexts: list[BrowserContext], teacher: User, transactional_d
     moving = "row => row.getAnimations().length + ' ' + getComputedStyle(row).transform"
     assert rows.first.evaluate(moving).startswith("1 matrix")
     expect(rows.last).to_contain_text("perd 1 place")
-    # Second of two: Alice reads the distance to the next place, never that she is behind.
+    # Each phone shows the same table, the own place and its move.
+    expect(alice.locator('[data-screen="leaderboard"]')).to_contain_text("2e place sur 2")
     expect(alice.locator('[data-screen="leaderboard"]')).to_contain_text("pour gagner une place")
-    expect(alice.locator("#move")).to_be_empty()
+    expect(alice.locator("#move")).to_have_text("▼ Tu perds 1 place")
+    expect(bob.locator("#move")).to_have_text("▲ Tu gagnes 1 place")
+    for phone, name in ((alice, "Alice"), (bob, "Bob")):
+        expect(phone.locator("#standings li")).to_have_count(2)
+        expect(phone.locator("#standings .ranking__own")).to_contain_text(f"{name} (toi)")
+        expect(phone.locator("#standings li").first).to_contain_text("gagne 1 place")
     expect(bob.locator('[data-screen="leaderboard"]')).to_contain_text("1re place sur 2")
 
     host.get_by_role("button", name="Voir le podium").click()

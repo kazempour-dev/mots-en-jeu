@@ -98,7 +98,15 @@ def test_awards_goal_and_private_results(
     host.set_viewport_size({"width": 1280, "height": 720})
     top = open_as(phones[0], game, entries["Alice"][1], live_site)
     low = open_as(phones[1], game, entries["David"][1], live_site)
+    # David is not in the table: he stands below it, on his own phone only.
+    expect(low.locator('[data-screen="leaderboard"]')).to_contain_text("4e place sur 4")
     expect(low.locator('[data-screen="leaderboard"]')).to_contain_text("pour gagner une place")
+    expect(low.locator("#standings li")).to_have_count(4)
+    expect(low.locator("#standings .ranking__apart")).to_contain_text("David (toi)")
+    expect(top.locator("#standings li")).to_have_count(3)
+    expect(top.locator("#standings")).not_to_contain_text("David")
+    check_page(low, "eleve-classement-place")
+    check_page(top, "eleve-classement-premier")
 
     host.get_by_role("button", name="Voir le podium").click()
     expect(host.locator("#awards li")).to_have_count(2)

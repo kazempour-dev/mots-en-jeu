@@ -398,6 +398,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D191 | The complete sentence after an answer is built from the statement (`questions/domain/full_sentence.py`): no instruction, no verb between brackets, and the accepted answer closest to the one given. |
 | D192 | `update_questions` also brings corrected choices and accepted answers. The question keeps its number, level and results, and what somebody corrected on the site stays. |
 | D193 | A game can go on by itself, chosen before the start (asked by the owner on 2026-12-29). The clock of the server moves it, not the browser of the teacher. The right answer is always shown (6 seconds, or 4 to 30), also when everybody answered early, then the ranking for 4 seconds. « Pause » holds it, and any click on « Question suivante » ends the pause. Without a connected player it waits. The usual way stays the default. |
+| D194 | Replaces A56 during the game (asked by the owner on 2026-12-29). After each question every phone shows the table of the big screen, and each player reads their own place and how it moved, also in the lower half. A player outside the table stands below it, on their own phone only: nobody reads the name of somebody else in the lower half. At the end A56 stays: the lower half reads its progress, not its rank. |
 
 ### Rate limits (confirmed by the load test)
 

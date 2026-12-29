@@ -174,7 +174,7 @@ def test_the_weakest_topics_come_first() -> None:
     assert [item.topic for item in feedback.topics_to_review(rows)] == ["B", "D", "C"]
 
 
-def test_only_the_top_half_sees_its_rank() -> None:
+def test_only_the_top_half_sees_its_rank_at_the_end() -> None:
     assert [feedback.may_see_rank(rank, 4) for rank in (1, 2, 3, 4)] == [True, True, False, False]
     assert feedback.may_see_rank(1, 1)
     assert [feedback.shown_rows(count, most=5) for count in (1, 5, 7, 8, 30)] == [3, 3, 4, 4, 5]
@@ -208,9 +208,9 @@ def test_end_of_a_game(teacher: User) -> None:
     state = public_state(game.pk)
     assert state["goal"] == {"percent": 53, "target": 70, "is_reached": False}
     assert "awards" not in state
-    # Chloé is third of three: she reads how far the next place is, not her rank.
+    # Chloé is third of three: she reads her place, and how far the next one is.
     third = personal_state(chloe.pk, game.state, 5)
-    assert "rank" not in third
+    assert (third["rank"], third["previous_rank"]) == (3, 3)
     assert third["points_to_next"] == Player.objects.get(pk=bob.pk).score
     assert (third["right_count"], third["played_count"]) == (0, 5)
 
@@ -220,6 +220,10 @@ def test_end_of_a_game(teacher: User) -> None:
         ("Précision", "Alice"),
         ("Belle série", "Bob"),
     ]
+    # At the end she reads no last place.
+    third = personal_state(chloe.pk, game.state, 5)
+    assert not {"rank", "previous_rank"} & set(third)
+    assert third["points_to_next"] > 0
     review = personal_state(bob.pk, game.state, 5)["review"]
     assert review["fact"] == "Tu as donné 3 bonnes réponses de suite."
     assert [(row["level"], row["name"]) for row in review["topics"]] == [("A1", "Articles")]

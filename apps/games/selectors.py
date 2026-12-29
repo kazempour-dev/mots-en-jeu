@@ -185,8 +185,12 @@ def _describe_awards(game: Game) -> list[dict[str, Any]]:
 
 
 def _personal_places(game: Game, players: list[Player]) -> dict[int, dict[str, Any]]:
-    """The rank for the top half. For the others, their progress and the next place."""
-    scores = sorted(active_players(game.pk).values_list("score", flat=True))
+    """Everybody reads their own rank during the game, and how it moved with the last question.
+
+    At the end, the lower half reads its progress and the next place instead.
+    """
+    score_of = dict(active_players(game.pk).values_list("pk", "score"))
+    scores = sorted(score_of.values())
     teams = Team.objects.filter(game=game).values_list("score", flat=True)
     team_scores = sorted(teams) if game.team_count else []
     done = _expected_answers(game.pk).filter(player__in=players).order_by()
@@ -196,6 +200,8 @@ def _personal_places(game: Game, players: list[Player]) -> dict[int, dict[str, A
             right=Count("pk", filter=Q(quality=1)), played=Count("pk")
         )
     }
+    gained = _points_of_last_question(game) if game.state == State.LEADERBOARD else {}
+    earlier = sorted(score - gained.get(pk, 0) for pk, score in score_of.items())
     places = {}
     for player in players:
         right_count, played_count = counts.get(player.pk, (0, 0))
@@ -206,10 +212,17 @@ def _personal_places(game: Game, players: list[Player]) -> dict[int, dict[str, A
         }
         not_better = bisect_right(scores, player.score)
         rank = len(scores) - not_better + 1
-        if feedback.may_see_rank(rank, len(scores)):
+        is_over = game.state == State.FINISHED
+        if not is_over or feedback.may_see_rank(rank, len(scores)):
             data["rank"] = rank
-        else:
+        if rank > 1 and not (is_over and "rank" in data):
             data["points_to_next"] = scores[not_better] - player.score
+        if game.state == State.LEADERBOARD:
+            before = player.score - gained.get(player.pk, 0)
+            data["previous_score"] = before
+            # Before the first question nobody had a place.
+            if game.current_position > 1:
+                data["previous_rank"] = len(earlier) - bisect_right(earlier, before) + 1
         if player.team:
             better_teams = len(team_scores) - bisect_right(team_scores, player.team.score)
             data["team_rank"] = better_teams + 1
@@ -487,6 +500,13 @@ def ranked_teams(game_id: int) -> list[dict[str, Any]]:
         {"rank": ranks[team.pk], "name": str(team), "score": team.score, "player_count": team.size}
         for team in teams
     ]
+
+
+def _points_of_last_question(game: Game) -> dict[int, int]:
+    rows = Participation.objects.filter(
+        question__game=game, question__position=game.current_position
+    )
+    return {player_id: points or 0 for player_id, points in rows.values_list("player", "points")}
 
 
 def _best_players(game: Game, size: int) -> list[dict[str, Any]]:

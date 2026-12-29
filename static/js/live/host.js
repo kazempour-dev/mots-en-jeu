@@ -1,7 +1,8 @@
 import { connectMotion } from "../motion.js";
 import { Sky } from "../sky.js";
 import { Connection } from "./connection.js";
-import { countUp, fly, isCalm, throwConfetti } from "./effects.js";
+import { fly, isCalm, throwConfetti } from "./effects.js";
+import { drawRanking, TeamHistory } from "./ranking.js";
 import {
   Countdown,
   create,
@@ -73,8 +74,7 @@ let nextAt = null;
 let isPaused = false;
 // Moves the teacher has not waited for must not make a sound on the next screen.
 let planned = [];
-// Rows of the last leaderboard of the teams, to show who moved.
-let lastTeams = new Map();
+const teamHistory = new TeamHistory();
 
 const connection = new Connection(`/ws/pilotage/${game}/`, {
   onStatus(status) {
@@ -273,12 +273,8 @@ function renderRankings({ state: name, leaderboard, teams, position }, isResumed
   }
   // Between two questions, only the teams matter in a team game.
   fillRanking("players", teams ? [] : leaderboard, canMove);
-  const rows = (teams ?? []).map((team) => {
-    const last = lastTeams.get(team.name);
-    return { ...team, previous_rank: last?.rank, previous_score: last?.score };
-  });
-  fillRanking("teams", rows, canMove && lastTeams.size > 0);
-  lastTeams = new Map(rows.map((team) => [team.name, team]));
+  const { rows, hasMoves } = teamHistory.add(teams ?? []);
+  fillRanking("teams", rows, canMove && hasMoves);
 }
 
 function renderPodium(rows) {
@@ -334,53 +330,8 @@ function renderAwards(awards) {
 
 function fillRanking(kind, rows, canMove) {
   for (const list of document.querySelectorAll(`[data-ranking="${kind}"]`)) {
-    list.hidden = rows.length === 0;
-    list.replaceChildren(...rows.map((row) => createRow(row, canMove)));
-    if (canMove && !isCalm()) moveRows([...list.children], rows);
+    drawRanking(list, rows, canMove);
   }
-}
-
-function createRow(row, canMove) {
-  const { rank, nickname, name, colour, score } = row;
-  const points = create("strong", { className: "ranking__score", text: plural(score, "point") });
-  if (canMove) {
-    const write = (value) => plural(value, "point");
-    countUp(points, { from: row.previous_score, to: score, delay: 300, write });
-  }
-  const won = canMove ? row.previous_rank - rank : 0;
-  return create("li", { "data-rank": rank }, [
-    create("span", { text: rank, className: "ranking__rank" }),
-    ...(nickname ? [createTile(nickname, colour)] : []),
-    create("span", { text: nickname ?? name, className: "ranking__name" }),
-    ...(won ? [createMove(won)] : []),
-    points,
-  ]);
-}
-
-function createMove(won) {
-  const places = plural(Math.abs(won), "place");
-  return create("span", { className: `ranking__move ranking__move--${won > 0 ? "up" : "down"}` }, [
-    create("span", { text: `${won > 0 ? "▲" : "▼"} ${Math.abs(won)}`, "aria-hidden": "true" }),
-    create("span", { text: `${won > 0 ? "gagne" : "perd"} ${places}`, className: "visually-hidden" }),
-  ]);
-}
-
-// Every row starts at its old place, waits a moment, then slides to the new one.
-function moveRows(items, rows) {
-  const before = [...rows].sort((a, b) => a.previous_rank - b.previous_rank);
-  const tops = items.map((item) => item.offsetTop);
-  items.forEach((item, index) => {
-    const distance = tops[before.indexOf(rows[index])] - tops[index];
-    // Newcomers in the first five arrive from below.
-    const start = rows[index].previous_rank > rows.length ? tops.at(-1) - tops[index] + 60 : distance;
-    if (!start) return;
-    item.animate([{ transform: `translateY(${start}px)` }, { transform: "none" }], {
-      duration: 800,
-      delay: 900,
-      easing: "cubic-bezier(0.3, 1.2, 0.5, 1)",
-      fill: "backwards",
-    });
-  });
 }
 
 // The image and the audio stay on the screen until the leaderboard.

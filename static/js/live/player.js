@@ -4,6 +4,7 @@ import { WordOrder } from "../word-order.js";
 import { Connection } from "./connection.js";
 import { countUp, fly } from "./effects.js";
 import { celebrate, celebrateOnce } from "./feast.js";
+import { drawRanking, TeamHistory } from "./ranking.js";
 import {
   Countdown,
   create,
@@ -43,8 +44,7 @@ let state = null;
 // The answer on its way: sent again after a reconnection, until the server confirms it.
 let pending = null;
 let drawnQuestion = 0;
-// Rank on the last leaderboard, to say how many places were won.
-let lastRank = null;
+const teamHistory = new TeamHistory();
 
 const connection = new Connection(`/ws/jeu/${game}/`, {
   onStatus(status) {
@@ -95,7 +95,8 @@ function render(data) {
   SCREENS[data.state]();
 }
 
-// The top half reads « 2e place sur 18 ». The others read their progress and the next place.
+// During the game everybody reads « 7e place sur 18 ». At the end the server leaves out the rank of
+// the lower half: they read their progress and the next place.
 function showPlace(me) {
   const { rank, player_count: count, points_to_next: missing } = me;
   const next = missing ? `Encore ${plural(missing, "point")} pour gagner une place.` : "";
@@ -116,14 +117,33 @@ function renderLobby() {
 }
 
 function renderLeaderboard() {
-  const { rank } = state.me;
-  // Without a rank now or before, there is no move to show.
-  const won = lastRank && rank ? lastRank - rank : 0;
+  const { rank, previous_rank: before } = state.me;
+  const won = before ? before - rank : 0;
   const places = `${plural(Math.abs(won), "place")}`;
   setField("move", won > 0 ? `▲ Tu gagnes ${places}` : won < 0 ? `▼ Tu perds ${places}` : "");
   document.querySelector("#move").dataset.way = won < 0 ? "down" : "up";
-  lastRank = rank;
-  showScreen("leaderboard");
+  if (showScreen("leaderboard")) renderStandings();
+}
+
+// The same table as on the big screen. A player who is not in it stands below, alone:
+// the names of the lower half are for nobody else.
+function renderStandings() {
+  const { leaderboard, teams, me, position } = state;
+  const canMove = position > 1 && !root.classList.contains("is-resumed");
+  const list = document.querySelector("#standings");
+  document.querySelector("#own-total").hidden = !teams || !me.score;
+  if (teams) {
+    const { rows, hasMoves } = teamHistory.add(teams);
+    const marked = rows.map((team) => ({ ...team, isOwn: team.name === me.team }));
+    drawRanking(list, marked, canMove && hasMoves);
+    return;
+  }
+  const rows = leaderboard.map((row) => ({ ...row, isOwn: row.nickname === me.nickname }));
+  if (!rows.some(({ isOwn }) => isOwn)) {
+    const { colour } = document.querySelector(".live-header .tile").dataset;
+    rows.push({ ...me, colour, isOwn: true, isApart: true });
+  }
+  drawRanking(list, rows, canMove);
 }
 
 function renderQuestion() {

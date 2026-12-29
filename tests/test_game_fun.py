@@ -104,6 +104,11 @@ def test_leaderboard_shows_who_moved(teacher: User) -> None:
     assert (rows["Bob"]["previous_rank"], rows["Bob"]["rank"]) == (2, 1)
     assert (rows["Alice"]["previous_rank"], rows["Alice"]["rank"]) == (1, 2)
     assert rows["Bob"]["previous_score"] == 0
+    # Each phone tells the same.
+    for player, name in ((alice, "Alice"), (bob, "Bob")):
+        me = personal_state(player.pk, game.state, 2)
+        for field in ("rank", "previous_rank", "score", "previous_score"):
+            assert me[field] == rows[name][field]
     assert rows["Bob"]["colour"] == colour_of(bob.pk)
 
 

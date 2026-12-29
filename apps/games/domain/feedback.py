@@ -56,12 +56,12 @@ def topics_to_review(questions: Sequence[Played]) -> list[Played]:
 
 
 def may_see_rank(rank: int, player_count: int) -> bool:
-    """Only the top half reads its rank. The others see how far the next place is."""
+    """At the end, only the top half reads its rank. The others see how far the next place is."""
     return rank * 2 <= player_count + 1
 
 
 def shown_rows(player_count: int, *, most: int) -> int:
-    """The big screen never lists the lower half of the class, except to fill the podium."""
+    """The shared table never lists the lower half of the class, except to fill the podium."""
     return min(most, max(3, -(-player_count // 2)))
 
 

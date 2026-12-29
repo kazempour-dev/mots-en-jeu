@@ -106,7 +106,8 @@ A single `state` message replaces separate events for each step. A client that m
 | `me`: `nickname`, `score`, and `team` in a team game | Students, always |
 | `me`: `is_playing`, `answer` | Students, during and after a question |
 | `me`: `result` (`quality`, `points`, `understood`, `streak`) | Students, `QUESTION_CLOSED` |
-| `me`: `player_count`, `right_count`, `played_count`, then `rank` for the top half or `points_to_next` for the others, and `team_rank` in a team game | Students, once the first question has closed |
+| `me`: `player_count`, `right_count`, `played_count`, `rank`, `points_to_next` below the first place, and `team_rank` in a team game. In `FINISHED`, the lower half has no `rank` | Students, once the first question has closed |
+| `me`: `previous_score`, and `previous_rank` from the second question | Students, `LEADERBOARD` |
 | `me`: `celebration` (`group`: `winner`, `good` or `warm`, `title`, `sentence`, `next`, and `place` for a winner) | Students, `FINISHED` |
 | `me`: `review` (`fact`, `right_count`, `played_count`, `topics`) | Students, `FINISHED` |
 
