@@ -27,7 +27,7 @@
   <dt>Attribution</dt><dd>{{ question.attribution }}{% if question.modified %} (contenu modifié){% endif %}</dd>
   <dt>Dernière modification</dt><dd>{{ question.updated_at|date:"j F Y, H:i" }}{% if can_edit and question.last_editor %}, par {{ question.last_editor }}{% endif %}</dd>
 </dl>
-{% if question.status != "archived" and question.collection != "community" %}
+{% if user.is_teacher and question.status != "archived" and question.collection != "community" %}
 <h2>Signaler une erreur</h2>
 {% if reports %}<p>Signalements en attente : {{ reports|length }}. <a href="{% url 'questions:reports' %}">Voir la liste</a></p>{% endif %}
 <form method="post" action="{% url 'questions:report' question.pk %}" class="form form--wide" novalidate>

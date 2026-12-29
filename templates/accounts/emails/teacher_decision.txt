@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour {{ user.name }},
+
+{% if is_accepted %}Votre accès enseignant sur {{ site.site_name }} est prêt. Vous pouvez choisir chaque question, créer des classes et lire les rapports complets.
+{{ link }}{% else %}Nous n'avons pas pu vérifier votre demande d'accès enseignant sur {{ site.site_name }}. Votre compte reste ouvert : vous pouvez créer des quiz et animer des parties.
+{% if site.contact_email %}
+Vous enseignez vraiment ? Écrivez-nous depuis l'adresse de votre école : {{ site.contact_email }}{% endif %}{% endif %}
+{% endautoescape %}

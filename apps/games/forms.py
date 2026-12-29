@@ -7,7 +7,7 @@ from apps.accounts.models import User
 from apps.classrooms.models import Classroom
 from apps.classrooms.selectors import classrooms_taught_by
 from apps.games.domain.modes import Mode
-from apps.games.models import MAX_TEAMS, MIN_TEAMS, Game
+from apps.games.models import MAX_TEAMS, MIN_TEAMS, Game, GameReport
 
 QUESTION_COUNTS = (5, 10, 15, 20)
 DEFAULT_COUNT = 10
@@ -57,6 +57,14 @@ class LaunchForm(GameClassroomForm):
     )
     field_order = ("mode", "team_count", "is_shuffled", "question_count", "classroom")
 
+    def __init__(self, data: QueryDict | None, *, teacher: User) -> None:
+        super().__init__(data, teacher=teacher)
+        if not teacher.is_teacher:
+            for name in ("classroom", "is_shuffled"):
+                del self.fields[name]
+            simple = [choice for choice in Game.Modes.choices if choice[0] != Mode.EVALUATION]
+            self.fields["mode"].choices = simple  # type: ignore[attr-defined]
+
     def clean(self) -> dict[str, Any]:
         """Options of another mode are ignored, even when the page has not hidden them."""
         data = super().clean() or {}
@@ -65,3 +73,17 @@ class LaunchForm(GameClassroomForm):
         if data.get("mode") != Mode.EVALUATION:
             data["is_shuffled"] = False
         return data
+
+
+class GameReportForm(forms.ModelForm):
+    class Meta:
+        model = GameReport
+        fields = ["reason", "comment"]
+        labels = {"reason": "Quel est le problème ?", "comment": "Explique (facultatif)"}
+        help_texts = {"comment": "N'écris pas de nom."}
+        widgets = {"reason": forms.RadioSelect, "comment": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["reason"].choices = GameReport.Reason.choices  # type: ignore[attr-defined]
+        self.fields["reason"].error_messages["required"] = "Choisis une raison."

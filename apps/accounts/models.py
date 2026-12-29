@@ -13,7 +13,7 @@ TWO_STEPS_PASSED = "two_steps_passed"
 
 
 class Role(models.TextChoices):
-    CONTRIBUTOR = "contributor", "Contributeur"
+    CONTRIBUTOR = "contributor", "Membre"
     TEACHER = "teacher", "Enseignant"
     ADMIN = "admin", "Administrateur"
     OWNER = "owner", "Propriétaire"
@@ -27,7 +27,7 @@ class TwoStepMethod(models.TextChoices):
 ERASED_NAME = "Compte supprimé"
 TEACHING_ROLES = (Role.TEACHER, Role.ADMIN, Role.OWNER)
 ADMIN_ROLES = (Role.ADMIN, Role.OWNER)
-# Contributors open their account alone, and the site has a single owner.
+# Members open their account alone, and the site has a single owner.
 INVITED_ROLES = ((Role.TEACHER.value, Role.TEACHER.label), (Role.ADMIN.value, Role.ADMIN.label))
 
 
@@ -266,6 +266,33 @@ class RecoveryCode(models.Model):
 
     def __str__(self) -> str:
         return f"Code de secours de {self.user}"
+
+
+class TeacherRequest(models.Model):
+    """A member says « Je suis enseignant ». The answer stays, so that nobody asks every day."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="teacher_requests")
+    school = models.CharField("école", max_length=100, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True)
+    is_accepted = models.BooleanField(null=True)
+    # Empty when the address of the school was enough.
+    decided_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"], condition=Q(decided_at=None), name="teacher_request_one_pending"
+            ),
+            models.CheckConstraint(
+                condition=Q(decided_at=None, is_accepted=None)
+                | Q(decided_at__isnull=False, is_accepted__isnull=False),
+                name="teacher_request_decided_once",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} – {self.school}"
 
 
 class EmailCode(models.Model):

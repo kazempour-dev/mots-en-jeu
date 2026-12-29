@@ -26,6 +26,7 @@ from apps.accounts.models import (
     normalize_email,
 )
 from apps.accounts.services import may_manage
+from apps.accounts.teachers import check_new_address
 from apps.accounts.tokens import generate_token, hash_token
 from apps.core.errors import BusinessError
 from apps.core.selectors import get_site_settings, list_blocked_words
@@ -159,6 +160,7 @@ def confirm_email_change(user_id: int, token: str) -> None:
     user.email = change.email
     user.save(update_fields=["email"])
     change.delete()
+    check_new_address(user)
     # A code already sent to the former address must not work any more.
     EmailCode.objects.filter(user=user).delete()
     transaction.on_commit(lambda: send_email_changed_notice(former))
@@ -188,6 +190,7 @@ def erase_account(user_id: int, *, by: User) -> None:
     user.save()
     user.recovery_codes.all().delete()
     user.trusted_devices.all().delete()
+    user.teacher_requests.all().delete()
     EmailCode.objects.filter(user=user).delete()
     EmailChange.objects.filter(user=user).delete()
     Registration.objects.filter(email=former_email).delete()

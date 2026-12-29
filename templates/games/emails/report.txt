@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour,
+
+Un joueur signale une partie sur {{ site_name }}.
+Partie : {{ game.title }} (code {{ game.pin }})
+Compte : {{ game.teacher.name }} ({{ game.teacher.email }})
+
+Lisez le signalement, arrêtez la partie ou bloquez le compte ici :
+{{ link }}
+{% endautoescape %}

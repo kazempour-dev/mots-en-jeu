@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Je suis enseignant{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Je suis enseignant</h1>
+{% if is_waiting %}
+<p class="notice"><strong>Votre demande est envoyée.</strong> Vous recevrez la réponse par e-mail. En attendant, vous pouvez déjà créer des quiz et animer des parties.</p>
+<p><a class="button" href="{% url 'accounts:dashboard' %}">Retour au tableau de bord</a></p>
+{% else %}
+<p>L'accès enseignant ajoute :</p>
+<ul>
+  <li>le choix de chaque question officielle, avec sa réponse ;</li>
+  <li>des classes et des rapports complets, à télécharger ;</li>
+  <li>le mode Évaluation et jusqu'à 200 joueurs.</li>
+</ul>
+<p>Les questions officielles servent aux élèves : nous vérifions donc chaque demande. Si votre adresse {{ user.email }} est celle d'une école que nous connaissons, l'accès s'ouvre tout de suite. Sinon, une personne lit votre demande.</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <button class="button">Envoyer la demande</button>
+  <a href="{% url 'accounts:dashboard' %}">Annuler</a>
+</form>
+{% endif %}
+{% endblock %}

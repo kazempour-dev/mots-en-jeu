@@ -260,6 +260,15 @@ class PasswordForm(forms.Form):
         return password
 
 
+class TeacherRequestForm(forms.Form):
+    school = forms.CharField(
+        label="Nom de votre école",
+        max_length=100,
+        help_text="Avec la ville, par exemple « École Test, Genève ».",
+        widget=forms.TextInput(attrs={"autocomplete": "organization"}),
+    )
+
+
 class TwoStepMethodForm(PasswordForm):
     """Before the second step is set up. Administrators have no choice of method."""
 

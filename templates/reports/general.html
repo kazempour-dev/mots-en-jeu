@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Résultats – {{ game.title }}{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>{{ game.title }}</h1>
+  <a href="{% url 'games:host' game.public_id %}">Voir le podium</a>
+</div>
+<p>Partie du {{ game.finished_at|date:"j F Y, H:i" }} · mode {{ game.get_mode_display }} · {{ player_count }} joueur{{ player_count|pluriel }}</p>
+{% if total %}
+<ul class="counts">
+  <li><strong>{{ total.percent }} %</strong> de réussite</li>
+  <li><strong>{{ total.answered }}</strong> réponse{{ total.answered|pluriel }} sur {{ total.expected }} attendue{{ total.expected|pluriel }}</li>
+</ul>
+{% if total.expected < min_reliable %}<p class="notice">Il y a encore peu de réponses : ces pourcentages ne sont qu'une indication.</p>{% endif %}
+<h2>Thèmes à revoir</h2>
+{% if to_review %}
+  <ul class="teach-again">{% for topic in to_review %}<li><strong>{{ topic.label }}</strong> : {{ topic.percent }} % de réussite</li>{% endfor %}</ul>
+  <form method="post" action="{% url 'reports:review_game' game.public_id %}">{% csrf_token %}<button class="button">Créer un quiz de révision</button> <span class="field__help">Avec les questions mal réussies, complétées par d'autres sur les mêmes thèmes.</span></form>
+{% else %}<p>Tous les thèmes sont bien réussis. Bravo !</p>{% endif %}
+<h2>Par thème</h2>
+{% include "reports/_rates.html" with rates=topics caption="Réussite par thème" heading="Thème" %}
+<h2>Par question</h2>
+<div class="table">
+  <table>
+    <caption>Dans l'ordre de la partie. Le texte des questions officielles n'est montré que pendant le jeu.</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Réussite</th></tr></thead>
+    <tbody>{% for question in questions %}
+      <tr><th scope="row">Question {{ forloop.counter }}<span class="row__detail">{{ question.level }} · {{ question.topic }} · {{ question.type }}</span></th>
+      <td class="rate"><meter min="0" max="100" value="{{ question.percent }}" aria-hidden="true"></meter> {{ question.percent }} %</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">Aucune question n'a été jouée jusqu'au bout. Il n'y a donc pas de résultat.</p>
+{% endif %}
+<p>Les noms des joueurs sont effacés dans les 24 heures. Ces résultats aident à apprendre, ils ne sont pas une note.</p>
+<p><a href="{% url 'games:list' %}">Retour aux parties</a></p>
+{% endblock %}

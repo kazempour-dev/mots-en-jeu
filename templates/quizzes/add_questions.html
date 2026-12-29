@@ -8,6 +8,7 @@
   <a class="button" href="{% url 'quizzes:detail' quiz.pk %}">Terminer</a>
 </div>
 <p>Quiz : <strong>{{ quiz.title }}</strong>, {{ question_count }} question{{ question_count|pluriel }} pour le moment.</p>
+{% if not user.is_teacher %}<p>Vous ajoutez ici vos propres questions. <a href="{% url 'questions:choose_type' %}">Écrire une question</a>. Pour une question de la communauté, ouvrez-la dans <a href="{% url 'community:list' %}">Communauté</a>, puis choisissez ce quiz.</p>{% endif %}
 <form class="form form--filters" role="search" novalidate>
   {{ form }}
   <button class="button button--quiet">Filtrer</button>

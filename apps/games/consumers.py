@@ -242,7 +242,7 @@ class PlayerConsumer(GameConsumer):
 
 
 class HostConsumer(GameConsumer):
-    access = Access.TEACHER
+    access = Access.SIGNED_IN
     messages = protocol.host_messages
 
     async def connect(self) -> None:
@@ -334,7 +334,7 @@ class HostConsumer(GameConsumer):
 
     def _find_game(self) -> Game | None:
         user = User.objects.filter(pk=self.user_id, is_active=True).first()
-        if user is None or not user.is_teacher:
+        if user is None:
             return None
         public_id = self.scope["url_route"]["kwargs"]["game_id"]
         return selectors.games_of(user).filter(public_id=public_id).first()

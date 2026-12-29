@@ -552,17 +552,18 @@ def test_contributor_reaches_neither_the_bank_nor_the_classes(
     quiz = make_quiz(teacher, official)
     client = sign_in(author)
     for url in (
-        "/questions/",
         f"/questions/{official.pk}/",
         f"/questions/{official.pk}/modifier/",
-        "/questions/importer/",
-        "/questions/medias/",
         f"/quiz/{quiz.pk}/",
         f"/quiz/{quiz.pk}/ajouter/",
-        "/quiz/",
+        f"/quiz/{quiz.pk}/lancer/",
+    ):
+        assert client.get(url).status_code == 404, url
+    for url in (
+        "/questions/importer/",
+        "/questions/medias/",
         "/classes/",
-        "/parties/",
-        "/aide/",
+        "/aide/guide/",
         "/administration/utilisateurs/",
         "/administration/reglages/",
         "/communaute/moderation/",

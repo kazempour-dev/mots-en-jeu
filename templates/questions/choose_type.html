@@ -9,5 +9,5 @@
   <li class="card"><h2><a href="{% url 'questions:create' 'texte' %}">Réponse écrite</a></h2><p>L'élève écrit un mot ou une expression.</p></li>
   <li class="card"><h2><a href="{% url 'questions:create' 'ordre' %}">Mots à ordonner</a></h2><p>L'élève remet les mots d'une phrase dans l'ordre.</p></li>
 </ul>
-<p>Beaucoup de questions ? <a href="{% url 'questions:import' %}">Importez un fichier CSV</a>.</p>
+{% if user.is_teacher %}<p>Beaucoup de questions ? <a href="{% url 'questions:import' %}">Importez un fichier CSV</a>.</p>{% endif %}
 {% endblock %}

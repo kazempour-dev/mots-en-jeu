@@ -23,6 +23,9 @@ def visible_quizzes(user: User) -> QuerySet[Quiz]:
     """Quizzes that the user may open, play and copy."""
     if user.is_admin:
         return Quiz.objects.all()
+    if not user.is_teacher:
+        # A quiz shared before the account lost its access shows the answers of a colleague.
+        return Quiz.objects.filter(owner=user)
     return Quiz.objects.filter(Q(owner=user) | Q(quizshare__teacher=user)).distinct()
 
 
@@ -43,13 +46,19 @@ def playable_items(quiz: Quiz) -> QuerySet[QuizQuestion]:
     return quiz_items(quiz).filter(question__in=playable_questions())
 
 
-def addable_questions(quiz: Quiz) -> QuerySet[Question]:
-    """Official questions, and those of the teacher who owns the quiz.
+def usable_questions(quiz: Quiz) -> QuerySet[Question]:
+    """Official questions, and those of the person who owns the quiz.
 
-    That includes the copies of community questions that this teacher already accepted.
+    That includes the copies of community questions that this person already accepted.
     """
     allowed = Q(collection=Collection.OFFICIAL) | Q(owner=quiz.owner_id)
     return playable_questions().filter(allowed).exclude(quiz_items__quiz=quiz)
+
+
+def addable_questions(quiz: Quiz) -> QuerySet[Question]:
+    """What the owner of the quiz may pick one by one. Members pick their own questions only."""
+    questions = usable_questions(quiz)
+    return questions if quiz.owner.is_teacher else questions.filter(owner=quiz.owner_id)
 
 
 def offered_questions(quiz: Quiz) -> QuerySet[Question]:
@@ -97,6 +106,8 @@ def copyable_items(quiz: Quiz, user: User) -> QuerySet[QuizQuestion]:
 
 def visible_questions(user: User) -> QuerySet[Question]:
     """Questions that the user may open, one at a time, with their answer."""
+    if not user.is_teacher:
+        return Question.objects.filter(owner=user)
     return Question.objects.filter(
         Q(pk__in=editable_questions(user))
         | Q(collection=Collection.OFFICIAL, status=Status.PUBLISHED)

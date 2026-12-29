@@ -124,5 +124,6 @@
   <p>Ton enseignant t'a retiré, ou cette partie n'est plus ouverte sur ce téléphone.</p>
   {% if not game.is_test %}<p><a class="button" href="{% url 'games:enter_pin' %}">Entrer un code PIN</a></p>{% endif %}
 </section>
+{% if not game.is_test %}<p class="report-game"><a href="{% url 'games:report_game' game.public_id %}" target="_blank" rel="noopener">Signaler cette partie<span class="visually-hidden"> (nouvel onglet)</span></a></p>{% endif %}
 <div class="flying" id="flying" aria-hidden="true"></div>
 {% endblock %}

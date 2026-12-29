@@ -5,6 +5,8 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db.models import QuerySet, TextChoices
 
 from apps.accounts.models import User
+from apps.core.selectors import list_blocked_words
+from apps.core.wording import contains_blocked_word
 from apps.questions.domain.csv_example import EXAMPLES
 from apps.questions.domain.drafts import (
     MAX_CHOICES,
@@ -140,6 +142,7 @@ class QuestionForm(forms.ModelForm):
 
     def __init__(self, *args: Any, editor: User, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.editor = editor
         for field in self.fields.values():
             if isinstance(field.widget, PictureSelect) and not isinstance(
                 field.widget, TopicSelect
@@ -199,6 +202,11 @@ class QuestionForm(forms.ModelForm):
             time_limit=data.get("time_limit") or self.instance.time_limit,
             **self.answer_values(),
         )
+        texts = (draft.statement, *draft.choices, *draft.answers, draft.explanation)
+        if not self.editor.is_teacher and contains_blocked_word(
+            " ".join(texts), list_blocked_words()
+        ):
+            self.add_error("statement", "Un mot de cette question n'est pas accepté sur ce site.")
         for error in validate_draft(draft):
             name = self.field_of_part.get(error.part, error.part.value)
             if name not in self.errors:

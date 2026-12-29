@@ -4,7 +4,7 @@
 {% block content %}
 <h1>Créer un compte</h1>
 <p class="notice"><strong>Pour jouer ou vous entraîner, vous n'avez pas besoin de compte.</strong> <a href="{% url 'core:home' %}">Rejoindre une partie</a> · <a href="{% url 'practice:choose' %}">S'entraîner</a></p>
-<p>Avec un compte gratuit, vous créez des questions et de courtes ressources pour la communauté.</p>
+<p>Avec un compte gratuit, vous créez des quiz, vous animez des parties en direct et vous partagez des questions avec la communauté. Vous enseignez ? Demandez l'accès enseignant après l'inscription.</p>
 <form method="post" class="form" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}

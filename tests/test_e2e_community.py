@@ -72,6 +72,7 @@ def test_new_member_publishes(pages: list[Page], monkeypatch: pytest.MonkeyPatch
     page.get_by_role("button", name="Confirmer mon compte").click()
     expect(page.get_by_text("Bienvenue, Nouvelle Plume")).to_be_visible()
     page.get_by_role("link", name="Plus tard").click()
+    page.get_by_role("navigation").get_by_role("link", name="Communauté").click()
 
     page.get_by_role("link", name="Contribuer").click()
     check_page(page, "communaute-contribuer")

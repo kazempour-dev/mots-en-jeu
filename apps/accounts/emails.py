@@ -8,7 +8,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.models import Invitation, User
+from apps.accounts.models import Invitation, Role, TeacherRequest, User
 from apps.core.selectors import get_site_settings
 
 logger = logging.getLogger(__name__)
@@ -125,6 +125,39 @@ def send_two_steps_email(user: User, change: str) -> None:
     send_in_background(
         subject=f"Connexion en deux étapes : changement sur {site_name}",
         message=render_to_string("accounts/emails/two_steps.txt", context),
+        recipient=user.email,
+    )
+
+
+def send_teacher_request_email(request: TeacherRequest) -> None:
+    """The owner decides on the page of the accounts, with one click."""
+    site_name = get_site_settings().site_name
+    context = {
+        "request": request,
+        "site_name": site_name,
+        "link": _link("accounts:users") + "#demandes",
+    }
+    message = render_to_string("accounts/emails/teacher_request.txt", context)
+    owners = User.objects.filter(role=Role.OWNER, is_active=True)
+    for email in owners.values_list("email", flat=True):
+        send_in_background(
+            subject=f"{site_name} : une personne demande l'accès enseignant",
+            message=message,
+            recipient=email,
+        )
+
+
+def send_teacher_decision_email(user: User, *, is_accepted: bool) -> None:
+    site = get_site_settings()
+    context = {
+        "user": user,
+        "site": site,
+        "is_accepted": is_accepted,
+        "link": _link("accounts:dashboard"),
+    }
+    send_in_background(
+        subject=f"Votre demande d'accès enseignant sur {site.site_name}",
+        message=render_to_string("accounts/emails/teacher_decision.txt", context),
         recipient=user.email,
     )
 

@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user, teacher_required
+from apps.core.permissions import current_user, signed_in_required, teacher_required
 from apps.core.ratelimit import RateLimit, take_turn
 from apps.questions.domain.cards import LEVEL_CARDS
 from apps.questions.models import Level
@@ -26,7 +26,7 @@ DRAFT_KEY = "quiz-draft"
 SEARCHES_PER_TEACHER = RateLimit("question-search", 300, 60 * 60)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def quiz_list(request: HttpRequest) -> HttpResponse:
     user = current_user(request)
@@ -38,7 +38,7 @@ def quiz_list(request: HttpRequest) -> HttpResponse:
     return render(request, "quizzes/list.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def new(request: HttpRequest) -> HttpResponse:
     """Choose levels and topics on cards. The site draws the questions."""
@@ -81,7 +81,7 @@ def new(request: HttpRequest) -> HttpResponse:
     return render(request, "quizzes/new.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def review_draft(request: HttpRequest) -> HttpResponse:
     """Every question with its answer, to replace, remove or move before saving."""
@@ -99,7 +99,7 @@ def review_draft(request: HttpRequest) -> HttpResponse:
     return render(request, "quizzes/review_draft.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def new_by_hand(request: HttpRequest) -> HttpResponse:
     """« Choisir moi-même »: a title first, then the search with its filters."""
@@ -111,7 +111,7 @@ def new_by_hand(request: HttpRequest) -> HttpResponse:
     return render(request, "quizzes/new_by_hand.html", {"form": form})
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def quiz_detail(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
@@ -129,7 +129,7 @@ def quiz_detail(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "quizzes/detail.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def rename(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -138,11 +138,11 @@ def rename(request: HttpRequest, quiz_id: int) -> HttpResponse:
         services.rename_quiz(quiz, form.cleaned_data["title"])
         messages.success(request, "Le titre est enregistré.")
     else:
-        messages.error(request, "Le titre doit avoir de 1 à 100 caractères.")
+        messages.error(request, str(form.errors["title"][0]))
     return redirect("quizzes:detail", quiz_id)
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def add_questions(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -173,7 +173,7 @@ def add_questions(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "quizzes/add_questions.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def change_item(request: HttpRequest, quiz_id: int, item_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -196,7 +196,7 @@ def share(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "quizzes/share.html", {"quiz": quiz, "form": form})
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def copy(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
@@ -211,7 +211,7 @@ def copy(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return redirect("quizzes:detail", duplicate.pk)
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def delete(request: HttpRequest, quiz_id: int) -> HttpResponse:
     quiz = _get_editable(request, quiz_id)
@@ -283,9 +283,14 @@ def _read_action(request: HttpRequest) -> tuple[str, int]:
 
 
 def _may_see_answers(request: HttpRequest, amount: int) -> bool:
-    """The same daily limit as the pages of the questions, which show the answer too."""
+    """The same daily limit as the pages of the questions, which show the answer too.
+
+    Members see neither the text nor the answer, so nothing counts for them.
+    """
     user = current_user(request)
-    return user.is_admin or take_turn(bank.ANSWERS_PER_TEACHER, str(user.pk), amount)
+    if user.is_admin or not user.is_teacher:
+        return True
+    return take_turn(bank.ANSWERS_PER_TEACHER, str(user.pk), amount)
 
 
 def _load_draft(request: HttpRequest) -> QuizDraft | None:

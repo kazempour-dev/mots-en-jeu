@@ -24,7 +24,7 @@
   {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
   {% for field in form.main_fields %}
     {{ field.as_field_group }}
-    {% if field.name == "image" %}
+    {% if field.name == "image" and user.is_teacher %}
       <details class="upload"{% if is_upload_refused %} open{% endif %}>
         <summary>Ajouter ou remplacer l'image depuis votre appareil</summary>
         {{ upload }}

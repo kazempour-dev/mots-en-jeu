@@ -151,7 +151,7 @@ def test_deactivated_teacher_loses_access_until_reactivated(
 def test_only_the_owner_manages_administrators(
     owner_client: Client, admin_client: Client, admin_user: User, teacher: User, owner: User
 ) -> None:
-    role = f"{USERS_URL}{teacher.pk}/role/"
+    role = f"{USERS_URL}{teacher.pk}/role/?role=admin"
     assert admin_client.post(role).status_code == 403
     assert "Administrateur" in owner_client.get(role).text
     owner_client.post(role)
@@ -163,7 +163,7 @@ def test_only_the_owner_manages_administrators(
         assert admin_client.post(f"{USERS_URL}{target.pk}/role/").status_code == 403
         assert admin_client.post(f"{USERS_URL}{target.pk}/deux-etapes/").status_code == 403
     assert User.objects.filter(is_active=True).count() == 3
-    owner_client.post(role)
+    owner_client.post(role.replace("=admin", "=teacher"))
     teacher.refresh_from_db()
     assert teacher.role == Role.TEACHER
 

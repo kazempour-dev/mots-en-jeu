@@ -14,7 +14,8 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.core.errors import BusinessError
 from apps.core.middleware import allow_own_frame
-from apps.core.permissions import current_user, teacher_required
+from apps.core.permissions import current_user, signed_in_required, teacher_required
+from apps.core.ratelimit import RateLimit, take_turn
 from apps.games.domain import sounds
 from apps.games.domain.fun import Reaction
 from apps.games.domain.states import State
@@ -26,9 +27,10 @@ from apps.games.views.student import current_player, remember_player
 from apps.quizzes.selectors import playable_items, visible_quizzes
 
 HISTORY_PAGE_SIZE = 50
+TESTS_PER_MEMBER = RateLimit("member-tests", 10, 24 * 60 * 60)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def game_list(request: HttpRequest) -> HttpResponse:
     games = with_player_count(real_games_of(current_user(request)))
@@ -40,7 +42,7 @@ def game_list(request: HttpRequest) -> HttpResponse:
     return render(request, "games/list.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def launch(request: HttpRequest, quiz_id: int) -> HttpResponse:
     user = current_user(request)
@@ -65,12 +67,15 @@ def launch(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return render(request, "games/launch.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def try_quiz(request: HttpRequest, quiz_id: int) -> HttpResponse:
     """Start a game that the teacher plays alone."""
     user = current_user(request)
     quiz = get_object_or_404(visible_quizzes(user), pk=quiz_id)
+    if not user.is_teacher and not take_turn(TESTS_PER_MEMBER, str(user.pk)):
+        messages.error(request, "Vous avez fait beaucoup d'essais aujourd'hui. Revenez demain.")
+        return redirect("quizzes:detail", quiz_id)
     try:
         game, token = start_test_game(quiz, teacher=user)
     except BusinessError as error:
@@ -79,7 +84,7 @@ def try_quiz(request: HttpRequest, quiz_id: int) -> HttpResponse:
     return remember_player(redirect("games:test", game.public_id), token)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def test_screens(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     """The big screen and the phone of a test game, side by side."""
@@ -93,7 +98,7 @@ def test_screens(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return render(request, "games/test.html", {"game": game})
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def host(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = get_object_or_404(games_of(current_user(request)), public_id=game_id)
@@ -111,7 +116,7 @@ def host(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return allow_own_frame(response) if game.is_test else response
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def listen(request: HttpRequest) -> HttpResponse:
     """Every sound of the big screen, to choose the music before a lesson."""
@@ -135,14 +140,14 @@ def certificate(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return render(request, "games/certificate.html", {"game": game, "titles": titles})
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def qr_code(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = get_object_or_404(games_of(current_user(request)), public_id=game_id)
     return _qr_image(reverse("games:join", args=[game.pin]))
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def poster(request: HttpRequest) -> HttpResponse:
     """A page to print once: a game has a new code each time, so it opens the entry page only."""
@@ -150,7 +155,7 @@ def poster(request: HttpRequest) -> HttpResponse:
     return render(request, "games/poster.html", {"address": address})
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def poster_qr_code(request: HttpRequest) -> HttpResponse:
     return _qr_image(reverse("games:enter_pin"))

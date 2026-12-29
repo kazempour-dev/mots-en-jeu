@@ -55,6 +55,8 @@ class Game(models.Model):
     entry_locked = models.BooleanField(default=False)
     # Played by the teacher alone, to try a quiz. Left out of every list and report.
     is_test = models.BooleanField(default=False)
+    # Hosted by a member who is not a verified teacher: smaller limits, names kept for one day.
+    is_by_member = models.BooleanField(default=False)
     weight_base = models.PositiveSmallIntegerField()
     weight_speed = models.PositiveSmallIntegerField()
     weight_accuracy = models.PositiveSmallIntegerField()
@@ -94,6 +96,11 @@ class Game(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(is_test=False) | Q(classroom=None), name="game_test_without_classroom"
+            ),
+            models.CheckConstraint(
+                condition=Q(is_by_member=False)
+                | (Q(classroom=None) & ~Q(mode=Mode.EVALUATION.value)),
+                name="game_of_member_is_simple",
             ),
         ]
 
@@ -266,6 +273,36 @@ class Participation(models.Model):
 
     def __str__(self) -> str:
         return f"{self.player} – {self.question}"
+
+
+class GameReport(models.Model):
+    """« Signaler cette partie »: a player warns the administrators. Nobody sees who."""
+
+    class Reason(models.TextChoices):
+        RUDE = "rude", "Des mots ou des images choquants"
+        PERSONAL = "personal", "Des informations sur une personne"
+        MISUSE = "misuse", "Ce n'est pas un jeu de français"
+        OTHER = "other", "Autre chose"
+
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="reports")
+    player = models.ForeignKey(Player, on_delete=models.SET_NULL, null=True, related_name="+")
+    reason = models.CharField("raison", max_length=8, choices=Reason)
+    comment = models.CharField("précision", max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["game", "player"], name="game_report_once"),
+            models.CheckConstraint(
+                condition=Q(reason__in=["rude", "personal", "misuse", "other"]),
+                name="game_report_reason",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.get_reason_display()
 
 
 class Answer(models.Model):

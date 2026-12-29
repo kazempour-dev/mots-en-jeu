@@ -8,12 +8,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
-from apps.accounts import services, two_steps
+from apps.accounts import services, teachers, two_steps
 from apps.accounts.forms import InvitationForm
 from apps.accounts.models import Invitation, Role, User
 from apps.accounts.selectors import list_pending_invitations, list_users
 from apps.core.errors import BusinessError
 from apps.core.permissions import admin_required, current_user
+from apps.games.services.safety import end_games_of
 
 PAGE_SIZE = 50
 
@@ -41,13 +42,14 @@ def users(request: HttpRequest) -> HttpResponse:
         "accounts": [
             (
                 account,
-                services.possible_role(account, by=actor),
+                services.possible_roles(account, by=actor),
                 services.may_manage(actor, account),
             )
             for account in page
         ],
         "page": page,
         "invitations": list_pending_invitations(),
+        "requests": teachers.list_pending_requests(),
     }
     return render(request, "accounts/users.html", context)
 
@@ -92,6 +94,7 @@ def deactivate_user(request: HttpRequest, user_id: int) -> HttpResponse:
     if request.method == "POST":
         try:
             services.deactivate_user(user_id, by=current_user(request))
+            end_games_of(user)
         except BusinessError as error:
             messages.error(request, str(error))
         else:
@@ -100,6 +103,7 @@ def deactivate_user(request: HttpRequest, user_id: int) -> HttpResponse:
     context = {
         "title": "Désactiver ce compte ?",
         "text": f"{user.name} ({user.email}) ne pourra plus se connecter. "
+        "Ses parties en cours s'arrêtent. "
         "Ses données sont conservées et vous pourrez réactiver le compte.",
         "action": "Désactiver le compte",
         "back_url": reverse("accounts:users"),
@@ -123,9 +127,12 @@ def reactivate_user(request: HttpRequest, user_id: int) -> HttpResponse:
 @admin_required
 @require_http_methods(["GET", "POST"])
 def change_role(request: HttpRequest, user_id: int) -> HttpResponse:
-    """Appoint or remove an administrator, or let a contributor become a teacher."""
+    """Appoint or remove an administrator or a teacher."""
     user = get_object_or_404(User, pk=user_id)
-    role = services.possible_role(user, by=current_user(request))
+    asked = request.GET.get("role", "")
+    role = next(
+        (r for r in services.possible_roles(user, by=current_user(request)) if r == asked), None
+    )
     if role is None:
         raise PermissionDenied
     if request.method == "POST":
@@ -144,6 +151,26 @@ def change_role(request: HttpRequest, user_id: int) -> HttpResponse:
         "back_url": reverse("accounts:users"),
     }
     return render(request, "components/confirm.html", context)
+
+
+@admin_required
+@require_POST
+def decide_teacher(request: HttpRequest, request_id: int) -> HttpResponse:
+    """« Accepter » or « Refuser », on the list of the requests."""
+    try:
+        found = teachers.decide(
+            request_id, accept="accept" in request.POST, by=current_user(request)
+        )
+    except BusinessError as error:
+        messages.error(request, str(error))
+    else:
+        answer = (
+            "a maintenant l'accès enseignant" if found.is_accepted else "garde un compte membre"
+        )
+        messages.success(
+            request, f"{found.user.name} {answer}. Un e-mail part vers cette personne."
+        )
+    return redirect("accounts:users")
 
 
 @admin_required

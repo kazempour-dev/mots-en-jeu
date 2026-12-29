@@ -118,5 +118,5 @@ def test_shared_quiz_can_be_copied_but_not_changed(
 
 def test_admin_sees_every_quiz(admin_client: Client, colleague: User) -> None:
     quiz = make_quiz(colleague)
-    assert "Quiz des autres enseignants" in admin_client.get(reverse("quizzes:list")).text
+    assert "Quiz des autres comptes" in admin_client.get(reverse("quizzes:list")).text
     assert admin_client.get(reverse("quizzes:share", args=[quiz.pk])).status_code == 200

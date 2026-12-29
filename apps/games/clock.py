@@ -21,7 +21,7 @@ from apps.games.services.hosting import (
     close_if_everyone_answered,
     end_idle_games,
 )
-from apps.games.services.privacy import anonymise_old_games
+from apps.games.services.privacy import anonymise_old_games, forget_closed_reports
 from apps.questions.services.imports import erase_expired_previews
 
 logger = logging.getLogger(__name__)
@@ -55,6 +55,7 @@ def close_completed_questions() -> None:
 
 def forget_old_data() -> None:
     anonymise_old_games(now=timezone.now())
+    forget_closed_reports(now=timezone.now())
     erase_expired_previews()
     forget_unconfirmed()
     call_command("clearsessions")

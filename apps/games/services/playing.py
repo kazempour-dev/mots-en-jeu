@@ -17,14 +17,13 @@ from apps.games.domain.states import State
 from apps.games.models import Answer, AnswerValue, Game, Participation, Player, Team
 from apps.games.selectors import active_players
 from apps.games.services.hosting import NETWORK_GRACE, create_game, end_test_games, lock_game
+from apps.games.services.limits import check_new_player
 from apps.games.tokens import generate_player_token, hash_player_token
 from apps.questions.domain.drafts import MAX_ANSWER, Kind, clean_text
 from apps.questions.domain.word_order import arrange
 from apps.questions.services.questions import report_error
 from apps.quizzes.models import Quiz
 
-# Above the 200 players promised, so that a few reconnections under a new name still fit.
-MAX_PLAYERS = 250
 # A game ends after an hour without activity, so its last activity may be a minute old.
 ACTIVITY_PRECISION = timedelta(minutes=1)
 TEST_NICKNAME = "Élève test"
@@ -137,8 +136,7 @@ def _enter(game: Game, nickname: str) -> str:
         raise BusinessError(
             "Ce nom est déjà pris. Ajoute une lettre ou un chiffre, pas ton nom de famille."
         )
-    if others["active"] >= MAX_PLAYERS:
-        raise BusinessError("Cette partie est complète.")
+    check_new_player(game, others["active"])
 
     token = generate_player_token()
     Player.objects.create(

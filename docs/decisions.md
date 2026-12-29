@@ -135,6 +135,7 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | A72 | One privacy text instead of two, without "En cas de différence". Outdated details are corrected, the meaning stays. The join page keeps `nom de famille`; the error report of pupils says `N'écris pas ton nom.` | Asked by the owner. Two texts with a rule for conflicts are hard to read. |
 | A73 | The top of the home page is dark petrol with moving letters, and a soft coral joins the yellow as an accent. The other light pages stay light. | Asked by the owner in the final work order. It changes A43 for the home page only. |
 | A74 | Levels and topics are chosen on illustrated cards, by pupils and by teachers. A teacher gets an automatic quiz to check before saving. The search with filters stays, as `Choisir moi-même`. | Asked by the owner. A picture and an example help pupils who read little French. |
+| A75 | Everybody with a confirmed account creates quizzes and hosts games. Verified teachers keep the official answers, the classes, the full reports and the assessment. | Work order of the owner, 2026-12-28. |
 
 ## Defaults
 
@@ -355,6 +356,11 @@ Asked by the owner in three parts: teacher guidance, names and legal pages, open
 | D151 | "Se souvenir de cet appareil" is not offered to administrators: their code is asked at every login. A new password, another method or switching off the second step forgets every device. |
 | D152 | The offer of a second step is shown once, right after the first login. The method cannot be changed in one step: switch it off, then on again, with the password each time. |
 | D153 | Legal texts live in the database, so `core/legal_changes.py` replaces only the sentences that a migration names. A sentence that the owner rewrote stays. |
+| D154 | A member is the role `contributor`, shown as « Membre ». Members use every mode except `Évaluation`, start 10 trials and write 60 questions a day, and add no picture of their own, because nobody checks it. Closing the account deletes their quizzes, games and private questions. |
+| D155 | Accepting a teacher needs a signed-in administrator: the email links to the list, where one click decides. A link that decides alone would work for everybody who reads the email. |
+| D156 | A verified teacher whose address changes is a member until the new address is checked, by the list or by a person. Classes and reports are kept meanwhile. |
+| D157 | Names in games of members are replaced after 23 hours, because the clock looks every hour and the promise is 24. Closed reports are deleted after 30 days. |
+| D158 | The site is « busy » from 250 connected players (`GAME_BUSY_PLAYERS`): then only verified teachers start games. |
 
 ### Rate limits (confirmed by the load test)
 

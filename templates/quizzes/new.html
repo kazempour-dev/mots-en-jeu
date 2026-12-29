@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-title">
   <h1>Nouveau quiz</h1>
-  <a class="button button--quiet" href="{% url 'quizzes:new_by_hand' %}">Choisir moi-même</a>
+  <a class="button button--quiet" href="{% url 'quizzes:new_by_hand' %}">{% if user.is_teacher %}Choisir moi-même{% else %}Avec mes questions{% endif %}</a>
 </div>
 <p>Choisissez un ou plusieurs niveaux et thèmes. Le site mélange les thèmes et les types de questions. Vous vérifiez tout avant d'enregistrer.</p>
 <form method="post" action="{% url 'quizzes:new' %}" novalidate data-topic-cards>

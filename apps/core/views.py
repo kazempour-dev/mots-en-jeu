@@ -8,7 +8,12 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.forms import SECTIONS
-from apps.core.permissions import admin_required, current_user, teacher_required
+from apps.core.permissions import (
+    admin_required,
+    current_user,
+    signed_in_required,
+    teacher_required,
+)
 from apps.core.public_pages import PUBLIC_PAGES
 from apps.core.selectors import (
     CONTACT_PLACE,
@@ -113,10 +118,18 @@ def _render_legal_page(request: HttpRequest, title: str, name: str) -> HttpRespo
     return render(request, "core/legal.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def help_page(request: HttpRequest) -> HttpResponse:
-    return render(request, "core/help.html")
+    is_teacher = current_user(request).is_teacher
+    return render(request, "core/help.html" if is_teacher else "core/help_member.html")
+
+
+@signed_in_required
+@require_safe
+def first_game(request: HttpRequest) -> HttpResponse:
+    """« Créer ma première partie », for somebody who never hosted a game."""
+    return render(request, "core/first_game.html")
 
 
 @teacher_required

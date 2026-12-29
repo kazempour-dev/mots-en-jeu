@@ -122,7 +122,7 @@
   <ul class="awards" id="awards" aria-label="Prix"></ul>
   {% include "games/_goal.html" %}
   {% if game.is_test %}<p>Fin de l'essai. Après une vraie partie, le rapport s'ouvre ici.</p>
-  {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">Voir le rapport</a> <a class="button button--quiet" href="{% url 'games:certificate' game.public_id %}">Imprimer un certificat</a> <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
+  {% else %}<p class="toolbar"><a class="button" href="{% url 'reports:game' game.public_id %}">{% if user.is_teacher %}Voir le rapport</a> <a class="button button--quiet" href="{% url 'games:certificate' game.public_id %}">Imprimer un certificat</a>{% else %}Voir les résultats</a>{% endif %} <a href="{% url 'games:list' %}">Retour aux parties</a></p>{% endif %}
 </section>
 
 <section data-screen="ASSESSMENT_OVER" hidden>

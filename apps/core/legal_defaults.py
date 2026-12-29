@@ -30,23 +30,28 @@ Il n'y a pas de publicité, et aucun autre site ne suit ta visite.
 Nous gardons le prénom ou le pseudonyme que tu écris, ton équipe, tes réponses, \
 le moment et la durée de tes réponses, tes points, et si tu as choisi « J'ai compris » \
 ou « À revoir ».
-Ton enseignant peut relier la partie à une classe. \
+Une partie est animée par un enseignant vérifié ou par un membre du site. \
+Un enseignant peut relier la partie à une classe. \
 Le site ne contient aucune liste d'élèves.
-Ces données servent à faire fonctionner la partie et à montrer les résultats à ton enseignant.
+Ces données servent à faire fonctionner la partie et à montrer les résultats \
+à la personne qui l'anime.
 
 ## Combien de temps ?
-{jours} jours après la fin de la partie, ton prénom ou ton pseudonyme est remplacé \
-par « Joueur 1 », « Joueur 2 », etc. Les réponses que tu as écrites au clavier sont effacées.
+Ton prénom ou ton pseudonyme est remplacé par « Joueur 1 », « Joueur 2 », etc. : \
+{jours} jours après la fin d'une partie animée par un enseignant, \
+et dans les 24 heures après la fin d'une partie animée par un membre. \
+Les réponses que tu as écrites au clavier sont effacées en même temps.
 Les autres résultats restent, sans ton nom : les points, les choix et les durées.
 Cette règle vaut aussi pour les copies de sécurité du site. Chaque copie est effacée \
 après environ 14 jours.
 
 ## Qui peut voir tes données ?
-Pendant la partie, toute la classe peut voir ton prénom ou ton pseudonyme \
+Pendant la partie, tous les participants peuvent voir ton prénom ou ton pseudonyme \
 au grand écran, et tes points si tu es parmi les premiers. \
-À la fin, elle voit aussi les noms des joueurs qui gagnent un prix. \
-Ensuite, seuls ton enseignant et les administrateurs du site voient les résultats. \
-Ton enseignant peut les télécharger dans un fichier. Nous ne vendons pas ces données.
+À la fin, ils voient aussi les noms des joueurs qui gagnent un prix. \
+Ensuite, un enseignant voit les résultats de chaque joueur de sa partie et peut les télécharger \
+dans un fichier. Un membre voit seulement les résultats de tout le groupe, sans les noms. \
+Les administrateurs du site peuvent aussi voir les résultats. Nous ne vendons pas ces données.
 
 ## Quand tu t'entraînes seul
 Tes réponses restent environ 12 heures dans une mémoire temporaire du site, sans ton nom. \
@@ -55,10 +60,12 @@ Personne ne reçoit tes résultats.
 ## Quand tu signales une erreur
 Nous gardons ton commentaire avec la question, sans ton nom. \
 N'écris rien de personnel dans ce commentaire.
+Quand tu signales une partie, les administrateurs voient la raison, ton commentaire et le nom \
+de la partie, mais pas ton pseudonyme. Le signalement est effacé 30 jours après leur décision.
 
 ## Comptes : qui peut en ouvrir un ?
 Toute personne de 16 ans ou plus, quand les inscriptions sont ouvertes. \
-Les enseignants reçoivent une invitation.
+Un membre peut demander l'accès enseignant, ou un enseignant reçoit une invitation.
 
 ## Comptes : que gardons-nous ?
 L'adresse e-mail, un mot de passe protégé, la date d'inscription et la date de la \
@@ -68,8 +75,12 @@ l'application ou un code envoyé par e-mail, et des codes de secours protégés.
 Un code envoyé par e-mail est valable 10 minutes.
 Avec « Se souvenir de cet appareil » : le nom du navigateur et de l'appareil, par exemple \
 « Firefox sur Windows », et la date de la dernière utilisation, pendant 30 jours.
-Pour les enseignants et les administrateurs, nous gardons aussi le nom et ce qu'ils créent : \
-classes, quiz, questions et parties. Nous gardons aussi l'adresse e-mail des personnes invitées.
+Nous gardons aussi les quiz, les questions et les parties de chaque compte. \
+Pour les enseignants et les administrateurs, nous gardons aussi le nom et les classes. \
+Nous gardons aussi l'adresse e-mail des personnes invitées.
+Avec une demande d'accès enseignant : le nom de l'école, la date et la décision, \
+tant que le compte existe. Seuls les administrateurs les voient. L'accès est donné tout de suite \
+si l'adresse e-mail appartient à une école reconnue. Sinon, une personne décide.
 Pour les membres de la communauté, nous gardons aussi le nom public et la date à laquelle \
 les règles ont été acceptées.
 L'adresse e-mail n'est jamais publique. Elle sert à confirmer le compte, à changer le mot de passe \
@@ -84,7 +95,8 @@ Les signalements graves sont visibles seulement par les administrateurs, avec le
 de la personne qui signale. Ils restent aussi longtemps que la contribution.
 
 ## Comptes : comment en supprimer un ?
-Un contributeur supprime son compte dans son profil. Un enseignant le demande par e-mail. \
+Un membre supprime son compte dans son profil : ses quiz, ses parties et ses questions privées \
+sont effacés avec lui. Un enseignant le demande par e-mail. \
 Un compte désactivé n'est pas effacé automatiquement : il faut aussi nous écrire. \
 Le nom et l'adresse e-mail sont alors effacés tout de suite. \
 Les contributions restent, avec la mention « Compte supprimé ». \
@@ -93,7 +105,8 @@ Dans les copies de sécurité, ces données disparaissent après environ 14 jour
 ## Où sont les données ?
 {serveur}
 Les e-mails du site (invitation, confirmation du compte, code de connexion, nouveau mot de passe, \
-changement d'adresse et alerte de sécurité) passent par ce service : {service_email}
+changement d'adresse, demande d'accès enseignant, partie signalée et alerte de sécurité) \
+passent par ce service : {service_email}
 
 ## Cookies
 Le site utilise seulement cinq cookies nécessaires.
@@ -147,6 +160,11 @@ La haine, les insultes, les contenus sexuels, la violence, la publicité et tout
 Les données personnelles : nom de famille, adresse, téléphone, compte personnel, \
 information sur une autre personne.
 Plusieurs comptes pour une même personne, les faux votes et les faux signalements.
+
+## Quand vous animez une partie
+Choisissez un titre correct et respectez les joueurs. Ne demandez pas leur nom de famille. \
+Retirez un joueur dont le nom ne convient pas.
+Un joueur peut signaler la partie. Un administrateur peut l'arrêter.
 
 ## Ce qui peut arriver
 Un contenu grave est masqué après 2 signalements, puis un administrateur décide. \

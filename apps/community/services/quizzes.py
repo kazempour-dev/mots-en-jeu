@@ -1,4 +1,4 @@
-"""The only way from the community to a class: a teacher who has seen the answer."""
+"""The only way from the community to a game: a host who has seen the answer."""
 
 from django.conf import settings
 from django.db import transaction
@@ -27,7 +27,7 @@ SOURCE = "Communauté"
 @transaction.atomic
 def add_to_quiz(item_id: int, *, number: int, quiz: Quiz, teacher: User) -> None:
     """Add a copy of the version that the teacher has on the screen. The copy never changes."""
-    if not teacher.is_teacher or not editable_quizzes(teacher).filter(pk=quiz.pk).exists():
+    if not teacher.is_active or not editable_quizzes(teacher).filter(pk=quiz.pk).exists():
         raise BusinessError("Choisissez un de vos quiz.")
     # The copy belongs to the owner of the quiz, who may be a colleague of an administrator.
     if quiz.owner_id != teacher.pk:

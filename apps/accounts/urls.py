@@ -46,6 +46,7 @@ urlpatterns = [
         name="erase_user",
     ),
     path("espace/", profile.dashboard, name="dashboard"),
+    path("espace/enseignant/", profile.ask_to_teach, name="ask_to_teach"),
     path("espace/visite/", profile.finish_tour, name="finish_tour"),
     path("espace/profil/", profile.profile, name="profile"),
     path("espace/profil/mot-de-passe/", login.PasswordChangeView.as_view(), name="password_change"),
@@ -57,6 +58,7 @@ urlpatterns = [
         "espace/profil/deux-etapes/desactiver/", profile.two_step_disable, name="two_step_disable"
     ),
     path("administration/utilisateurs/", users.users, name="users"),
+    path("administration/demandes/<int:request_id>/", users.decide_teacher, name="decide_teacher"),
     path(
         "administration/utilisateurs/<int:user_id>/desactiver/",
         users.deactivate_user,

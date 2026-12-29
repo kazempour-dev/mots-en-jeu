@@ -33,8 +33,7 @@ def sign_in(page: Page, user: User) -> None:
     if user.is_admin:
         page.get_by_label("Code").fill(next_code(user))
         page.get_by_role("button", name="Continuer").click()
-    welcome = "Bonjour" if user.is_teacher else "Communauté"
-    expect(page.get_by_role("heading", level=1)).to_contain_text(welcome)
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Bonjour")
 
 
 def next_code(user: User) -> str:

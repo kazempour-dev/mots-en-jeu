@@ -211,15 +211,17 @@ A run lives only in the visitor's session: question identifiers, qualities and t
 
 ## Permissions
 
-| Resource | Contributor | Teacher | Administrator | Owner |
+| Resource | Member (`contributor`) | Teacher | Administrator | Owner |
 |---|---|---|---|---|
-| Classes, games, reports | No | Own only | All | All |
-| Quizzes | No | Own; shared ones can be viewed, played and copied | All | All |
-| Official questions | No | Search while building a quiz, one answer at a time, report an error | Create, edit, publish, archive | Same |
-| Private questions | No | Own only; those of a shared quiz can be read and played | Own, and those inside quizzes, read only | Same |
+| Classes, reports by player, exports, mode `Évaluation` | No | Own only | All | All |
+| Games | Own: 1 at a time, 5 a day, 40 players (settings). General results without names | Own, up to 200 players | All, and stop any game | Same, and stop the games of members with one switch |
+| Quizzes | Own only. Drawn by the site, plus own and community questions | Own; shared ones can be viewed, played and copied | All | All |
+| Official questions | Level, topic and type only, outside a game | Search while building a quiz, one answer at a time, report an error | Create, edit, publish, archive | Same |
+| Private questions | Own only, 60 new ones a day, pictures of the site only | Own only; those of a shared quiz can be read and played | Own, and those inside quizzes, read only | Same |
 | Community | Read and write once the rules are accepted | Same, and add a question to an own quiz | Same, and moderate | Same, and open the registrations |
 | CSV import | No | Private questions | Official questions | Same |
 | Media library | No | Library of the site and own files | Library of the site | Same |
+| Requests of teachers | Ask | – | Accept or refuse | Same, and the list of school domains |
 | Topics, sources, users, settings, blocked words | No | No | Yes | Yes |
 | Administrators | No | No | No | Appoint, remove, deactivate |
 | Django admin | No | No | Yes, accounts are read-only there | Same |
@@ -227,6 +229,10 @@ A run lives only in the visitor's session: question identifiers, qualities and t
 A view declares its role with a decorator of `core.permissions`, and `AccessMiddleware` closes any page that declares nothing. `core.websockets` does the same for consumers. Administrators must also have passed the two-step login in this session.
 
 Selectors always start from what the user may see, so another teacher's object returns 404. Each rule has a test.
+
+### Verified teachers and games of members
+
+An account becomes `teacher` by invitation, by the exact domain of its confirmed address (`SiteSettings.teacher_domains`, never a subdomain), or by the decision of an administrator on a `TeacherRequest`. A new address needs a new check: until then the account is a member again and keeps its classes. `games/services/limits.py` holds every limit, under a lock on the account. `Game.is_by_member` is written once at the start; a constraint forbids it a class or the mode `Évaluation`. When 250 players are connected, members start no game and their games accept nobody new, so classes come first. A player reports a game with its cookie (`GameReport`, one for each player); the first report sends an email to the administrators.
 
 ## Security and privacy
 

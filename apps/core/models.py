@@ -97,7 +97,7 @@ class SiteSettings(models.Model):
     registration_is_open = models.BooleanField(
         "inscriptions ouvertes",
         default=False,
-        help_text="Toute personne de 16 ans ou plus peut alors créer un compte de contributeur. "
+        help_text="Toute personne de 16 ans ou plus peut alors créer un compte de membre. "
         "Seul le propriétaire du site change ce réglage.",
     )
     publishing_is_open = models.BooleanField(
@@ -132,6 +132,32 @@ class SiteSettings(models.Model):
         default=False,
         help_text="Tant que la case est vide, elles portent la mention « Projet de texte ».",
     )
+    teacher_domains = models.TextField(
+        "adresses des écoles",
+        blank=True,
+        help_text="Un domaine par ligne, sans « @ », par exemple « ecole.example ». Une personne "
+        "avec une adresse de ce domaine exact reçoit l'accès enseignant sans vous demander. "
+        "Attention : n'ajoutez jamais un domaine que des élèves utilisent aussi. Ils verraient "
+        "les réponses des questions officielles.",
+    )
+    # The parties of members, who are not verified teachers.
+    member_games_are_open = models.BooleanField(default=True, editable=False)
+    member_running_games = models.PositiveSmallIntegerField(
+        "parties en même temps, pour un membre",
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
+    member_games_per_day = models.PositiveSmallIntegerField(
+        "parties par jour, pour un membre",
+        default=5,
+        validators=[MinValueValidator(1), MaxValueValidator(100)],
+    )
+    member_players = models.PositiveSmallIntegerField(
+        "joueurs par partie, pour un membre",
+        default=40,
+        validators=[MinValueValidator(2), MaxValueValidator(200)],
+        help_text="Un enseignant vérifié peut avoir 200 joueurs.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -161,6 +187,14 @@ class SiteSettings(models.Model):
             models.CheckConstraint(
                 condition=Q(items_first_week__range=(1, 100), items_per_day__range=(1, 100)),
                 name="site_settings_publication_limits",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    member_running_games__range=(1, 10),
+                    member_games_per_day__range=(1, 100),
+                    member_players__range=(2, 200),
+                ),
+                name="site_settings_member_limits",
             ),
         ]
 

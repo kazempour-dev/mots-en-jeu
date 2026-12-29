@@ -30,6 +30,7 @@ from apps.games.models import (
     Team,
 )
 from apps.games.selectors import active_players
+from apps.games.services.limits import check_member_game
 from apps.games.tokens import generate_pin
 from apps.questions.domain.checking import WRONG, check_choice, check_order, check_text
 from apps.questions.domain.drafts import Kind
@@ -62,6 +63,9 @@ def create_game(
     is_test: bool = False,
 ) -> Game:
     """`question_count` 0 plays the whole quiz. Otherwise the questions are drawn."""
+    is_by_member = not teacher.is_teacher
+    if is_by_member:
+        check_member_game(teacher, mode, classroom, is_test=is_test)
     _require_same_teacher(teacher.pk, classroom)
     questions = [item.question for item in playable_items(quiz)]
     if not questions:
@@ -79,6 +83,7 @@ def create_game(
             mode=mode.value,
             team_count=team_count,
             is_test=is_test,
+            is_by_member=is_by_member,
             weight_base=weights.base,
             weight_speed=weights.speed,
             weight_accuracy=weights.accuracy,
@@ -102,10 +107,17 @@ def end_test_games(teacher: User) -> None:
     """A teacher tries one quiz at a time, so forgotten tests do not keep a PIN."""
     running = Game.objects.exclude(state=State.FINISHED).filter(teacher=teacher, is_test=True)
     for game_id in running.values_list("pk", flat=True):
-        with transaction.atomic():
-            game = lock_game(game_id)
-            if game.state != State.FINISHED:
-                _finish(game)
+        end_game(game_id)
+
+
+@transaction.atomic
+def end_game(game_id: int) -> bool:
+    """Stop a game from outside, whatever its screen shows. False if it was already over."""
+    game = lock_game(game_id)
+    if game.state == State.FINISHED:
+        return False
+    _finish(game)
+    return True
 
 
 def link_classroom(game: Game, classroom: Classroom | None) -> None:

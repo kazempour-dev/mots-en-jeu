@@ -314,3 +314,8 @@ dialog::backdrop { background: rgb(4 32 37 / 75%); }
 @media (prefers-reduced-motion: reduce) {
   .suspense, .host-suspense { display: none; }
 }
+
+/* Not during a question: a small phone shows only what is needed to answer. */
+.report-game { margin: var(--space-4) 0 0; font-size: var(--text-s); }
+.report-game a { color: inherit; }
+main:has(> [data-screen="question"]:not([hidden]), > [data-screen="countdown"]:not([hidden]), > [data-screen="sent"]:not([hidden])) .report-game { display: none; }

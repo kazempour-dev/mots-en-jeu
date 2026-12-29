@@ -26,25 +26,28 @@ def may_manage(actor: User, account: User) -> bool:
     return actor.is_owner or (actor.is_admin and account.role != Role.ADMIN)
 
 
-def possible_role(account: User, *, by: User) -> Role | None:
-    """The other role that this account can receive, if any."""
+def possible_roles(account: User, *, by: User) -> list[Role]:
+    """The other roles that this account can receive, one step up or down."""
     if not may_manage(by, account) or not account.is_active:
-        return None
-    if account.role == Role.CONTRIBUTOR or account.role == Role.ADMIN:
-        return Role.TEACHER
-    return Role.ADMIN if by.is_owner else None
+        return []
+    if account.role in (Role.CONTRIBUTOR, Role.ADMIN):
+        return [Role.TEACHER]
+    return [Role.CONTRIBUTOR, Role.ADMIN] if by.is_owner else [Role.CONTRIBUTOR]
 
 
 @transaction.atomic
 def change_role(user_id: int, role: Role, *, by: User) -> None:
     account = User.objects.select_for_update().get(pk=user_id)
-    if possible_role(account, by=by) != role:
+    if role not in possible_roles(account, by=by):
         raise BusinessError("Vous ne pouvez pas donner ce rôle à ce compte.")
     if role in ADMIN_ROLES and account.two_steps_method == TwoStepMethod.EMAIL:
         # The new administrator sets up the app at the next page.
         forget(account)
     account.role = role
     account.save(update_fields=["role"])
+    # Whatever this person asked has now an answer.
+    waiting = account.teacher_requests.filter(decided_at=None)
+    waiting.update(is_accepted=role != Role.CONTRIBUTOR, decided_at=timezone.now(), decided_by=by)
 
 
 def invite_user(*, email: str, role: str, invited_by: User) -> Invitation:

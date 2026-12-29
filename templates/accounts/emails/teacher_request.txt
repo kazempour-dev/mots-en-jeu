@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour,
+
+{{ request.user.name }} ({{ request.user.email }}) demande l'accès enseignant sur {{ site_name }}.
+École : {{ request.school|default:"non indiquée" }}
+
+Avec cet accès, cette personne voit les questions officielles et leurs réponses, une par une. Vérifiez que l'adresse et l'école vont ensemble.
+
+Acceptez ou refusez ici, avec un clic :
+{{ link }}
+{% endautoescape %}

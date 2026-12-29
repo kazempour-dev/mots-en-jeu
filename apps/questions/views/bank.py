@@ -7,7 +7,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user, teacher_required
+from apps.core.permissions import current_user, signed_in_required, teacher_required
 from apps.core.ratelimit import RateLimit, take_turn
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.guidance import GUIDANCE
@@ -32,9 +32,10 @@ from apps.quizzes.selectors import visible_questions
 PAGE_SIZE = 50
 # Opening an official question shows its answer. Nobody needs that many in a day.
 ANSWERS_PER_TEACHER = RateLimit("question-answers", 300, 24 * 60 * 60)
+QUESTIONS_PER_MEMBER = RateLimit("member-questions", 60, 24 * 60 * 60)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def question_list(request: HttpRequest) -> HttpResponse:
     """The questions that the reader may change. Teachers never list the official ones here."""
@@ -52,7 +53,7 @@ def question_list(request: HttpRequest) -> HttpResponse:
     return render(request, "questions/list.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def question_detail(request: HttpRequest, question_id: int) -> HttpResponse:
     user = current_user(request)
@@ -73,13 +74,13 @@ def question_detail(request: HttpRequest, question_id: int) -> HttpResponse:
     return render(request, "questions/detail.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def choose_type(request: HttpRequest) -> HttpResponse:
     return render(request, "questions/choose_type.html")
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def create_question(request: HttpRequest, question_type: str) -> HttpResponse:
     if question_type not in QUESTION_FORMS:
@@ -87,7 +88,7 @@ def create_question(request: HttpRequest, question_type: str) -> HttpResponse:
     return _edit(request, Question(type=question_type))
 
 
-@teacher_required
+@signed_in_required
 @require_http_methods(["GET", "POST"])
 def edit_question(request: HttpRequest, question_id: int) -> HttpResponse:
     editable = editable_questions(current_user(request))
@@ -97,6 +98,10 @@ def edit_question(request: HttpRequest, question_id: int) -> HttpResponse:
 
 def _edit(request: HttpRequest, question: Question) -> HttpResponse:
     is_new = question.pk is None
+    editor = current_user(request)
+    is_limited = request.method == "POST" and is_new and not editor.is_teacher
+    if is_limited and not take_turn(QUESTIONS_PER_MEMBER, str(editor.pk)):
+        return render(request, "questions/too_many.html", status=429)
     data = request.POST.copy() if request.method == "POST" else None
     upload, is_refused = _receive_image(request, data)
     form: QuestionForm = QUESTION_FORMS[question.type](
@@ -137,6 +142,9 @@ def _receive_image(request: HttpRequest, data: QueryDict | None) -> tuple[ImageF
     Return the form for the next image, or the refused one and True.
     """
     name = "nouvelle"
+    if not current_user(request).is_teacher:
+        # Members choose among the pictures of the site: nobody checks what they would send.
+        return ImageForm(prefix=name), False
     if data is None or f"{name}-file" not in request.FILES:
         return ImageForm(prefix=name), False
     upload = ImageForm(request.POST, request.FILES, prefix=name)
@@ -158,7 +166,7 @@ def _receive_image(request: HttpRequest, data: QueryDict | None) -> tuple[ImageF
     return ImageForm(prefix=name), False
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def change_status(request: HttpRequest) -> HttpResponse:
     """Publish, archive or restore one or several questions."""
@@ -199,14 +207,14 @@ def report_error(request: HttpRequest, question_id: int) -> HttpResponse:
     return redirect("questions:detail", question_id)
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def report_list(request: HttpRequest) -> HttpResponse:
     reports = list_open_reports(current_user(request))
     return render(request, "questions/reports.html", {"reports": reports})
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def dismiss_report(request: HttpRequest, report_id: int) -> HttpResponse:
     report = get_object_or_404(list_open_reports(current_user(request)), pk=report_id)

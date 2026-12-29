@@ -19,7 +19,7 @@ from apps.community.services.access import may_vote
 from apps.community.services.quizzes import add_to_quiz
 from apps.community.services.writing import may_change
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user, signed_in_required, teacher_required
+from apps.core.permissions import current_user, signed_in_required
 from apps.practice.domain.run import read_answer
 from apps.questions.domain.drafts import Kind
 from apps.questions.domain.word_order import shuffle_words
@@ -107,7 +107,7 @@ def item(request: HttpRequest, item_id: int) -> HttpResponse:
         "comment_form": CommentForm(),
         "licence": rules.LICENCE,
     }
-    if user.is_teacher and content.is_question and found.current and not found.hidden_at:
+    if content.is_question and found.current and not found.hidden_at:
         context["quiz_form"] = QuizChoiceForm(
             teacher=user, initial={"number": found.current.number}
         )
@@ -186,7 +186,7 @@ def try_item(request: HttpRequest, item_id: int) -> HttpResponse:
     return render(request, "community/try.html", context)
 
 
-@teacher_required
+@signed_in_required
 @require_POST
 def use_in_quiz(request: HttpRequest, item_id: int) -> HttpResponse:
     teacher = current_user(request)

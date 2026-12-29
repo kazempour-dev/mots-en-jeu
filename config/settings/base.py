@@ -141,6 +141,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Everybody sees 3, 2, 1 before a question. The answer time starts after it.
 GAME_COUNTDOWN_SECONDS = 3.0
+# Players in all running games together. Beyond this, the games of members wait, and those of
+# verified teachers go on.
+GAME_BUSY_PLAYERS = 250
 
 # How old the name of the site and the other settings shown on every page may be.
 DISPLAYED_SETTINGS_SECONDS = 0.0

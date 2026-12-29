@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Créer ma première partie{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/help.css' %}">{% endblock %}
+{% block content %}
+<h1>Créer ma première partie</h1>
+<p>Cinq minutes suffisent. Il vous faut un écran que tout le monde voit et un téléphone par joueur. Les joueurs n'ont pas besoin de compte.</p>
+<div class="help">
+<section>
+  <h2>1. Préparer un quiz</h2>
+  <ol class="steps">
+    <li>Ouvrez <a href="{% url 'quizzes:new' %}">Nouveau quiz</a>.</li>
+    <li>Touchez une carte de niveau et une ou plusieurs cartes de thème, puis le nombre de questions. 10 questions durent environ 10 minutes.</li>
+    <li>Cliquez sur « Créer le quiz », donnez un titre, puis « Enregistrer le quiz ».</li>
+  </ol>
+  {% include "core/_figure.html" with name="quiz-cartes" text="La page Nouveau quiz : des cartes de niveau, le nombre de questions et des cartes de thème." %}
+</section>
+<section>
+  <h2>2. Essayer seul</h2>
+  <p>Cliquez sur « Tester ce quiz ». Vous voyez le grand écran et le téléphone d'un joueur, côte à côte. Personne d'autre ne peut entrer.</p>
+  {% include "core/_figure.html" with name="essai" text="L'essai d'un quiz : le grand écran à gauche, le téléphone d'un joueur à droite." %}
+</section>
+<section>
+  <h2>3. Lancer la partie</h2>
+  <ol class="steps">
+    <li>Dans votre quiz, cliquez sur « Jouer », choisissez un mode, puis « Lancer la partie ».</li>
+    <li>Les joueurs scannent le code QR, ou ouvrent le site et entrent le code PIN. Ils choisissent un prénom ou un pseudonyme.</li>
+    <li>Tout le monde est là ? Cliquez sur « Commencer ».</li>
+  </ol>
+  {% include "core/_figure.html" with name="salon" text="Le grand écran avant la partie : le code PIN, le code QR et les joueurs arrivés." %}
+</section>
+<section>
+  <h2>4. Après la partie</h2>
+  <p>Regardez le podium avec les joueurs, puis {% if user.is_teacher %}« Voir le rapport »{% else %}« Voir les résultats »{% endif %}. Vous y trouvez les thèmes à revoir et un bouton pour créer un quiz de révision.</p>
+</section>
+</div>
+<p class="toolbar"><a class="button" href="{% url 'quizzes:new' %}">Préparer mon quiz</a> <a href="{% url 'core:help' %}">Toute l'aide</a></p>
+{% endblock %}

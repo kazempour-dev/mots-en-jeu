@@ -41,6 +41,8 @@ The phase in brackets is when the screen is built. Visible names are in French.
 
 Right and wrong are always shown with an icon and a word, never by colour alone.
 
+| Signaler cette partie | Reason and comment, in its own tab | Already reported, sent |
+
 ## Teacher, big screen
 
 | Screen | Content | Special states |
@@ -62,6 +64,11 @@ Removing a player and ending the game ask for confirmation. Volume and mute are 
 | Deuxième étape | Code of the app, or a recovery code | Wrong or used code, too many attempts, password step too old |
 | Activer mon compte (1) | Name and password | Link expired or used |
 | Tableau de bord (1) | Guided tour of 5 steps, first steps for a new teacher, shortcuts | Tour open, skipped or restarted. First steps: next one highlighted, done ones ticked, gone after the first real game |
+| Tableau de bord of a member | First steps without a class, running game, `Je suis enseignant` | Request waiting |
+| Je suis enseignant | Name of the school | Accepted at once, waiting, refused less than 7 days ago |
+| Créer ma première partie | Four steps with pictures | |
+| Résultats d'une partie, for a member | Rates by topic and question, no name, no text, review quiz | Too little data, nothing played |
+| Surveillance des parties, for administrators | Reports of players, running games, switch of the games of members | Nothing to read, games of members stopped |
 | Aide | 9 sections with pictures of the site, frequent problems | |
 | Guide à imprimer | One A4 page: before, during and after the lesson, problems | Without the header and footer on paper |
 | Profil (1) | Name, password, two-step login, devices that need no code | |

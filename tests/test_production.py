@@ -37,6 +37,7 @@ PUBLIC_VIEWS = {
     "games:join",
     "games:play",
     "games:report",
+    "games:report_game",
     "practice:choose",
     "practice:go_on",
     "practice:question",

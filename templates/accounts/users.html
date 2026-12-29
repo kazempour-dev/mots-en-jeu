@@ -2,6 +2,24 @@
 {% block title %}Utilisateurs{% endblock %}
 {% block content %}
 <h1>Utilisateurs</h1>
+{% if requests %}
+<section aria-labelledby="demandes">
+  <h2 id="demandes">Demandes d'accès enseignant</h2>
+  <p>Cet accès montre les réponses des questions officielles. Vérifiez que l'adresse et l'école vont ensemble.</p>
+  <ul class="rows">
+    {% for request in requests %}
+      <li class="row">
+        <div><strong>{{ request.user.name }}</strong> – {{ request.school|default:"école non indiquée" }}<span class="row__detail">{{ request.user.email }} · {{ request.created_at|date:"j F Y" }}</span></div>
+        <form method="post" action="{% url 'accounts:decide_teacher' request.pk %}" class="row__actions">
+          {% csrf_token %}
+          <button class="button" name="accept">Accepter<span class="visually-hidden"> {{ request.user.name }}</span></button>
+          <button class="button button--quiet" name="refuse">Refuser<span class="visually-hidden"> {{ request.user.name }}</span></button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 <section aria-labelledby="invite">
   <h2 id="invite">Inviter une personne</h2>
   <p>Elle recevra un e-mail avec un lien valable 7 jours.</p>
@@ -41,7 +59,7 @@
 <section aria-labelledby="accounts">
   <h2 id="accounts">Comptes</h2>
   <ul class="rows">
-    {% for account, new_role, is_managed in accounts %}
+    {% for account, new_roles, is_managed in accounts %}
       <li class="row">
         <div>
           <strong>{{ account.name }}</strong>
@@ -50,7 +68,7 @@
           <span class="row__detail">{{ account.email }}</span>
         </div>
         <div class="row__actions">
-          {% if new_role %}<a href="{% url 'accounts:change_role' account.pk %}">Rendre {{ new_role.label|lower }}<span class="visually-hidden"> : {{ account.name }}</span></a>{% endif %}
+          {% for new_role in new_roles %}<a href="{% url 'accounts:change_role' account.pk %}?role={{ new_role }}">Rendre {{ new_role.label|lower }}<span class="visually-hidden"> : {{ account.name }}</span></a>{% endfor %}
           {% if is_managed and account.two_steps_since %}<a href="{% url 'accounts:reset_two_steps' account.pk %}">Téléphone perdu<span class="visually-hidden"> : {{ account.name }}</span></a>{% endif %}
           {% if is_managed %}<a href="{% url 'accounts:erase_user' account.pk %}">Supprimer<span class="visually-hidden"> le compte de {{ account.name }}</span></a>{% endif %}
           {% if not is_managed %}

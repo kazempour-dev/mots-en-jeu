@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_not_required
+from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,12 +12,13 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts import registration as services
 from apps.accounts.forms import ChangeEmailForm, PasswordForm, RegistrationForm
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 from apps.accounts.views.login import finish_login
 from apps.core.errors import BusinessError
 from apps.core.permissions import admin_required, current_user, signed_in_required
 from apps.core.ratelimit import RateLimit, client_address, take_turn
 from apps.core.selectors import get_site_settings
+from apps.games.services.safety import end_games_of, forget_member
 
 HOUR = 60 * 60
 # A whole class may share one address.
@@ -25,6 +27,10 @@ REGISTER_PER_EMAIL = RateLimit("register-email", 3, 24 * HOUR)
 CONFIRM_PER_LINK = RateLimit("register-confirm", 10, HOUR)
 CONFIRM_PER_ADDRESS = RateLimit("register-confirm-address", 100, HOUR)
 CHANGE_PER_ACCOUNT = RateLimit("email-change", 5, 24 * HOUR)
+NEW_CHECK = (
+    "Avec une nouvelle adresse, votre accès enseignant doit être vérifié de nouveau. En attendant, "
+    "vos classes et vos rapports sont gardés, mais vous ne pouvez pas les ouvrir."
+)
 TOO_MANY = "accounts/too_many_attempts.html"
 
 
@@ -102,9 +108,10 @@ def change_email(request: HttpRequest) -> HttpResponse:
                 "Votre adresse change quand vous ouvrez son lien.",
             )
             return redirect("accounts:profile")
+    check = NEW_CHECK if user.role == Role.TEACHER else ""
     context = {
         "title": "Changer d'adresse e-mail",
-        "text": f"Votre adresse actuelle : {user.email}",
+        "text": f"Votre adresse actuelle : {user.email}. {check}",
         "action": "Envoyer le lien",
         "form": form,
     }
@@ -125,7 +132,15 @@ def confirm_email_change(request: HttpRequest, token: str) -> HttpResponse:
         except BusinessError as error:
             messages.error(request, str(error))
         else:
+            was_teacher = user.is_teacher
+            user.refresh_from_db()
             messages.success(request, "Votre nouvelle adresse est confirmée.")
+            if was_teacher and not user.is_teacher:
+                messages.info(
+                    request,
+                    "L'accès enseignant doit être vérifié avec cette adresse. La demande est "
+                    "envoyée. Vos classes et vos rapports sont gardés.",
+                )
         return redirect("accounts:profile")
     context = {
         "title": "Confirmer cette adresse ?",
@@ -146,14 +161,17 @@ def close_account(request: HttpRequest) -> HttpResponse:
         raise Http404
     form = PasswordForm(request.POST or None, user=user)
     if form.is_valid():
-        services.erase_account(user.pk, by=user)
+        with transaction.atomic():
+            forget_member(user)
+            services.erase_account(user.pk, by=user)
         logout(request)
         messages.success(request, "Votre compte est supprimé.")
         return redirect("core:home")
     context = {
         "title": "Supprimer mon compte",
         "text": "Votre nom et votre adresse e-mail sont effacés définitivement. "
-        "Vos contributions restent, avec la mention « Compte supprimé ».",
+        "Vos quiz, vos questions privées et vos parties sont supprimés. "
+        "Vos contributions dans la communauté restent, avec la mention « Compte supprimé ».",
         "action": "Supprimer mon compte",
         "form": form,
     }
@@ -167,7 +185,11 @@ def erase_user(request: HttpRequest, user_id: int) -> HttpResponse:
     user = get_object_or_404(User, pk=user_id, erased_at=None)
     if request.method == "POST":
         try:
-            services.erase_account(user_id, by=current_user(request))
+            with transaction.atomic():
+                end_games_of(user)
+                if services.may_close_alone(user):
+                    forget_member(user)
+                services.erase_account(user_id, by=current_user(request))
         except BusinessError as error:
             messages.error(request, str(error))
         else:

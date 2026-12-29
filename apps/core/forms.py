@@ -5,6 +5,7 @@ from django import forms
 from django.forms.renderers import TemplatesSetting
 
 from apps.core.models import BlockedWord, SiteSettings
+from apps.core.school_domains import PUBLIC_SERVICES
 from apps.core.selectors import list_blocked_words
 
 SITE_NAME = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}")
@@ -80,7 +81,7 @@ class GameSettingsForm(SectionForm):
     summary = "Calcul du score, conservation des noms de joueur et mots interdits."
 
     blocked_words = forms.CharField(
-        label="Mots interdits dans les noms de joueur",
+        label="Mots interdits dans les noms de joueur et les titres de quiz",
         required=False,
         widget=forms.Textarea(attrs={"rows": 6}),
         help_text="Un mot par ligne. Les majuscules ne comptent pas.",
@@ -137,6 +138,41 @@ class CommunityForm(SectionForm):
         return "\n".join(dict.fromkeys(lines))
 
 
+class HostsForm(SectionForm):
+    title = "Enseignants et parties des membres"
+    summary = "Adresses des écoles acceptées sans demande, et limites des parties des membres."
+    for_owner_only = (
+        "teacher_domains",
+        "member_running_games",
+        "member_games_per_day",
+        "member_players",
+    )
+
+    class Meta:
+        model = SiteSettings
+        fields = [
+            "teacher_domains",
+            "member_running_games",
+            "member_games_per_day",
+            "member_players",
+        ]
+        widgets = {"teacher_domains": forms.Textarea(attrs={"rows": 6})}
+
+    def clean_teacher_domains(self) -> str:
+        lines = [line.removeprefix("@") for line in self.cleaned_data["teacher_domains"].split()]
+        lines = [line.lower() for line in lines]
+        for line in lines:
+            if not SITE_NAME.fullmatch(line):
+                raise forms.ValidationError(
+                    f"« {line[:60]} » n'est pas un domaine. Exemple : ecole.example"
+                )
+            if line in PUBLIC_SERVICES:
+                raise forms.ValidationError(
+                    f"Tout le monde peut ouvrir une adresse chez {line}. Retirez-le."
+                )
+        return "\n".join(dict.fromkeys(lines))
+
+
 # The end of the address of each page, in the order of the list.
 SECTIONS: dict[str, type[SectionForm]] = {
     "identite": IdentityForm,
@@ -144,4 +180,5 @@ SECTIONS: dict[str, type[SectionForm]] = {
     "textes": LegalTextsForm,
     "jeu": GameSettingsForm,
     "communaute": CommunityForm,
+    "parties": HostsForm,
 }

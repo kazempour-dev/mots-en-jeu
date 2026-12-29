@@ -9,7 +9,7 @@
 {% if own %}<ul class="rows">{% for quiz in own %}{% include "quizzes/_row.html" %}{% endfor %}</ul>
 {% else %}<p class="empty">Vous n'avez pas encore de quiz. Cliquez sur « Nouveau quiz » : le site prépare les questions avec vous.</p>{% endif %}
 {% if others %}
-  <h2>{% if user.is_admin %}Quiz des autres enseignants{% else %}Partagés avec moi{% endif %}</h2>
+  <h2>{% if user.is_admin %}Quiz des autres comptes{% else %}Partagés avec moi{% endif %}</h2>
   <ul class="rows">{% for quiz in others %}{% include "quizzes/_row.html" %}{% endfor %}</ul>
 {% endif %}
 {% endblock %}

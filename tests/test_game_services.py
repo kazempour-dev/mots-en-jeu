@@ -13,7 +13,7 @@ from apps.games import clock, presence
 from apps.games.domain.states import Action, InvalidTransition, State
 from apps.games.models import Answer, AnswerValue, Game, GameQuestion, Participation, Player
 from apps.games.selectors import find_player, host_info, personal_state, public_state
-from apps.games.services import hosting, playing
+from apps.games.services import hosting, limits, playing
 from apps.games.services.playing import AnswerRefused
 from apps.questions.domain.drafts import Kind
 from apps.questions.models import ErrorReport, Question
@@ -234,7 +234,7 @@ def test_joining_rules(teacher: User, monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(BusinessError, match="L'entrée est fermée"):
         playing.join_game(game, "Alice")
     hosting.set_entry_locked(game.pk, locked=False)
-    monkeypatch.setattr(playing, "MAX_PLAYERS", 1)
+    monkeypatch.setattr(limits, "TEACHER_PLAYERS", 1)
     with pytest.raises(BusinessError, match="complète"):
         playing.join_game(game, "Alice")
     command(game, Action.END)

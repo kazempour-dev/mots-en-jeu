@@ -11,21 +11,24 @@ from apps.classrooms.models import Classroom
 from apps.classrooms.selectors import visible_classrooms
 from apps.core.csv_files import csv_response
 from apps.core.errors import BusinessError
-from apps.core.permissions import current_user, teacher_required
+from apps.core.permissions import current_user, signed_in_required, teacher_required
 from apps.games.forms import GameClassroomForm
 from apps.games.models import Game
-from apps.games.selectors import ranked_teams
+from apps.games.selectors import active_players, ranked_teams
 from apps.games.services.hosting import link_classroom
+from apps.questions.models import QuestionType
 from apps.quizzes.services import create_review_quiz
 from apps.reports import exports, selectors
-from apps.reports.domain.rates import MIN_RELIABLE
+from apps.reports.domain.rates import MIN_RELIABLE, REVIEW_BELOW
 from apps.reports.forms import ComparisonForm
 
 
-@teacher_required
+@signed_in_required
 @require_safe
 def game_report(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = _get_game(request, game_id)
+    if not current_user(request).is_teacher:
+        return _general_results(request, game)
     context = {
         "game": game,
         "report": selectors.build_report(Game.objects.filter(pk=game.pk)),
@@ -38,7 +41,30 @@ def game_report(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     return render(request, "reports/game.html", context)
 
 
-@teacher_required
+def _general_results(request: HttpRequest, game: Game) -> HttpResponse:
+    """For members: no name, and neither the text nor the answer of a question."""
+    report = selectors.build_report(Game.objects.filter(pk=game.pk))
+    context = {
+        "game": game,
+        "total": report.total,
+        "player_count": active_players(game.pk).count(),
+        "topics": report.topics,
+        "to_review": [topic for topic in report.topics if topic.percent < REVIEW_BELOW],
+        "questions": [
+            {
+                "level": rate.level,
+                "topic": rate.topic,
+                "type": QuestionType(rate.type).label,
+                "percent": rate.percent,
+            }
+            for rate in report.questions
+        ],
+        "min_reliable": MIN_RELIABLE,
+    }
+    return render(request, "reports/general.html", context)
+
+
+@signed_in_required
 @require_POST
 def review_game(request: HttpRequest, game_id: uuid.UUID) -> HttpResponse:
     game = _get_game(request, game_id)

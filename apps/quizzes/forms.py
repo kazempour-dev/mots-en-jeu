@@ -4,11 +4,13 @@ from django import forms
 from django.http import QueryDict
 
 from apps.accounts.models import User
+from apps.core.errors import BusinessError
 from apps.questions.forms import QuestionFilterForm
 from apps.questions.models import Level, Topic
 from apps.questions.selectors import practice_questions
 from apps.quizzes.models import Quiz
 from apps.quizzes.selectors import possible_recipients
+from apps.quizzes.services import check_title
 
 
 class QuizForm(forms.ModelForm):
@@ -16,8 +18,14 @@ class QuizForm(forms.ModelForm):
         model = Quiz
         fields = ["title"]
         help_texts = {
-            "title": "Les élèves le voient au grand écran, par exemple « A1 – La famille »."
+            "title": "Les joueurs le voient au grand écran, par exemple « A1 – La famille »."
         }
+
+    def clean_title(self) -> str:
+        try:
+            return check_title(self.cleaned_data["title"])
+        except BusinessError as error:
+            raise forms.ValidationError(str(error)) from None
 
 
 class NewQuizForm(forms.Form):

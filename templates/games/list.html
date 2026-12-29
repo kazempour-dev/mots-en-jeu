@@ -14,7 +14,7 @@
 {% if page.object_list %}
   <ul class="rows">{% for game in page %}
     <li class="row"><div><strong>{{ game.title }}</strong><span class="row__detail">{{ game.finished_at|date:"j F Y, H:i" }} · {{ game.player_count }} joueur{{ game.player_count|pluriel }}{% if game.classroom %} · {{ game.classroom }}{% endif %}{% if game.teacher_id != user.pk %} · {{ game.teacher }}{% endif %}</span></div>
-    <a href="{% url 'reports:game' game.public_id %}">Voir le rapport<span class="visually-hidden"> de {{ game.title }}</span></a></li>
+    <a href="{% url 'reports:game' game.public_id %}">{% if user.is_teacher %}Voir le rapport{% else %}Voir les résultats{% endif %}<span class="visually-hidden"> de {{ game.title }}</span></a></li>
   {% endfor %}</ul>
   {% include "components/pagination.html" %}
 {% else %}<p class="empty">Aucune partie terminée.</p>{% endif %}

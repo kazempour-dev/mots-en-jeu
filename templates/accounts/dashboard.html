@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Tableau de bord{% endblock %}
-{% block scripts %}<script type="module" src="{% static 'js/tour.js' %}"></script>{% endblock %}
+{% block scripts %}{% if tour %}<script type="module" src="{% static 'js/tour.js' %}"></script>{% endif %}{% endblock %}
 {% block content %}
-<div class="page-title"><h1>Bonjour {{ user.name }}</h1> <button class="button button--quiet" type="button" id="start-tour" hidden>Visite guidée</button></div>
-<dialog class="tour" id="tour" aria-labelledby="tour-title"{% if starts_tour %} data-starts{% endif %} data-finish="{% url 'accounts:finish_tour' %}">
+<div class="page-title"><h1>Bonjour {{ user.name }}</h1> {% if tour %}<button class="button button--quiet" type="button" id="start-tour" hidden>Visite guidée</button>{% endif %}</div>
+{% if request_count %}<p class="notice"><strong>{{ request_count }}</strong> demande{{ request_count|pluriel }} d'accès enseignant. <a href="{% url 'accounts:users' %}#demandes">Lire et répondre</a></p>{% endif %}
+{% for game in running %}<p class="notice">Partie en cours : <strong>{{ game.title }}</strong>, PIN {{ game.pin }}. <a href="{% url 'games:host' game.public_id %}">Reprendre<span class="visually-hidden"> {{ game.title }}</span></a></p>{% endfor %}
+{% if tour %}<dialog class="tour" id="tour" aria-labelledby="tour-title"{% if starts_tour %} data-starts{% endif %} data-finish="{% url 'accounts:finish_tour' %}">
   {% csrf_token %}
   {% for step in tour %}
     <section data-step{% if not forloop.first %} hidden{% endif %}>
@@ -19,47 +21,54 @@
     <button class="button button--quiet" type="button" data-tour="back" hidden>Précédent</button>
     <button class="button button--quiet" type="button" data-tour="skip">Passer la visite</button>
   </div>
-</dialog>
+</dialog>{% endif %}
 {% if steps %}
 <section class="first-steps" aria-labelledby="first-steps">
   <h2 id="first-steps">Vos premiers pas</h2>
   <ol>
-    <li class="first-step{% if steps.has_classroom %} first-step--done{% elif steps.next == "classroom" %} first-step--next{% endif %}">
+    {% if user.is_teacher %}<li class="first-step{% if steps.has_classroom %} first-step--done{% elif steps.next == "classroom" %} first-step--next{% endif %}">
       <div><strong>Créez une classe</strong>{% if steps.has_classroom %} <span class="tag tag--published">✓ Fait</span>{% endif %}
       <p>Un nom suffit, par exemple « Accueil 2 ». Vous n'écrivez aucun nom d'élève.</p></div>
       {% if not steps.has_classroom %}<a class="button{% if steps.next != "classroom" %} button--quiet{% endif %}" href="{% url 'classrooms:list' %}">Créer une classe</a>{% endif %}
-    </li>
+    </li>{% endif %}
     <li class="first-step{% if steps.quiz %} first-step--done{% elif steps.next == "quiz" %} first-step--next{% endif %}">
       <div><strong>Choisissez ou créez un quiz</strong>{% if steps.quiz %} <span class="tag tag--published">✓ Fait</span>{% endif %}
-      <p>Donnez un titre, puis cochez des questions. Vous pouvez aussi jouer un quiz partagé avec vous.</p></div>
+      <p>Touchez un niveau et des thèmes : le site prépare les questions.</p></div>
       {% if not steps.quiz %}<a class="button{% if steps.next != "quiz" %} button--quiet{% endif %}" href="{% url 'quizzes:new' %}">Préparer un quiz</a>{% endif %}
     </li>
     <li class="first-step{% if steps.has_tested %} first-step--done{% elif steps.next == "test" %} first-step--next{% endif %}">
       <div><strong>Testez-le</strong>{% if steps.has_tested %} <span class="tag tag--published">✓ Fait</span>{% endif %}
-      <p>Vous voyez le grand écran et le téléphone d'un élève. Rien n'apparaît dans les rapports.</p></div>
+      <p>Vous voyez le grand écran et le téléphone d'un {% if user.is_teacher %}élève. Rien n'apparaît dans les rapports{% else %}joueur, côte à côte{% endif %}.</p></div>
       {% if steps.quiz and not steps.has_tested %}<form method="post" action="{% url 'games:try' steps.quiz.pk %}">{% csrf_token %}<button class="button{% if steps.next != "test" %} button--quiet{% endif %}">Tester « {{ steps.quiz.title|truncatechars:30 }} »</button></form>{% endif %}
     </li>
     <li class="first-step{% if steps.next == "play" %} first-step--next{% endif %}">
-      <div><strong>Lancez une partie avec vos élèves</strong>
-      <p>Affichez le code au grand écran. Les élèves l'entrent sur leur téléphone, sans compte.</p></div>
+      <div><strong>Lancez une partie{% if user.is_teacher %} avec vos élèves{% endif %}</strong>
+      <p>Affichez le code au grand écran. Les {% if user.is_teacher %}élèves{% else %}joueurs{% endif %} l'entrent sur leur téléphone, sans compte.</p></div>
       {% if steps.quiz %}<a class="button{% if steps.next != "play" %} button--quiet{% endif %}" href="{% url 'games:launch' steps.quiz.pk %}">Lancer une partie</a>{% endif %}
     </li>
   </ol>
-  <p>Besoin d'aide ? <a href="{% url 'core:help' %}">Lisez l'aide avec des images</a> ou <a href="{% url 'core:guide' %}">imprimez le guide d'une page</a>.</p>
+  <p>Besoin d'aide ? Lisez <a href="{% url 'core:first_game' %}">Créer ma première partie</a>{% if user.is_teacher %} ou <a href="{% url 'core:guide' %}">imprimez le guide d'une page</a>{% endif %}.</p>
 </section>
 {% endif %}
 <ul class="cards">
   <li class="card"><h2><a href="{% url 'quizzes:list' %}">Quiz</a></h2><p>Préparer un quiz et lancer une partie en direct.</p></li>
-  <li class="card"><h2><a href="{% url 'games:list' %}">Parties</a></h2><p>Reprendre une partie en cours ou lire un rapport.</p></li>
-  <li class="card"><h2><a href="{% url 'classrooms:list' %}">Classes</a></h2><p>Suivre les résultats d'une classe au fil des parties.</p></li>
+  <li class="card"><h2><a href="{% url 'games:list' %}">Parties</a></h2><p>Reprendre une partie en cours ou lire {% if user.is_teacher %}un rapport{% else %}les résultats{% endif %}.</p></li>
+  {% if user.is_teacher %}<li class="card"><h2><a href="{% url 'classrooms:list' %}">Classes</a></h2><p>Suivre les résultats d'une classe au fil des parties.</p></li>{% endif %}
   <li class="card"><h2><a href="{% url 'questions:list' %}">{% if user.is_admin %}Banque de questions{% else %}Mes questions{% endif %}</a></h2><p>{% if user.is_admin %}Chercher, créer, corriger et publier des questions.{% else %}Vos questions privées, à mettre dans vos quiz.{% endif %}</p></li>
   <li class="card"><h2><a href="{% url 'questions:choose_type' %}">Ajouter une question</a></h2><p>Un formulaire simple, avec un aperçu pendant que vous écrivez.</p></li>
-  <li class="card"><h2><a href="{% url 'questions:import' %}">Importer des questions</a></h2><p>Ajouter un fichier CSV, avec un aperçu avant l'enregistrement.</p></li>
+  {% if user.is_teacher %}<li class="card"><h2><a href="{% url 'questions:import' %}">Importer des questions</a></h2><p>Ajouter un fichier CSV, avec un aperçu avant l'enregistrement.</p></li>{% endif %}
+  <li class="card"><h2><a href="{% url 'community:list' %}">Communauté</a></h2><p>Lire, essayer et partager des questions, non vérifiées.</p></li>
   {% if user.is_admin %}
     <li class="card"><h2><a href="{% url 'accounts:users' %}">Utilisateurs</a></h2><p>Inviter des enseignants et gérer les comptes.</p></li>
+    <li class="card"><h2><a href="{% url 'games:moderation' %}">Surveillance</a></h2><p>Lire les signalements et arrêter une partie.</p></li>
     <li class="card"><h2><a href="{% url 'core:site_settings' %}">Réglages du site</a></h2><p>Nom, contact, hébergeur, textes légaux, score : tout se change ici.</p></li>
   {% endif %}
-  <li class="card"><h2><a href="{% url 'core:help' %}">Aide</a></h2><p>Chaque étape avec une image, et un guide d'une page à imprimer.</p></li>
-  <li class="card"><h2><a href="{% url 'accounts:profile' %}">Mon profil</a></h2><p>Modifier votre nom ou votre mot de passe.</p></li>
+  <li class="card"><h2><a href="{% url 'core:help' %}">Aide</a></h2><p>{% if user.is_teacher %}Chaque étape avec une image, et un guide d'une page à imprimer.{% else %}Les règles du jeu, les limites et les problèmes fréquents.{% endif %}</p></li>
+  <li class="card"><h2><a href="{% url 'accounts:profile' %}">Mon profil</a></h2><p>Modifier votre {% if user.is_teacher %}nom ou votre {% endif %}mot de passe et protéger votre compte.</p></li>
 </ul>
+{% if not user.is_teacher %}<section class="first-steps" aria-labelledby="teacher">
+  <h2 id="teacher">Vous enseignez ?</h2>
+  {% if request_waits %}<p>Votre demande est envoyée. Vous recevrez la réponse par e-mail.</p>
+  {% else %}<p>Choisissez chaque question, créez des classes et lisez des rapports complets. <a class="button button--quiet" href="{% url 'accounts:ask_to_teach' %}">Je suis enseignant</a></p>{% endif %}
+</section>{% endif %}
 {% endblock %}

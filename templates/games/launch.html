@@ -16,7 +16,7 @@
       <div data-mode="classique"><dt>Classique</dt><dd>Chacun pour soi. Répondre vite rapporte plus de points.</dd></div>
       <div data-mode="precision"><dt>Précision</dt><dd>La vitesse ne compte pas. Chacun prend le temps de lire.</dd></div>
       <div data-mode="equipes"><dt>Équipes</dt><dd>Une équipe marque la moyenne des points de ses membres.</dd></div>
-      <div data-mode="evaluation"><dt>Évaluation</dt><dd>Sans musique, sans classement et sans points de vitesse. Les bonnes réponses restent cachées jusqu'à la fin, puis chaque élève lit son résultat sur son téléphone.</dd></div>
+      {% if user.is_teacher %}<div data-mode="evaluation"><dt>Évaluation</dt><dd>Sans musique, sans classement et sans points de vitesse. Les bonnes réponses restent cachées jusqu'à la fin, puis chaque élève lit son résultat sur son téléphone.</dd></div>{% endif %}
     </dl>
     <p><a href="{% url 'games:sounds' %}">Écouter et choisir les musiques</a></p>
     <div class="toolbar"><button class="button button--large">Lancer la partie</button> <a href="{% url 'quizzes:detail' quiz.pk %}">Annuler</a></div>

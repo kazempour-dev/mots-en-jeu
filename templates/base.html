@@ -27,18 +27,17 @@
             {% url 'accounts:users' as users_url %}
             {% url 'core:site_settings' as settings_url %}
             {% url 'accounts:profile' as profile_url %}
-            {% if user.is_teacher %}
             <li><a href="{{ dashboard_url }}"{% if request.path == dashboard_url %} aria-current="page"{% endif %}>Tableau de bord</a></li>
             <li><a href="{% url 'quizzes:list' %}"{% if request.resolver_match.app_name == "quizzes" %} aria-current="true"{% endif %}>Quiz</a></li>
-            <li><a href="{% url 'games:list' %}"{% if request.resolver_match.app_name == "games" or request.resolver_match.view_name == "reports:game" %} aria-current="true"{% endif %}>Parties</a></li>
-            <li><a href="{% url 'classrooms:list' %}"{% if request.resolver_match.app_name == "classrooms" or request.resolver_match.view_name == "reports:classroom" %} aria-current="true"{% endif %}>Classes</a></li>
+            <li><a href="{% url 'games:list' %}"{% if request.resolver_match.app_name == "games" and request.resolver_match.view_name != "games:moderation" or request.resolver_match.view_name == "reports:game" %} aria-current="true"{% endif %}>Parties</a></li>
+            {% if user.is_teacher %}<li><a href="{% url 'classrooms:list' %}"{% if request.resolver_match.app_name == "classrooms" or request.resolver_match.view_name == "reports:classroom" %} aria-current="true"{% endif %}>Classes</a></li>{% endif %}
             <li><a href="{% url 'questions:list' %}"{% if request.resolver_match.app_name == "questions" %} aria-current="true"{% endif %}>Questions</a></li>
             {% if user.is_admin %}
               <li><a href="{{ users_url }}"{% if request.path == users_url %} aria-current="page"{% endif %}>Utilisateurs</a></li>
+              {% url 'games:moderation' as games_url %}<li><a href="{{ games_url }}"{% if request.path == games_url %} aria-current="page"{% endif %}>Surveillance</a></li>
               <li><a href="{{ settings_url }}"{% if request.path == settings_url %} aria-current="page"{% elif request.resolver_match.view_name == "core:site_settings_section" %} aria-current="true"{% endif %}>Réglages</a></li>
             {% endif %}
-            <li><a href="{% url 'core:help' %}"{% if request.resolver_match.view_name == "core:help" or request.resolver_match.view_name == "core:guide" %} aria-current="page"{% endif %}>Aide</a></li>
-            {% endif %}
+            <li><a href="{% url 'core:help' %}"{% if request.resolver_match.view_name == "core:help" or request.resolver_match.view_name == "core:guide" or request.resolver_match.view_name == "core:first_game" %} aria-current="page"{% endif %}>Aide</a></li>
             <li><a href="{% url 'community:list' %}"{% if request.resolver_match.app_name == "community" %} aria-current="true"{% endif %}>Communauté</a></li>
             <li><a href="{{ profile_url }}"{% if request.path == profile_url %} aria-current="page"{% endif %}>Profil</a></li>
             <li>

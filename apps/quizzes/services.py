@@ -5,22 +5,36 @@ from django.db.models import Max, Q
 
 from apps.accounts.models import User
 from apps.core.errors import BusinessError
+from apps.core.selectors import list_blocked_words
+from apps.core.wording import contains_blocked_word
 from apps.questions.models import Collection
 from apps.questions.selectors import practice_questions
 from apps.quizzes.models import Quiz, QuizQuestion, QuizShare
-from apps.quizzes.selectors import addable_questions, copyable_items, possible_recipients
+from apps.quizzes.selectors import (
+    addable_questions,
+    copyable_items,
+    possible_recipients,
+    usable_questions,
+)
 
 MAX_QUESTIONS = 100
 # As many as a game plays by default.
 REVIEW_SIZE = 10
 
 
+def check_title(title: str) -> str:
+    """The big screen shows the title to everybody."""
+    if contains_blocked_word(title, list_blocked_words()):
+        raise BusinessError("Un mot de ce titre n'est pas accepté sur ce site.")
+    return title
+
+
 def create_quiz(*, title: str, owner: User) -> Quiz:
-    return Quiz.objects.create(title=title, owner=owner)
+    return Quiz.objects.create(title=check_title(title), owner=owner)
 
 
 def rename_quiz(quiz: Quiz, title: str) -> None:
-    quiz.title = title
+    quiz.title = check_title(title)
     quiz.save(update_fields=["title", "updated_at"])
 
 
@@ -58,8 +72,9 @@ def save_draft(*, title: str, owner: User, question_ids: Sequence[int]) -> Quiz:
 def create_review_quiz(*, title: str, owner: User, question_ids: Sequence[int]) -> Quiz:
     """Gather missed questions, completed with others about the same topics and levels."""
     quiz = create_quiz(title=title[:100], owner=owner)
+    # The site chooses here, so a member may receive official questions too.
     allowed = {
-        question.pk: question for question in addable_questions(quiz).filter(pk__in=question_ids)
+        question.pk: question for question in usable_questions(quiz).filter(pk__in=question_ids)
     }
     missed = [allowed[pk] for pk in question_ids if pk in allowed][:REVIEW_SIZE]
     if not missed:
@@ -69,7 +84,7 @@ def create_review_quiz(*, title: str, owner: User, question_ids: Sequence[int]) 
     similar = Q()
     for level, topic in {(question.level, question.topic_id) for question in missed}:
         similar |= Q(level=level, topic=topic)
-    others = addable_questions(quiz).filter(similar, collection=Collection.OFFICIAL)
+    others = usable_questions(quiz).filter(similar, collection=Collection.OFFICIAL)
     others = others.exclude(pk__in=question_ids).order_by("?")
     chosen = [*missed, *others[: REVIEW_SIZE - len(missed)]]
     QuizQuestion.objects.bulk_create(

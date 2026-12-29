@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Aide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/help.css' %}">{% endblock %}
+{% block content %}
+<div class="page-title">
+  <h1>Aide</h1>
+  <a class="button button--quiet" href="{% url 'core:first_game' %}">Créer ma première partie</a>
+</div>
+<div class="help">
+<section>
+  <h2>Les questions de mes quiz</h2>
+  <p>Le site choisit les questions officielles selon vos niveaux et vos thèmes. Vous voyez leur niveau, leur thème et leur type. Le texte arrive pendant la partie, et la réponse quand la question est fermée : vous jouez aussi.</p>
+  <p>Vous voulez vos propres questions ?</p>
+  <ol class="steps">
+    <li>Ouvrez <a href="{% url 'questions:choose_type' %}">Nouvelle question</a>, choisissez un type, écrivez, puis « Enregistrer, prête à jouer ».</li>
+    <li>Ouvrez votre quiz et cliquez sur « Ajouter mes questions ».</li>
+    <li>Pour une question d'un autre membre, ouvrez-la dans <a href="{% url 'community:list' %}">Communauté</a>, lisez la réponse, puis « Ajouter à un de mes quiz ». Elle porte la mention « Communauté – non vérifiée ».</li>
+  </ol>
+</section>
+<section>
+  <h2>Combien de parties et de joueurs ?</h2>
+  <p>Jusqu'à {{ site_settings.member_players }} joueurs par partie, {{ site_settings.member_games_per_day }} partie{{ site_settings.member_games_per_day|pluriel }} par jour et {{ site_settings.member_running_games }} partie{{ site_settings.member_running_games|pluriel }} à la fois. Un essai ne compte pas. Quand le site est très utilisé, les classes passent d'abord.</p>
+</section>
+<section>
+  <h2>Pendant la partie</h2>
+  <dl class="problems-list">
+    <dt>Quelqu'un lit « Aucune partie n'a ce code »</dt>
+    <dd>Vérifiez les 6 chiffres. Le code d'un essai ne marche pas pour les autres : lancez une vraie partie avec « Jouer ».</dd>
+    <dt>Un joueur a perdu le réseau ou fermé la page</dt>
+    <dd>Sur le même téléphone, il ouvre à nouveau le site et entre le même code. Il garde son nom et ses points.</dd>
+    <dt>Un nom de joueur ne convient pas</dt>
+    <dd>Avant de commencer, cliquez sur ce nom au grand écran pour retirer le joueur.</dd>
+    <dt>Il n'y a pas de son</dt>
+    <dd>Cliquez une fois sur le grand écran, puis vérifiez « Couper le son » et « Réglages du son » en haut de la page.</dd>
+    <dt>J'ai fermé le grand écran par erreur</dt>
+    <dd>Ouvrez <a href="{% url 'games:list' %}">Parties</a> et cliquez sur « Reprendre ».</dd>
+  </dl>
+</section>
+<section>
+  <h2>Les règles</h2>
+  <p>Un joueur peut signaler une partie. Un administrateur peut arrêter une partie ou bloquer un compte. Les noms des joueurs sont effacés dans les 24 heures. Lisez aussi les <a href="{% url 'core:community_rules' %}">règles de la communauté</a>.</p>
+</section>
+<section>
+  <h2>Vous enseignez ?</h2>
+  <p>L'accès enseignant ajoute le choix de chaque question, les classes, les rapports complets et le mode Évaluation. <a href="{% url 'accounts:ask_to_teach' %}">Je suis enseignant</a></p>
+</section>
+</div>
+{% endblock %}

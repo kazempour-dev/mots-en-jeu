@@ -1,4 +1,4 @@
-"""The short checklist that a new teacher sees on the dashboard."""
+"""The short checklist that a new host sees on the dashboard."""
 
 from dataclasses import dataclass
 
@@ -74,7 +74,8 @@ def find_first_steps(user: User) -> FirstSteps | None:
         return None
     own = Quiz.objects.filter(owner=user).order_by("-updated_at", "-pk")
     return FirstSteps(
-        has_classroom=classrooms_taught_by(user).exists(),
+        # Members have no classes, so nothing waits for them there.
+        has_classroom=not user.is_teacher or classrooms_taught_by(user).exists(),
         quiz=next((quiz for quiz in own if playable_items(quiz).exists()), None),
         has_tested=started.filter(is_test=True).exists(),
     )

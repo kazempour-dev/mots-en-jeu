@@ -1,0 +1,8 @@
+{% extends "play_base.html" %}
+{% block title %}Merci{% endblock %}
+{% block main_class %}page page--narrow{% endblock %}
+{% block content %}
+<h1>Merci, c'est envoyé</h1>
+<p>Une personne va regarder cette partie. Tu peux fermer cet onglet et continuer à jouer, ou quitter la partie.</p>
+<p><a class="button button--quiet" href="{% url 'core:home' %}">Aller à l'accueil</a></p>
+{% endblock %}

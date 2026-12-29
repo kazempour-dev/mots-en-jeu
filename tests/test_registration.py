@@ -117,9 +117,9 @@ def test_new_contributor(client: Client, is_open: SiteSettings) -> None:
     assert Client().get(link).status_code == 410
     # A more secure login is suggested, never required.
     assert page.redirect_chain[-1][0].startswith("/espace/profil/protection/")
-    page = client.get("/espace/", follow=True)
-    # Contributors see their space only.
-    assert page.redirect_chain[-1][0] == "/communaute/"
+    page = client.get("/espace/")
+    assert "Bonjour Nouvelle Plume" in page.text
+    assert "Je suis enseignant" in page.text
     assert "/classes/" not in page.text
     assert Client().login(username=EMAIL, password=PASSWORD)
 

@@ -11,7 +11,7 @@
 </form>
 <p><a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a></p>
 {% if site_settings.registration_is_open %}<h2>Pas encore de compte ?</h2>
-<p>Il est gratuit, dès 16 ans. Pour jouer ou vous entraîner, vous n'avez pas besoin de compte.</p>
+<p>Il est gratuit, dès 16 ans. Vous créez des quiz et vous animez vos parties. Pour jouer ou vous entraîner, vous n'avez pas besoin de compte.</p>
 <p><a class="button button--quiet" href="{% url 'accounts:register' %}">Créer un compte</a></p>
-{% endif %}<p>Vous enseignez et vous n'avez pas de compte ? Demandez une invitation à l'administrateur du site.</p>
+{% endif %}{% if not site_settings.registration_is_open %}<p>Vous enseignez et vous n'avez pas de compte ? Demandez une invitation à l'administrateur du site.</p>{% endif %}
 {% endblock %}

@@ -3,19 +3,31 @@
 from datetime import datetime, timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.selectors import get_site_settings
 from apps.games.domain.states import State
-from apps.games.models import Answer, Game, Player
+from apps.games.models import Answer, Game, GameReport, Player
 from apps.games.services.hosting import lock_game
 from apps.questions.domain.drafts import Kind
+
+# The names of a game hosted by a member. The clock looks every hour.
+MEMBER_RETENTION = timedelta(hours=23)
+REPORT_RETENTION = timedelta(days=30)
+
+
+def forget_closed_reports(*, now: datetime) -> None:
+    """A comment may name somebody. It is useless once an administrator has decided."""
+    GameReport.objects.filter(closed_at__lt=now - REPORT_RETENTION).delete()
 
 
 def anonymise_old_games(*, now: datetime) -> int:
     """Return how many games were changed. Scores and success rates are kept."""
     limit = now - timedelta(days=get_site_settings().nickname_retention_days)
-    due = Game.objects.filter(state=State.FINISHED, anonymised_at=None, finished_at__lt=limit)
+    is_due = Q(is_by_member=False, finished_at__lt=limit)
+    is_due |= Q(is_by_member=True, finished_at__lt=now - MEMBER_RETENTION)
+    due = Game.objects.filter(is_due, state=State.FINISHED, anonymised_at=None)
     game_ids = list(due.values_list("pk", flat=True))
     for game_id in game_ids:
         _anonymise(game_id)

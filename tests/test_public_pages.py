@@ -29,6 +29,7 @@ WITHOUT_DESCRIPTION = {
     "practice:go_on",
     "practice:question",
     "practice:report",
+    "games:report_game",
     "practice:retry",
     "practice:summary",
     "technique/login/",

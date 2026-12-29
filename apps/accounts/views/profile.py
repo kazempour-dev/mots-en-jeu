@@ -12,10 +12,16 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from apps.accounts import devices, email_codes, services, two_steps
+from apps.accounts import devices, email_codes, services, teachers, two_steps
 from apps.accounts.domain.totp import setup_address
 from apps.accounts.first_steps import TOUR, find_first_steps
-from apps.accounts.forms import CodeForm, PasswordForm, ProfileForm, TwoStepMethodForm
+from apps.accounts.forms import (
+    CodeForm,
+    PasswordForm,
+    ProfileForm,
+    TeacherRequestForm,
+    TwoStepMethodForm,
+)
 from apps.accounts.models import TWO_STEPS_PASSED, TwoStepMethod, User
 from apps.core.errors import BusinessError
 from apps.core.permissions import (
@@ -25,6 +31,8 @@ from apps.core.permissions import (
     teacher_required,
 )
 from apps.core.selectors import get_site_settings
+from apps.games.domain.states import State
+from apps.games.selectors import real_games_of
 
 # In the session, between the password and the first code.
 SETUP = "two_step_setup"
@@ -35,13 +43,14 @@ SETUP_SECONDS = 15 * 60
 @require_safe
 def dashboard(request: HttpRequest) -> HttpResponse:
     user = current_user(request)
-    if not user.is_teacher:
-        return redirect("community:list")
     context = {
         "steps": find_first_steps(user),
-        "tour": TOUR,
+        "tour": TOUR if user.is_teacher else (),
+        "running": real_games_of(user).exclude(state=State.FINISHED).filter(teacher=user),
+        "request_waits": not user.is_teacher and teachers.pending_request(user) is not None,
+        "request_count": teachers.list_pending_requests().count() if user.is_admin else 0,
         # The help page restarts the tour with this address.
-        "starts_tour": user.tour_seen_at is None or "visite" in request.GET,
+        "starts_tour": user.is_teacher and (user.tour_seen_at is None or "visite" in request.GET),
     }
     return render(request, "accounts/dashboard.html", context)
 
@@ -51,6 +60,31 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 def finish_tour(request: HttpRequest) -> HttpResponse:
     services.finish_tour(current_user(request))
     return HttpResponse(status=204)
+
+
+@signed_in_required
+@require_http_methods(["GET", "POST"])
+def ask_to_teach(request: HttpRequest) -> HttpResponse:
+    """« Je suis enseignant », with the name of the school."""
+    user = current_user(request)
+    if user.is_teacher:
+        return redirect("accounts:dashboard")
+    form = TeacherRequestForm(request.POST or None)
+    if form.is_valid():
+        try:
+            is_accepted = teachers.ask_to_teach(user.pk, form.cleaned_data["school"])
+        except BusinessError as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(
+                request,
+                "Bienvenue ! Votre accès enseignant est prêt."
+                if is_accepted
+                else "Votre demande est envoyée. Vous recevrez la réponse par e-mail.",
+            )
+            return redirect("accounts:dashboard")
+    context = {"form": form, "is_waiting": teachers.pending_request(user) is not None}
+    return render(request, "accounts/ask_to_teach.html", context)
 
 
 @signed_in_required
