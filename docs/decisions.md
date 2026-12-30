@@ -1,6 +1,6 @@
 # Decisions
 
-The specification of the first version (`PROMPT_EN.md`) is a working document outside the public repository. This file records what it leaves open, and any approved change to it.
+The specification is a working document outside the public repository. This file records what it leaves open, and any approved change to it.
 Status: **approved** = confirmed by the product owner; **default** = small reversible choice made by the engineer.
 
 ## Approved on 2026-12-25
@@ -36,7 +36,7 @@ Status: **approved** = confirmed by the product owner; **default** = small rever
 
 ## Approved on 2026-12-27, for a livelier site
 
-These replace the older rules on motion, sounds and images. `PROMPT_EN.md` is updated.
+These replace the older rules on motion, sounds and images. The specification is updated.
 
 | # | Decision | Reason |
 |---|---|---|

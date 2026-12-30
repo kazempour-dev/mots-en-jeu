@@ -187,10 +187,11 @@ def test_limits_of_one_browser_and_one_address(
     codes = [Client().post(CREATE, CHOICE).status_code for _ in range(3)]
     assert codes == [302, 302, 429]
     monkeypatch.setattr(guest, "GAMES_PER_ADDRESS", RateLimit("test-wide", 50, 60))
-    monkeypatch.setattr(guest, "GAMES_PER_BROWSER", RateLimit("test-browser", 1, 60))
+    monkeypatch.setattr(guest, "GAMES_PER_BROWSER", RateLimit("test-browser", 2, 60))
     client = Client()
     codes = [client.post(CREATE, CHOICE).status_code for _ in range(3)]
-    # The first one creates the session.
+    # The very first game already counts: the session is created before the browser is counted,
+    # so a browser that keeps its cookie cannot create one more game than the limit allows.
     assert codes == [302, 302, 429]
 
 

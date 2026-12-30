@@ -108,8 +108,12 @@ def _may_create(request: HttpRequest) -> bool:
     # The address counts first: a robot without cookies has a new session each time.
     if not take_turn(GAMES_PER_ADDRESS, client_network(request)):
         return False
-    session = request.session.session_key
-    return session is None or take_turn(GAMES_PER_BROWSER, session)
+    if not request.session.session_key:
+        # Give this browser a session now, so that its very first game already counts.
+        request.session.create()
+    key = request.session.session_key
+    # The key exists after `create`; refuse rather than skip the count if it somehow does not.
+    return key is not None and take_turn(GAMES_PER_BROWSER, key)
 
 
 def _create(request: HttpRequest, form: GuestGameForm) -> Game:

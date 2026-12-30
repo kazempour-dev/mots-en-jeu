@@ -17,6 +17,22 @@ _RULES = [
 ]
 CONTENT_SECURITY_POLICY = "; ".join([*_RULES, "frame-ancestors 'none'"])
 
+# No page needs the camera, microphone, location, or other powerful features, so the browser
+# refuses them to every frame, this site's own included.
+PERMISSIONS_POLICY = ", ".join(
+    f"{feature}=()"
+    for feature in (
+        "accelerometer",
+        "camera",
+        "geolocation",
+        "gyroscope",
+        "magnetometer",
+        "microphone",
+        "payment",
+        "usb",
+    )
+)
+
 
 def allow_own_frame(response: HttpResponse) -> HttpResponse:
     """Let a page of this site show this one inside a frame. Other sites still cannot."""
@@ -33,6 +49,7 @@ class ContentSecurityPolicyMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
         response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        response.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
         return response
 
 

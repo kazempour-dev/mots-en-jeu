@@ -12,6 +12,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = env.integer("SECURE_HSTS_SECONDS", 3600)
 # The domain may host other sites, so HSTS must not cover subdomains or be preloaded.
+# Kept short for the first month after launch, then raised to a year through `.env` (deployment.md).
 SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 DISPLAYED_SETTINGS_SECONDS = 1.0
